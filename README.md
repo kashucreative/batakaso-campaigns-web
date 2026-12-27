@@ -289,7 +289,7 @@ The project is under Git since 2026-12-26. The owner pushes and handles GitHub; 
 
 Netlify (site `batakaso-preview`, free plan with 300 credits a month) builds from the repository with `netlify.toml` (`pnpm build`, publishing `dist`):
 
-- **`preview` branch**: day-to-day work. A push builds a branch deploy at `preview--batakaso-preview.netlify.app`. Branch deploys and deploy previews cost no credits.
-- **`main` branch**: the production branch. A push (or a merge of `preview`) publishes to the main URL and costs 15 credits each time, so merge only when a round is approved.
+- **`dev` branch**: day-to-day work. A push builds a branch deploy at `dev--batakaso-preview.netlify.app`. Branch deploys and deploy previews cost no credits.
+- **`main` branch**: the production branch. A push (or a merge of `dev`) publishes to the main URL and costs 15 credits each time, so merge only when a round is approved.
 
 Without Git, the same free preview is an upload of a clean copy of `dist` without the production flag: `netlify deploy --dir <copy> --no-build` (the copy leaves out `dist`'s top-level `*.pdf`, `*.mp4` and `logo's/`, which Vite copies from `public/`).
