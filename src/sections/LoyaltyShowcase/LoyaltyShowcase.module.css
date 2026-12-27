@@ -1,0 +1,718 @@
+/* Loyalty and engagement, laid out like scratcher.io's "Customer loyalty" section: a soft mint
+   tint (Batakaso's own) that fades in from the white client-portal section above and out to
+   white at its bottom (the PlayCta section follows); the text on the left, a
+   dotted card with our own illustration on the right. */
+.showcase {
+  --ink: #0e1512;
+  --ink-soft: rgb(14 21 18 / 0.72);
+  /* Batakaso's mint is too light for text: the eyebrow and the title's gradient use deeper
+     greens. On the tint (#e4fbf2 at its strongest) the green is 5.9:1 and the teal 5.1:1. */
+  --green: #0b6e4b;
+  --green-rgb: 11 110 75;
+  --green-line: #0f9d6e;
+  --teal: #0b6f86;
+  --tint: #e4fbf2;
+  /* The illustration's warm colours (Batakaso's coral and sunflower). */
+  --coral: #ff7a6b;
+  --sunflower: #ffcf3a;
+
+  /* The entrance's timeline (about 2.8 s): the text line by line; the card, the browser and
+     the phone rise in; the days tick in one by one (each check drawing), today's gift wiggles
+     once; the stamps fill one by one; the tiles pop in (the last ends it). */
+  --text-step: 90ms;
+  --card-at: 200ms;
+  --browser-at: 400ms;
+  --phone-at: 600ms;
+  --days-at: 900ms;
+  --day-step: 60ms;
+  --gift-at: 1650ms;
+  --stamps-at: 1200ms;
+  --stamp-step: 130ms;
+  --tiles-at: 2000ms;
+  --tile-step: 120ms;
+
+  position: relative;
+  isolation: isolate;
+  /* The bottom, with the call to action's top padding (PlayCta), is about the other sections' gap. */
+  padding-block: clamp(3rem, 6vw, 6rem) clamp(2.5rem, 6vw, 5.5rem);
+  overflow: hidden;
+  overflow: clip;
+  color: var(--ink);
+  /* White at the top (the join with the white section above), the tint strongest at the upper
+     left, behind the text, white again towards the bottom. */
+  background:
+    linear-gradient(to bottom, #fff, rgb(255 255 255 / 0) clamp(6rem, 14vw, 12rem)),
+    linear-gradient(to top, #fff, rgb(255 255 255 / 0) 40%),
+    linear-gradient(160deg, var(--tint) 10%, #f2fdf8 50%, #fff 90%);
+}
+
+.showcase ::selection {
+  color: #fff;
+  background: var(--green);
+}
+
+/* The text on the left, a little less than half; the card on the right. */
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+/* ---- The text ------------------------------------------------------------------------------ */
+
+.copy {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 0.4em 1em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--green);
+  background: rgb(var(--green-rgb) / 0.09);
+  border-radius: var(--radius-pill);
+}
+
+.title {
+  margin: clamp(1rem, 1.6vw, 1.5rem) 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.titleLine {
+  display: block;
+}
+
+/* The last words in green-to-teal (the global .gradient-text, on an inner span; plain green
+   in print and under forced colours). */
+.titleHighlight {
+  --text-gradient: linear-gradient(90deg, var(--green) 5%, var(--teal) 95%);
+  --text-gradient-solid: var(--green);
+
+  padding-bottom: 0.06em;
+}
+
+.summary {
+  max-width: 34rem;
+  margin: clamp(1rem, 1.8vw, 1.625rem) 0 0;
+  font-size: var(--text-body-l);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.actions {
+  margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+/* The global focus ring is mint, which is faint on this light ground. */
+.cta:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* ---- The card and its illustration ---------------------------------------------------------- */
+
+/* A white card with a thin border and a faint dotted grid. It is a size container: the
+   illustration's 1em follows its width, and everything in it is sized in em. */
+.card {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding-block: clamp(1.75rem, 3.5vw, 3.25rem);
+  background-color: #fff;
+  background-image: radial-gradient(rgb(14 21 18 / 0.14) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  border: 1px solid rgb(14 21 18 / 0.08);
+  border-radius: clamp(1.25rem, 2vw, 1.75rem);
+  box-shadow: 0 30px 80px -40px rgb(11 70 50 / 0.25);
+}
+
+.art {
+  position: relative;
+  width: 38.6em;
+  height: 23.5em;
+  font-family: var(--font-display);
+  /* A plain fallback where container units are missing (about the card's width / 42). */
+  font-size: min(14px, 1.05vw);
+  font-size: min(15px, calc(100cqi / 42));
+  line-height: 1.2;
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The browser window: its bar, the calendar's header, the weekdays and two weeks of days. */
+.browser {
+  position: absolute;
+  top: 3.5em;
+  left: 1.6em;
+  z-index: 1;
+  width: 24em;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgb(14 21 18 / 0.08);
+  border-radius: 1.1em;
+  box-shadow: 0 1.6em 3em -1.6em rgb(11 70 50 / 0.3);
+}
+
+.browserBar {
+  display: flex;
+  align-items: center;
+  height: 2.2em;
+  padding: 0 0.9em;
+  border-bottom: 1px solid rgb(14 21 18 / 0.07);
+}
+
+.browserDots {
+  display: flex;
+  gap: 0.35em;
+}
+
+.browserDots span {
+  width: 0.55em;
+  height: 0.55em;
+  background: #dfe5e2;
+  border-radius: 50%;
+}
+
+.browserAddress {
+  width: 9em;
+  height: 0.95em;
+  margin-inline: auto;
+  background: #eef2f0;
+  border-radius: var(--radius-pill);
+}
+
+.calHead {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95em 1.2em 0.8em;
+  background: linear-gradient(to bottom, rgb(var(--color-accent-rgb) / 0.22), rgb(var(--color-accent-rgb) / 0));
+}
+
+.calTitle {
+  font-size: 1.05em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.streak {
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: center;
+  padding: 0.3em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--green);
+  background: #fff;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px rgb(var(--green-rgb) / 0.12);
+}
+
+.streak .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.icon[data-icon="flame"] {
+  fill: var(--coral);
+  stroke: none;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45em;
+  padding-inline: 1.2em;
+}
+
+.weekdays {
+  padding-block: 0.15em 0.45em;
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.days {
+  padding-bottom: 1.2em;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 0.12em solid #e3e9e6;
+  border-radius: 0.6em;
+}
+
+.done {
+  background: rgb(var(--color-accent-rgb) / 0.32);
+  border-color: transparent;
+}
+
+.dayCheck {
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Today: ringed, with a gift. */
+.today {
+  border-color: var(--green-line);
+  box-shadow: 0 0 0 0.3em rgb(var(--color-accent-rgb) / 0.35);
+}
+
+.gift {
+  display: block;
+  width: 62%;
+  height: 62%;
+  transform-origin: 50% 90%;
+}
+
+.giftBox {
+  fill: var(--coral);
+  stroke: none;
+}
+
+.giftLid {
+  fill: #ff9a8e;
+  stroke: none;
+}
+
+.giftRibbon {
+  stroke: var(--sunflower);
+  stroke-width: 2.4;
+}
+
+.giftBow {
+  fill: var(--sunflower);
+  stroke: none;
+}
+
+/* The phone with the stamp card. */
+.phone {
+  position: absolute;
+  top: 1.6em;
+  left: 26.4em;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 10.5em;
+  padding: 0.75em 0.85em 0.9em;
+  background: #fff;
+  border: 0.4em solid #f0f4f2;
+  border-radius: 1.8em;
+  box-shadow:
+    0 0 0 1px rgb(14 21 18 / 0.07),
+    0 1.8em 3.2em -1.4em rgb(11 70 50 / 0.35);
+}
+
+.phoneNotch {
+  align-self: center;
+  width: 3em;
+  height: 0.45em;
+  margin-bottom: 0.6em;
+  background: #e6ebe9;
+  border-radius: var(--radius-pill);
+}
+
+.phoneHero {
+  display: grid;
+  place-items: center;
+  height: 5em;
+  color: var(--sunflower);
+  background: linear-gradient(150deg, rgb(var(--color-accent-rgb) / 0.55), #d9f3fb);
+  border-radius: 0.9em;
+}
+
+.phoneHero .icon {
+  width: 2.2em;
+  height: 2.2em;
+}
+
+.icon[data-icon="star"] {
+  fill: currentColor;
+  stroke: none;
+}
+
+.stampTitle {
+  margin-top: 0.75em;
+  font-size: 0.8em;
+  font-weight: 800;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4em;
+  margin-top: 0.5em;
+}
+
+/* Every stamp is an empty dashed ring; a filled one stamps its ink over it (::after, the star). */
+.stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--green);
+  border: 0.1em dashed #c9d3cf;
+  border-radius: 50%;
+}
+
+.stampFilled::after {
+  position: absolute;
+  inset: -0.1em;
+  content: "";
+  background: rgb(var(--color-accent-rgb) / 0.55);
+  border-radius: 50%;
+}
+
+.stamp .icon {
+  position: relative;
+  z-index: 1;
+  width: 55%;
+  height: 55%;
+}
+
+.stampProgress {
+  height: 0.4em;
+  margin-top: 0.7em;
+  overflow: hidden;
+  background: #edf2f0;
+  border-radius: var(--radius-pill);
+}
+
+.stampBar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-line), var(--color-accent));
+  border-radius: inherit;
+  transform-origin: left center;
+  scale: var(--v, 1) 1;
+}
+
+.stampMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4em;
+  margin-top: 0.4em;
+  font-size: 0.58em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.phoneButton {
+  display: grid;
+  place-items: center;
+  height: 2.6em;
+  margin-top: 0.8em;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+/* A soft pastel tile with a white rim and a shadow (after the Kòrdle section's tiles). */
+.tile {
+  position: absolute;
+  z-index: 3;
+  width: 3.6em;
+  height: 3.6em;
+}
+
+.tileFloat {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--tile-ink);
+  background: var(--tile-bg);
+  border: 0.25em solid #fff;
+  border-radius: 28%;
+  box-shadow:
+    0 0 0 1px rgb(14 21 18 / 0.06),
+    0 1em 2.2em -0.9em rgb(11 50 40 / 0.35);
+}
+
+.tileFloat .icon {
+  width: 46%;
+  height: 46%;
+}
+
+/* The phone's top right, the browser's bottom left, between the browser and the phone below. */
+.tile0 {
+  top: 0;
+  left: 34.6em;
+}
+
+.tile1 {
+  top: 15.6em;
+  left: 0;
+}
+
+.tile2 {
+  top: 19.2em;
+  left: 22em;
+}
+
+.coral {
+  --tile-bg: #ffe4e0;
+  --tile-ink: #c2412d;
+}
+
+.yellow {
+  --tile-bg: #fff2bf;
+  --tile-ink: #a8650b;
+}
+
+.mint {
+  --tile-bg: #d6f6e8;
+  --tile-ink: #0d7f58;
+}
+
+
+/* ---- Stacked below 900px: the text, then the card ------------------------------------------ */
+
+@media (max-width: 899px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 8vw, 4rem);
+  }
+
+  .title {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+  }
+
+  .art {
+    font-size: min(14px, calc((100vw - 3rem) / 44));
+    font-size: min(15px, calc(100cqi / 42));
+  }
+
+  .card {
+    padding-block: clamp(1.25rem, 5vw, 2.5rem);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
+  }
+}
+
+/* ---- Entrance (screens with motion; otherwise static and complete) -------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion:not(.on) :is(.fadeUp, .card, .browser, .phone, .day, .stampFilled .icon, .tile),
+  .motion:not(.on) .stampFilled::after {
+    opacity: 0;
+  }
+
+  /* The text, line by line. */
+  .motion.on .fadeUp {
+    animation: fadeUp 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * var(--text-step));
+  }
+
+  /* The card fades and scales in; the browser and the phone rise in it. */
+  .motion.on .card {
+    animation: cardIn 800ms var(--ease-out-expo) var(--card-at) both;
+  }
+
+  .motion.on .browser {
+    animation: riseIn 900ms var(--ease-out-expo) var(--browser-at) both;
+  }
+
+  .motion.on .phone {
+    animation: riseIn 900ms var(--ease-out-expo) var(--phone-at) both;
+  }
+
+  /* The days tick in one by one, each check drawing itself; today's gift wiggles once. */
+  .motion.on .day {
+    animation: tick 420ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--days-at) + var(--i, 0) * var(--day-step));
+  }
+
+  .motion.on .dayCheck path {
+    stroke-dasharray: 1;
+    animation: draw 360ms ease-out both;
+    animation-delay: calc(var(--days-at) + var(--i, 0) * var(--day-step) + 150ms);
+  }
+
+  .motion.on .gift {
+    animation: wiggle 750ms var(--ease-in-out) var(--gift-at) both;
+  }
+
+  /* The stamps fill one by one; the progress bar grows with them. */
+  .motion.on .stampFilled::after,
+  .motion.on .stampFilled .icon {
+    animation: stampIn 450ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--stamps-at) + var(--i, 0) * var(--stamp-step));
+  }
+
+  .motion.on .stampBar {
+    animation: grow 900ms var(--ease-out-expo) var(--stamps-at) both;
+  }
+
+  /* The tiles pop in, one by one (the last ends the entrance). */
+  .motion.on .tile {
+    animation: popIn 520ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--tiles-at) + var(--i, 0) * var(--tile-step));
+  }
+
+  /* Then the tiles float, gently, each on its own beat. */
+  .showcase:not(.motion) .tileFloat {
+    animation: float 5.5s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--i, 0) * -1.6s);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 2.5em;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  20% {
+    rotate: -14deg;
+    scale: 1.12;
+  }
+
+  40% {
+    rotate: 11deg;
+    scale: 1.12;
+  }
+
+  60% {
+    rotate: -7deg;
+    scale: 1.06;
+  }
+
+  80% {
+    rotate: 4deg;
+  }
+}
+
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* No `to`: the bar grows to its own share (`scale: var(--v) 1`). */
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}

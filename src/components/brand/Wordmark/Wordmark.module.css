@@ -1,0 +1,28 @@
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.1em;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* Sits on the baseline like a full stop; hops like a sprite on hover */
+.pixel {
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 1px;
+  /* `--wordmark-dot`: its colour where the brand's mint is too pale (on white). */
+  background-color: var(--wordmark-dot, var(--color-accent));
+  transition: transform var(--duration-slow) var(--ease-out-back-soft);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wordmark:hover .pixel {
+    transform: translateY(-0.3em);
+  }
+}

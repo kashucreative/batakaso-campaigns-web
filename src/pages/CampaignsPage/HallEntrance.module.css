@@ -1,0 +1,385 @@
+/*
+ * The entrance at the end of the hall (owner's reference, 2026-12-23). See HallEntrance.tsx.
+ * Every size is in `--u`, a hundredth of the portal's width, so it keeps its proportions at
+ * every screen size. The entrance's own opacity and `--open` are written by the gallery.
+ */
+
+.entrance {
+  --mint: rgb(var(--color-accent-rgb));
+
+  position: absolute;
+  left: 50%;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+/* ---------- The portal and its doors ---------- */
+
+/* A thick black frame with an arched top, a line of mint neon along its outer edge. */
+.portal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: calc(var(--u) * 8.5) calc(var(--u) * 11) 0;
+  border: max(2px, calc(var(--u) * 0.7)) solid color-mix(in srgb, var(--mint) 80%, #fff);
+  border-bottom: 0;
+  border-radius: calc(var(--u) * 13) calc(var(--u) * 13) 0 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 60%, rgb(255 255 255 / 0.05), transparent),
+    linear-gradient(to bottom, #111413, #070808);
+  box-shadow:
+    0 0 calc(var(--u) * 2.4) calc(var(--u) * 0.3) color-mix(in srgb, var(--mint) 80%, transparent),
+    0 0 calc(var(--u) * 12) calc(var(--u) * 1.5) color-mix(in srgb, var(--mint) 22%, transparent),
+    inset 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+/*
+ * The opening. What is beyond the doors is its background: a dark room, kept dim (owner: not
+ * too revealing): a warm light on its floor at the threshold, two lamps far up, and a few
+ * blurred lights of games in the distance.
+ */
+.doorway {
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0;
+  background:
+    radial-gradient(ellipse 26% 9% at 50% 100%, rgb(255 150 60 / 0.34), transparent),
+    radial-gradient(ellipse 5% 1.3% at 50% 14%, rgb(255 170 90 / 0.5), transparent),
+    radial-gradient(ellipse 3.5% 1% at 50% 21%, rgb(255 170 90 / 0.3), transparent),
+    radial-gradient(ellipse 4% 3% at 41% 56%, rgb(255 79 154 / 0.22), transparent),
+    radial-gradient(ellipse 4% 3% at 59% 56%, rgb(95 216 255 / 0.2), transparent),
+    radial-gradient(ellipse 3% 2.2% at 46% 60%, rgb(255 201 58 / 0.2), transparent),
+    radial-gradient(ellipse 3% 2.2% at 55% 61%, rgb(150 96 255 / 0.18), transparent),
+    radial-gradient(ellipse 5% 4% at 24% 54%, rgb(95 216 255 / 0.12), transparent),
+    radial-gradient(ellipse 5% 4% at 77% 54%, rgb(255 79 154 / 0.12), transparent),
+    radial-gradient(ellipse 46% 24% at 50% 100%, rgb(70 34 60 / 0.3), transparent),
+    linear-gradient(to bottom, #020303, #060505 62%, #0a0706);
+  box-shadow:
+    0 0 0 calc(var(--u) * 1.3) #0a0c0b,
+    0 0 0 calc(var(--u) * 1.3 + 1px) rgb(255 255 255 / 0.07);
+}
+
+/*
+ * A door. It stands ajar and swings in (away from the viewer) as the camera arrives: `--open`
+ * goes from 0 to 1. The swing is about its hinge, at the opening's side, but seen from the
+ * middle of the doorway: so the transform's origin is the edge where the two doors meet, and
+ * the door is moved to its hinge and back round the turn.
+ */
+.leaf {
+  --turn: calc(19deg + var(--open, 0) * 69deg);
+
+  position: relative;
+  flex: 1;
+  border-radius: calc(var(--u) * 5) 0 0 0;
+  background: linear-gradient(to bottom, #131716, #0a0c0b);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 0 calc(var(--u) * 2) rgb(0 0 0 / 0.8);
+  transform: perspective(calc(var(--u) * 200)) translateX(-100%) rotateY(var(--turn)) translateX(100%);
+  transform-origin: right center;
+}
+
+.leaf:last-child {
+  border-radius: 0 calc(var(--u) * 5) 0 0;
+  transform: perspective(calc(var(--u) * 200)) translateX(100%) rotateY(calc(var(--turn) * -1)) translateX(-100%);
+  transform-origin: left center;
+}
+
+/* Its glass: dark, with a sheen across it and a hall of games dimly in it. */
+.glass {
+  position: absolute;
+  inset: 7% 13% 5% 14%;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: calc(var(--u) * 3.4) calc(var(--u) * 0.8) calc(var(--u) * 0.8);
+  background:
+    linear-gradient(112deg, transparent 34%, rgb(255 255 255 / 0.05) 44%, transparent 56%),
+    radial-gradient(ellipse 15% 5% at 30% 36%, rgb(255 79 154 / 0.36), transparent),
+    radial-gradient(ellipse 13% 4.5% at 62% 39%, rgb(95 216 255 / 0.32), transparent),
+    radial-gradient(ellipse 17% 6% at 24% 47%, rgb(255 201 58 / 0.28), transparent),
+    radial-gradient(ellipse 14% 5% at 60% 50%, rgb(150 96 255 / 0.3), transparent),
+    radial-gradient(ellipse 12% 4% at 44% 43%, rgb(93 249 192 / 0.22), transparent),
+    radial-gradient(ellipse 60% 22% at 45% 44%, rgb(44 62 86 / 0.34), transparent),
+    radial-gradient(ellipse 50% 14% at 50% 82%, rgb(120 60 120 / 0.16), transparent),
+    linear-gradient(to bottom, #080c0b, #030505);
+}
+
+.leaf:last-child .glass {
+  inset: 7% 14% 5% 13%;
+  transform: scaleX(-1);
+}
+
+/* Its pull: an upright bar of steel on two fixings, on the side where the doors meet. */
+.handle {
+  position: absolute;
+  top: 27%;
+  right: calc(var(--u) * 3);
+  width: max(2px, calc(var(--u) * 1.5));
+  height: 42%;
+  border-radius: 99px;
+  background: linear-gradient(to right, #4d5553, #eef3f1 42%, #6f7775);
+  box-shadow:
+    0 0 calc(var(--u) * 1.4) rgb(0 0 0 / 0.8),
+    calc(var(--u) * -0.9) 0 0 calc(var(--u) * -0.2) rgb(0 0 0 / 0.55);
+}
+
+.leaf:last-child .handle {
+  right: auto;
+  left: calc(var(--u) * 3);
+}
+
+/* Its two hinges, on the frame's side. */
+.hinge {
+  position: absolute;
+  top: 11%;
+  left: 0;
+  width: max(2px, calc(var(--u) * 1.3));
+  height: 5.5%;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, #a4aba9, #5c6462);
+}
+
+.hinge + .hinge {
+  top: 82%;
+}
+
+.leaf:last-child .hinge {
+  right: 0;
+  left: auto;
+}
+
+/* ---------- The welcome sign ---------- */
+
+/*
+ * Over the door, its point down across the portal's top: a cream face in a gold rim set with
+ * bulbs, the seven letters of "WELCOME" on their discs, a star on top. Lit, not neon; its
+ * bulbs glow and breathe a little.
+ */
+.welcome {
+  position: absolute;
+  bottom: calc(100% - var(--u) * 8);
+  left: 50%;
+  aspect-ratio: 600 / 290;
+  filter: drop-shadow(0 0 calc(var(--u) * 2.2) rgb(255 196 92 / 0.34));
+  transform: translateX(-50%);
+}
+
+.welcome svg,
+.open svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fixing {
+  fill: #141716;
+  stroke: #2b302e;
+  stroke-width: 1;
+}
+
+.star {
+  fill: #ff8a1f;
+  stroke: #e2430f;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.starHeart {
+  fill: #ffe9b0;
+}
+
+.rim {
+  fill: none;
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.face {
+  stroke: #8a5a0c;
+  stroke-width: 1.2;
+}
+
+/* A bulb at each step along the rim: round caps on dashes of no length. */
+.bulbs {
+  fill: none;
+  stroke: #fff6cf;
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+  filter: drop-shadow(0 0 2px #ffd36a) drop-shadow(0 0 5px rgb(255 190 70 / 0.8));
+  animation: bulbs 2.6s ease-in-out infinite;
+}
+
+.disc {
+  fill: #fffdf6;
+  stroke-width: 3.2;
+}
+
+.discLetter,
+.to,
+.name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-extrabold);
+  text-anchor: middle;
+}
+
+.discLetter {
+  fill: #de1f1c;
+  stroke: #8f1012;
+  stroke-width: 0.8;
+  font-size: 27px;
+}
+
+.rule {
+  fill: none;
+  stroke: #1e4fa8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.to {
+  fill: #1e4fa8;
+  font-size: 23px;
+  letter-spacing: 0.08em;
+}
+
+.name {
+  fill: #cf1a1d;
+  stroke: #8f0f12;
+  stroke-width: 1;
+  font-size: 56px;
+}
+
+@keyframes bulbs {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+/* ---------- The neon sign ---------- */
+
+/*
+ * On the wall left of the door: "OPEN" down it in red tubes, inside a blue tube that turns into
+ * an arrow toward the door, and "24 7" beside it. It flickers (owner): the red letters drop
+ * out now and then, the hours on a rhythm of their own, the blue tube rarely. Its red and blue
+ * lie on the wall behind it.
+ */
+.open {
+  position: absolute;
+  top: calc(var(--u) * -4);
+  right: 103%;
+  width: 34%;
+  aspect-ratio: 250 / 390;
+}
+
+.open::before {
+  content: "";
+  position: absolute;
+  inset: -22% -30%;
+  background:
+    radial-gradient(ellipse 34% 38% at 42% 42%, rgb(255 31 31 / 0.3), transparent),
+    radial-gradient(ellipse 42% 26% at 55% 70%, rgb(47 93 255 / 0.2), transparent);
+  animation: neonFlicker 4.6s linear infinite;
+}
+
+.mount {
+  fill: #141716;
+  stroke: #2b302e;
+  stroke-width: 1;
+}
+
+.red {
+  filter: drop-shadow(0 0 2.5px #ff1f1f) drop-shadow(0 0 10px rgb(255 31 31 / 0.85));
+  animation: neonFlicker 4.6s linear infinite;
+}
+
+.red .tube {
+  stroke: #ff2a2a;
+  stroke-width: 2.7;
+}
+
+.red .core {
+  stroke: #ffb3aa;
+  stroke-width: 0.72;
+}
+
+.hours {
+  animation-duration: 6.1s;
+  animation-direction: reverse;
+}
+
+.hours .tube {
+  stroke-width: 3.8;
+}
+
+.hours .core {
+  stroke-width: 1;
+}
+
+.blue {
+  filter: drop-shadow(0 0 2.5px #2f5dff) drop-shadow(0 0 11px rgb(47 93 255 / 0.9));
+  animation: neonFlicker 9.7s linear infinite reverse;
+}
+
+.blue .tube {
+  stroke: #3d6bff;
+  stroke-width: 5.6;
+}
+
+.blue .core {
+  stroke: #b4c7ff;
+  stroke-width: 1.7;
+}
+
+/* A tube that is not quite steady: it drops out twice in a moment, then once more, then holds
+   (never more than three dips in a second). */
+@keyframes neonFlicker {
+  0%, 6%, 8%, 11%, 13%, 54%, 56%, 100% { opacity: 1; }
+  7% { opacity: 0.15; }
+  12% { opacity: 0.3; }
+  55% { opacity: 0.45; }
+}
+
+/* ---------- Its light in the floor ---------- */
+
+/*
+ * The floor is glossy: what is lit above it shows in it, straight under it. Drawn in the wall's
+ * own plane, below the floor line (seen from the middle of the hall that is where a reflection
+ * lies): the neon sign's red and blue under it, the warm light from between the doors, the
+ * portal's mint at its feet. It runs from 45% of the portal's width left of it to 20% right of
+ * it. The neon's part flickers with the sign.
+ */
+.floor {
+  position: absolute;
+  top: 100%;
+  right: -20%;
+  left: -45%;
+  height: calc(var(--u) * 34);
+  -webkit-mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.5) 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.5) 40%, transparent);
+}
+
+.floor::before,
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.floor::before {
+  background:
+    radial-gradient(ellipse 4.2% 100% at 14% 0, rgb(255 31 31 / 0.6), transparent),
+    radial-gradient(ellipse 2.8% 90% at 9.5% 0, rgb(47 93 255 / 0.55), transparent),
+    radial-gradient(ellipse 3.4% 96% at 21% 0, rgb(47 93 255 / 0.6), transparent),
+    radial-gradient(ellipse 9% 70% at 15% 0, rgb(255 31 31 / 0.16), transparent);
+  animation: neonFlicker 4.6s linear infinite;
+}
+
+.floor::after {
+  background:
+    radial-gradient(ellipse 3.4% 80% at 57.6% 0, rgb(255 160 70 / 0.5), transparent),
+    radial-gradient(ellipse 1.6% 100% at 27.3% 0, rgb(var(--color-accent-rgb) / 0.7), transparent),
+    radial-gradient(ellipse 1.6% 100% at 87.9% 0, rgb(var(--color-accent-rgb) / 0.7), transparent),
+    radial-gradient(ellipse 30% 46% at 57.6% 0, rgb(var(--color-accent-rgb) / 0.1), transparent);
+}

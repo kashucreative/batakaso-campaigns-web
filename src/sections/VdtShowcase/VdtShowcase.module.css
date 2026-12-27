@@ -1,0 +1,484 @@
+/* Not rendered on the home page `/` for now (kept for later use).
+   Van den Tweel, after the owner's draft: white, with soft mint glows in the corners. It
+   starts white, so it can follow any white section. */
+.showcase {
+  --ink: #15111b;
+  --ink-soft: rgb(21 17 27 / 0.72);
+  /* The phones' width; the basket and the gap between the phones follow it. */
+  --pw: clamp(9rem, 17vw, 16.25rem);
+  --gap-mid: calc(var(--pw) * 0.8);
+
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(3rem, 6vw, 6rem) clamp(5rem, 10vw, 9rem);
+  overflow: hidden;
+  overflow: clip;
+  color: var(--ink);
+  background: #fff;
+}
+
+.showcase ::selection {
+  color: var(--ink);
+  background: var(--color-accent);
+}
+
+/* Soft blurred mint glows in the corners. */
+.showcase::before,
+.showcase::after {
+  position: absolute;
+  z-index: -1;
+  width: 46vw;
+  aspect-ratio: 1;
+  content: "";
+  background: radial-gradient(closest-side, rgb(var(--color-accent-rgb) / 0.28), transparent);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.showcase::before {
+  top: 8%;
+  left: -18vw;
+}
+
+.showcase::after {
+  top: 4%;
+  right: -20vw;
+}
+
+.inner {
+  position: relative;
+}
+
+/* ---- Header: the store, the headline, the summary, centred -------------------------------- */
+
+.header {
+  text-align: center;
+}
+
+.store {
+  display: inline-flex;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  align-items: center;
+  margin: 0;
+}
+
+/* The store's logo (white line art) shown dark on the white. */
+.logo {
+  display: block;
+  width: auto;
+  height: clamp(3.25rem, 5vw, 4.75rem);
+  filter: brightness(0);
+  opacity: 0.9;
+}
+
+.storeName {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding-left: clamp(1rem, 2vw, 1.75rem);
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border-left: 1.5px solid var(--ink);
+}
+
+.title {
+  margin: clamp(1.25rem, 2.4vw, 2rem) 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6.2vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.summary {
+  max-width: 62rem;
+  margin: clamp(0.75rem, 1.4vw, 1.25rem) auto 0;
+  color: var(--ink-soft);
+}
+
+/* ---- The row: text, phone, basket, phone, text ---------------------------------------------- */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pw) var(--gap-mid) var(--pw) minmax(0, 1fr);
+  align-items: end;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* Level with the phones' upper third. */
+.campaign {
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  align-self: start;
+  min-width: 0;
+  padding-top: calc(var(--pw) * 0.28);
+}
+
+.campaignLeft {
+  grid-column: 1;
+  padding-right: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.campaignRight {
+  grid-column: 5;
+  padding-left: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+/* The name with a thick mint bar on its left; the line under it, in line with the name. */
+.campaignName {
+  padding-left: clamp(0.75rem, 1.2vw, 1.125rem);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  /* Capped so "Pick'n Win" keeps to one line in the narrow wide-screen columns. */
+  font-size: clamp(1.5rem, 2.7vw, 2.375rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  border-left: clamp(4px, 0.45vw, 7px) solid var(--color-accent);
+}
+
+/* The lead, then the body (smaller, narrow), both in line with the name. */
+.campaignLine,
+.campaignBody {
+  padding-left: calc(clamp(0.75rem, 1.2vw, 1.125rem) + clamp(4px, 0.45vw, 7px));
+  margin: clamp(0.75rem, 1.2vw, 1rem) 0 0;
+}
+
+.campaignLine {
+  max-width: 19rem;
+  font-size: clamp(0.9375rem, 1.35vw, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.campaignBody {
+  max-width: calc(30ch + clamp(0.75rem, 1.2vw, 1.125rem) + clamp(4px, 0.45vw, 7px));
+  margin-top: 0.5rem;
+  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.phone {
+  --phone-width: var(--pw);
+
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+}
+
+.phoneLeft {
+  grid-column: 2;
+}
+
+.phoneRight {
+  grid-column: 4;
+}
+
+/* The hero's phone exactly (HeroPhones: `.turn > *`), upright and without the hero's fade. */
+.phone .phoneBody {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 50px 80px -30px #000;
+}
+
+/* The basket stands behind the phones, between them; they cover its sides. */
+.basket {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 2 / 5;
+  justify-self: center;
+  width: calc(var(--pw) * 1.75);
+  margin-bottom: calc(var(--pw) * 0.08);
+  filter: drop-shadow(0 18px 18px rgb(40 20 60 / 0.25));
+}
+
+.basketImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The front wall, rim and handles, over the products: everything below the front rim's top
+   edge, plus the handles at the ends (traced on the basket image, in % of its size). */
+.basketFront {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  clip-path: polygon(
+    0% 100%, 0% 28.8%, 3% 23.4%, 5.5% 17%, 6.7% 15.4%, 9.5% 15.7%, 9.3% 22.5%, 8.5% 23.6%,
+    6.7% 28.6%, 4.6% 35.2%, 5.5% 38.7%, 7.3% 40.1%, 12.2% 40.1%, 18.3% 38.2%, 24.4% 36.8%,
+    75.6% 36.8%, 81.7% 38.2%, 87.8% 40.1%, 92.7% 40.1%, 94.5% 38.7%, 95.4% 35.2%, 93.3% 28.6%,
+    91.5% 23.6%, 90.7% 22.5%, 90.5% 15.7%, 93.3% 15.4%, 94.5% 17%, 97% 23.4%, 100% 28.8%,
+    100% 100%
+  );
+}
+
+/* The products (placed inline), over the basket's inside. Clipped to the basket's outline
+   below its handles, so nothing pokes out under it; above, they may stand out. */
+.basketItems {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(
+    -50% -300%, 150% -300%, 150% 25%, 100% 29%, 100% 40%, 98.8% 47%, 96.5% 93%, 95% 100%,
+    5% 100%, 3.5% 93%, 1.2% 47%, 0% 40%, 0% 29%, -50% 25%
+  );
+}
+
+/* A tight shadow, so overlapping products read as in front of one another. */
+.basketItem {
+  position: absolute;
+  display: block;
+  height: auto;
+  filter: drop-shadow(
+    calc(var(--pw) * 0.025) calc(var(--pw) * 0.022) calc(var(--pw) * 0.03) rgb(30 0 40 / 0.35)
+  );
+}
+
+/* The shade inside the basket: deepening towards the front rim over the products' sunk-in
+   parts, and dark below it (seen through the front wall's slots). */
+.basketShade {
+  position: absolute;
+  top: 18%;
+  right: 6%;
+  bottom: 0;
+  left: 6%;
+  z-index: 2;
+  background: linear-gradient(
+    to bottom,
+    rgb(40 0 50 / 0),
+    rgb(40 0 50 / 0.12) 12%,
+    rgb(40 0 50 / 0.6) 23%,
+    rgb(40 0 50 / 0.7) 40%
+  );
+  pointer-events: none;
+}
+
+/* ---- Props floating around the row ------------------------------------------------------------ */
+
+.prop {
+  position: absolute;
+  z-index: 0;
+  rotate: var(--rotate, 0deg);
+  pointer-events: none;
+}
+
+.propFloat {
+  filter: drop-shadow(0 16px 20px rgb(40 30 20 / 0.22));
+}
+
+.propImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .propFloat {
+    animation: float 6s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--i, 0) * -1.4s);
+  }
+}
+
+/* ---- Wide screens: the headline on one line ------------------------------------------------- */
+
+@media (min-width: 1100px) {
+  .title {
+    white-space: nowrap;
+  }
+}
+
+/* ---- Smaller screens: the phones and basket, then the two texts side by side --------------- */
+
+@media (max-width: 899px) {
+  .showcase {
+    --pw: 31vw;
+    --gap-mid: calc(var(--pw) * 0.8);
+  }
+
+  .row {
+    grid-template-columns: var(--pw) calc(var(--gap-mid) / 2) calc(var(--gap-mid) / 2) var(--pw);
+    row-gap: clamp(2.5rem, 8vw, 3.5rem);
+    justify-content: center;
+  }
+
+  .phoneLeft {
+    grid-column: 1;
+  }
+
+  .phoneRight {
+    grid-column: 4;
+  }
+
+  .basket {
+    grid-column: 1 / 5;
+  }
+
+  .campaign {
+    grid-row: 2;
+    align-self: start;
+    padding-top: 0;
+  }
+
+  .campaignLeft {
+    grid-column: 1 / 3;
+    padding-right: 0.75rem;
+  }
+
+  .campaignRight {
+    grid-column: 3 / 5;
+    padding-left: 0.75rem;
+  }
+
+  .campaignName {
+    font-size: clamp(1.125rem, 5vw, 1.75rem);
+  }
+
+  .campaignLine {
+    font-size: 0.9375rem;
+  }
+
+  .campaignBody {
+    font-size: 0.875rem;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}
+
+/* Phones: the two campaigns one under the other, full width. */
+@media (max-width: 639px) {
+  .campaignLeft,
+  .campaignRight {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+
+  .campaignRight {
+    grid-row: 3;
+  }
+
+  .campaignBody {
+    max-width: none;
+  }
+}
+
+/* ---- Entrance (screens with motion; otherwise static and complete) -------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion:not(.on) :is(.fadeUp, .campaign, .phone, .basket, .prop) {
+    opacity: 0;
+  }
+
+  /* The header and headline fade up, line by line. */
+  .motion.on .fadeUp {
+    animation: fadeUp 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  /* The phones rise in, then their texts. */
+  .motion.on .phone {
+    animation: riseIn 900ms var(--ease-out-expo) both;
+    animation-delay: calc(350ms + var(--i, 0) * 120ms);
+  }
+
+  .motion.on .campaign {
+    animation: fadeUp 700ms var(--ease-out-expo) both;
+    animation-delay: calc(500ms + var(--i, 0) * 120ms);
+  }
+
+  /* The props float in. */
+  .motion.on .prop {
+    animation: fadeIn 800ms ease-out both;
+    animation-delay: calc(550ms + var(--i, 0) * 80ms);
+  }
+
+  /* The basket drops in last, with a small bounce (it ends the entrance). */
+  .motion.on .basket {
+    animation: dropIn 800ms linear 1000ms both;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 50px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes dropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  66% {
+    transform: translateY(-12px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  80% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  90% {
+    transform: translateY(-3px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-8px);
+  }
+}

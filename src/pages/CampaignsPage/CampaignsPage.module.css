@@ -1,0 +1,95 @@
+/* The flat page: reduced motion, or no 3D transforms. The same tiles, in a grid. */
+.flat {
+  padding-bottom: var(--space-24);
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgb(var(--color-accent-rgb) / 0.08), transparent 70%),
+    var(--color-bg);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.06em;
+  margin: var(--space-12) 0 var(--space-16);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1rem + 8vw, 9rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+
+.dot {
+  width: 0.17em;
+  height: 0.17em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* `.flat .grid` outranks the list reset (`ul[role="list"]`) in base.css. */
+.flat .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: var(--space-12) var(--space-8);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+  list-style: none;
+}
+
+.summary {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+}
+
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-24) auto 0;
+  padding-inline: var(--container-padding);
+  max-width: 34rem;
+  text-align: center;
+}
+
+.endTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.endText {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-l);
+}
+
+.print {
+  display: none;
+}
+
+@media print {
+  .flat {
+    display: none;
+  }
+
+  .print {
+    display: block;
+    padding: 1cm;
+    color: #000;
+  }
+
+  .printTitle {
+    margin-bottom: 0.5cm;
+    font-family: var(--font-display);
+    font-size: 24pt;
+    font-weight: var(--weight-extrabold);
+  }
+
+  .print li {
+    margin-bottom: 0.3cm;
+  }
+}

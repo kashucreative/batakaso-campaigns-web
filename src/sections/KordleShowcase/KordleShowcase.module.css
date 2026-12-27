@@ -1,0 +1,720 @@
+/* Kòrdle, laid out like scratcher.io's "Competitions & giveaways" section: on the brand's soft
+   gray (owner), between the white Week Knallers above and the mint client portal below; the divider from Week Knallers is only the
+   flying caracara, in the space at the section's top, a little left of centre (.divider). The
+   phone stands free on
+   the left, the text on the right (mirrored against Week Knallers). */
+.showcase {
+  --ink: #0d1a2b;
+  --ink-soft: rgb(13 26 43 / 0.72);
+  /* Kòrdle's blue, sampled from the game (kordle-poster.webp: the card header's deep blue). */
+  --kordle-blue: #0752b8;
+
+  /* The phone's width; the cards follow it. Exactly the size of the Week Knallers
+     phone above (its --pw at every width, owner's request; both recordings are 9:16, so the
+     heights match too); keep the two in step. */
+  --pw: clamp(12.5rem, 20vw, 19.5rem);
+  /* How far the cards reach left of the phone, and the room kept on its right, as shares of its
+     width (the group is centred in its column); the cards' type size (the Week Knallers one). */
+  --left-over: 0.74;
+  --right-room: 0.12;
+  --card-fs: clamp(0.75rem, calc(var(--pw) * 0.052), 0.9375rem);
+  /* The flying caracara's width (the divider): 130-170 px from 600px, 30% of the screen up to
+     120 px below. */
+  --bird-w: clamp(130px, 11vw, 170px);
+  /* How far left of the container's centre the bird's centre sits, as a share of the
+     container's width (owner: centred). */
+  --bird-shift: 0%;
+
+  /* The entrance's timeline (about 2.9 s), from the plain section: the bird's glide (1400ms),
+     the text line by line; the phone rising (done at 1.1 s); the cards out of it one by one; the
+     win at --win-at (= WIN_MS in the TSX), as the mockup completes: the recording starts, the
+     phone pops, rays flash, the confetti bursts over the screen (from the TSX) and a badge pops
+     and floats away (1750ms: it ends the entrance). */
+  --text-at: 0ms;
+  --text-step: 90ms;
+  --card-at: 150ms;
+  --phone-at: 200ms;
+  --panels-at: 400ms;
+  --panel-step: 100ms;
+  --panel-time: 650ms;
+  --win-at: 1150ms;
+
+  position: relative;
+  isolation: isolate;
+  /* The top: the room above the bird (with Week Knallers' bottom); the room under it is the
+     divider's margin. The bottom with the client portal's short top makes the usual gap
+     between sections. */
+  padding-block: clamp(1.5rem, 3.5vw, 3.5rem) clamp(4rem, 8vw, 7.25rem);
+  /* Clipped sideways only: the bird glides in from above the section's top. */
+  overflow-x: hidden;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--color-soft-gray);
+}
+
+.showcase ::selection {
+  color: #fff;
+  background: var(--kordle-blue);
+}
+
+/* ---- The divider: the flying caracara, between Week Knallers and the content -------------- */
+
+/* A container of its own (the page's width and side padding), so the shift is a share of the
+   container's width, like the content under it. */
+.divider {
+  /* Pulled up so the bird's middle is exactly on the section's top edge (owner; the image is
+     340 x 226, so its middle is 0.3324 of its width down), cancelling the section's top padding;
+     the content follows it up (owner: less white space). */
+  margin-top: calc(var(--bird-w) * -0.3324 - clamp(1.5rem, 3.5vw, 3.5rem));
+  margin-bottom: clamp(0.5rem, 2vw, 1.5rem);
+  pointer-events: none;
+}
+
+/* Its centre at 50% - --bird-shift of the container (a margin: translate is the animations').
+   Above Week Knallers' bottom edge, which it crosses. */
+.bird {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: var(--bird-w);
+  margin-left: calc(50% - var(--bird-shift) - var(--bird-w) / 2);
+  height: auto;
+  user-select: none;
+}
+
+/* Mirrored against Week Knallers above (its phone is on the right): the card on the left, a
+   little more than half, the text on the right. The text stays first in the markup, so it
+   comes first when stacked and in reading order. */
+.inner {
+  display: grid;
+  grid-template-areas: "card copy";
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+/* ---- The text ------------------------------------------------------------------------------ */
+
+.copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  /* Plain text in the brand's primary blue (owner: no pill); about 3.8:1 on the soft gray. */
+  color: var(--color-primary-blue);
+}
+
+.title {
+  margin: clamp(1rem, 1.6vw, 1.5rem) 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.titleLine {
+  display: block;
+}
+
+/* The last lines' words in the brand's primary blue, solid (owner; the global .gradient-text,
+   on an inner span); about 3.8:1 on the soft gray (large text). */
+.titleHighlight {
+  --text-gradient: linear-gradient(var(--color-primary-blue), var(--color-primary-blue));
+  --text-gradient-solid: var(--color-primary-blue);
+
+  padding-bottom: 0.06em;
+}
+
+.summary {
+  max-width: 34rem;
+  margin: clamp(1rem, 1.8vw, 1.625rem) 0 0;
+  font-size: var(--text-body-l);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.actions {
+  margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+/* The global focus ring is mint, which is faint on this light ground. */
+.cta:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* ---- The phone and its cards ------------------------------------------------------------------ */
+
+/* The phone's place: no board behind it (owner), just room for the cards on its left and the
+   win's badge above. The group (the cards' reach, the phone, a little room on its right) is
+   centred in its column; the phone sits at the group's right. */
+.card {
+  grid-area: card;
+  display: flex;
+  justify-content: flex-end;
+  justify-self: center;
+  width: min(100%, calc(var(--pw) * (var(--left-over) + 1 + var(--right-room))));
+  padding-block: calc(var(--pw) * 0.2);
+  padding-right: min(calc(var(--pw) * var(--right-room)), 100% - var(--pw));
+}
+
+.stage {
+  position: relative;
+  width: var(--pw);
+}
+
+.phone {
+  --phone-width: var(--pw);
+
+  position: relative;
+  z-index: 1;
+}
+
+/* The hero's phone exactly (HeroPhones: `.turn > *`), upright and without the hero's fade. */
+.phone .phoneBody {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 50px 80px -30px #000;
+}
+
+/* White cards over the phone's left side, like the Week Knallers cards (their look, sizes in em
+   of --card-fs). */
+.panel {
+  position: absolute;
+  z-index: 3;
+  font-size: var(--card-fs);
+  line-height: 1.3;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 1.25em;
+  box-shadow:
+    0 0 0 1px rgb(13 26 43 / 0.05),
+    0 3px 8px rgb(13 26 43 / 0.14),
+    0 28px 64px -18px rgb(13 40 80 / 0.45);
+}
+
+/* The next word's countdown: a pill at the phone's top left (the Week Knallers web address). */
+.countdown {
+  top: 6%;
+  right: calc(100% - var(--pw) * 0.18);
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  padding: 0.8em 1.15em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--card-fs) * 0.92);
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+}
+
+.countdownDot {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--color-primary-blue);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.25em rgb(26 115 232 / 0.22);
+}
+
+/* Today's word: over the phone's left side, below its top (the Week Knallers brand kit). */
+.word {
+  top: 25%;
+  left: calc(var(--pw) * var(--left-over) * -1);
+  display: grid;
+  gap: 0.5em;
+  padding: 1.2em 1.35em 1.25em;
+}
+
+.panelHead {
+  display: flex;
+  gap: 0.75em;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35em;
+}
+
+.panelName {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.panelBadge {
+  padding: 0.35em 0.8em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72em;
+  color: var(--kordle-blue);
+  white-space: nowrap;
+  background: rgb(7 82 184 / 0.1);
+  border-radius: var(--radius-pill);
+}
+
+/* A guess: five letter tiles, coloured by how each letter scored. */
+.guess {
+  display: flex;
+  gap: 0.32em;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 2.15em;
+  height: 2.15em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 1;
+  border-radius: 0.5em;
+}
+
+.correct {
+  color: #fff;
+  background: #1f9e6e;
+}
+
+.present {
+  color: #4a2f00;
+  background: #fad63c;
+}
+
+.absent {
+  color: rgb(13 26 43 / 0.6);
+  background: #e3e7ec;
+}
+
+.wordResult {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  margin-top: 0.3em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82em;
+  color: #a8650b;
+}
+
+.wordResult .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Today's players, with the week in bars: at the phone's lower left (the Week Knallers CSS card). */
+.players {
+  bottom: 9%;
+  left: calc(var(--pw) * (var(--left-over) - 0.12) * -1);
+  display: flex;
+  gap: 1.1em;
+  align-items: flex-end;
+  padding: 1.05em 1.3em;
+}
+
+.playersText {
+  display: grid;
+  gap: 0.15em;
+}
+
+.playersLabel {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  font-size: 0.8em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.playersLabel .icon {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--kordle-blue);
+}
+
+.playersValue {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.playersChange {
+  font-size: 0.75em;
+  font-weight: 600;
+  color: #1f7f55;
+  white-space: nowrap;
+}
+
+.bars {
+  display: flex;
+  gap: 0.22em;
+  align-items: flex-end;
+  height: 3.2em;
+}
+
+.bar {
+  width: 0.5em;
+  background: rgb(26 115 232 / 0.25);
+  border-radius: 0.2em 0.2em 0.1em 0.1em;
+}
+
+.bar:last-child {
+  background: var(--color-primary-blue);
+}
+
+.icon {
+  width: 46%;
+  height: 46%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The suspense and the win (entrance only; hidden otherwise) ----------------------------- */
+
+.rays,
+.winBadge {
+  display: none;
+}
+
+/* Golden rays round the phone, behind it. */
+.rays {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  z-index: 0;
+  width: calc(var(--pw) * 3.2);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgb(250 214 60 / 0.6) 0deg 8deg, transparent 8deg 22deg);
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent);
+}
+
+/* The win: a golden pill with a trophy over the phone's top. */
+.winBadge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 4;
+  /* Its own width (absolute at left: 50%, it would otherwise shrink to the room on its right). */
+  width: max-content;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.5em 1em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--pw) * 0.08);
+  line-height: 1;
+  color: #4a2f00;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffe98a, #fad63c);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 14px 30px -10px rgb(160 110 0 / 0.55);
+  opacity: 0;
+  transform: translate(-50%, -100%);
+}
+
+.winBadge .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* ---- Stacked below 900px: the text, then the card --------------------------------------- */
+
+/* Phones: a smaller bird. */
+@media (max-width: 599px) {
+  .showcase {
+    --bird-w: min(30vw, 120px);
+  }
+}
+
+@media (max-width: 899px) {
+  .inner {
+    grid-template-areas:
+      "copy"
+      "card";
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 8vw, 4rem);
+  }
+
+  .title {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+  }
+
+
+  .card {
+    padding-block: calc(var(--pw) * 0.26);
+  }
+}
+
+/* ---- Entrance (screens with motion; otherwise static and complete) -------------------------- */
+
+/* The Week Knallers phone's widths (WeekKnallersShowcase.module.css). */
+@media (min-width: 1200px) {
+  .showcase {
+    --pw: clamp(12.5rem, 16vw, 19.5rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .showcase {
+    --pw: clamp(8.75rem, 44vw, 16rem);
+  }
+}
+
+@media (max-width: 479px) {
+  .showcase {
+    --pw: clamp(8.75rem, 46vw, 12rem);
+  }
+
+  /* The short phone: today's word a little higher, the players a little lower, so they clear. */
+  .word {
+    top: 20%;
+  }
+
+  .players {
+    bottom: 5%;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion:not(.on) :is(.fadeUp, .card, .phone, .panel) {
+    opacity: 0;
+  }
+
+  .motion:not(.on) .bird {
+    opacity: 0;
+  }
+
+  /* The text, line by line. */
+  .motion.on .fadeUp {
+    animation: fadeUp 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--text-at) + var(--i, 0) * var(--text-step));
+  }
+
+  /* The card fades and scales in, then the phone rises in it. */
+  .motion.on .card {
+    animation: cardIn 800ms var(--ease-out-expo) var(--card-at) both;
+  }
+
+  /* The bird glides in along its flight, from the upper left, and settles. */
+  .motion.on .bird {
+    animation: glideIn 1400ms var(--text-at) both;
+  }
+
+  /* The phone rises, then pops at the win. */
+  .motion.on .phone {
+    animation:
+      riseIn 900ms var(--ease-out-expo) var(--phone-at) both,
+      winPop 750ms var(--ease-in-out) var(--win-at) both;
+  }
+
+  .motion .rays {
+    display: block;
+  }
+
+  .motion .winBadge {
+    display: inline-flex;
+  }
+
+  /* The win: rays flash and turn behind the phone; the badge pops up, stays, floats away. */
+  .motion.on .rays {
+    animation: raysFlash 1700ms ease-out var(--win-at) both;
+  }
+
+  .motion.on .winBadge {
+    animation: badgeWin 1750ms var(--win-at) both;
+  }
+
+  /* The cards slide out from behind the phone to the left, one by one, a touch past their
+     places and back. */
+  .motion.on .panel {
+    animation: panelOut var(--panel-time) both;
+    animation-delay: calc(var(--panels-at) + var(--i, 0) * var(--panel-step));
+  }
+
+  /* Then the cards float, gently, each on its own beat. */
+  .showcase:not(.motion) .panel {
+    animation: float 5.5s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--i, 0) * -1.8s);
+  }
+
+  /* And the bird glides, as if on air: a slow bob of a few pixels, a slight turn. */
+  .showcase:not(.motion) .bird {
+    animation: hover 6s var(--ease-in-out) infinite;
+  }
+
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 50px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes winPop {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  35% {
+    scale: 1.08;
+  }
+
+  65% {
+    scale: 0.98;
+  }
+}
+
+@keyframes raysFlash {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+    rotate: 0deg;
+  }
+
+  18% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 1.15;
+    rotate: 40deg;
+  }
+}
+
+@keyframes badgeWin {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.4);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -170%) scale(0.92);
+  }
+}
+
+@keyframes panelOut {
+  0% {
+    opacity: 0;
+    transform: translateX(38%) scale(0.72);
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.35, 1);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(-2%) scale(1.01);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Down its flight line (the image's own slope, about 1 in 2), a touch past its spot, back. */
+@keyframes glideIn {
+  from {
+    opacity: 0;
+    translate: -110% -80%;
+    rotate: -4deg;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  80% {
+    translate: 2% 2%;
+    rotate: 1deg;
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes hover {
+  50% {
+    translate: 0 -4px;
+    rotate: -1deg;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -5px;
+  }
+}

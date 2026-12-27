@@ -1,0 +1,1370 @@
+/* "One login. Every campaign." on the hero's dark (--color-bg, owner), white text, the title's
+   second part in the aqua accent, with the hero's soft green and white light (Stage in the
+   TSX). Centred: the title, the paragraph and the checked items as a centred row of glassy
+   pills; under them, centred and wide, the client's dashboard as a white app window. */
+.portal {
+  --ink: #07130e;
+  /* Inside the white window: ink 16:1, the soft ink 8.6:1. */
+  --ink-soft: rgb(7 19 14 / 0.74);
+  --ink-faint: rgb(7 19 14 / 0.08);
+  /* Deeper greens for text and lines in the window. #0b6e4b: 6.3:1 on white (the window's
+     pills and deltas; the title's second part and the checks in print). #0f9d6e: 3.5:1 on white (the chart's line and the digits). */
+  --green: #0b6e4b;
+  --green-rgb: 11 110 75;
+  --green-line: #0f9d6e;
+  --red: #b42318; /* 6.5:1 on white */
+
+  /* The entrance's timeline (about 4 s), in two parts (owner: first the text, then the
+     dashboard). The text: the title's bits turn into letters, the paragraph writes itself out,
+     then the items pop in one by one, each check drawing. The dashboard, from --dash-at (as the
+     last item comes in): the window rises in, the sidebar's items slide in, the KPI tiles come
+     up, the chart and product boxes come up, the line draws and its fill fades in, the rows
+     slide in, the bars grow, the last day's dot pops, the chips pop in (the last ends it).
+     The first entrance of a page view also decodes the data (the `decode` class): the KPI
+     numbers scramble as 0s and 1s from their tile's arrival and resolve left to right, the
+     real number taking over at --kpi-swap-at + i x --kpi-swap-step; the chart's area fills
+     with digits climbing in from --box-at, which dissolve behind the line's head as it draws
+     (--draw-at, --draw-time); each bar's row of digits streams in from --bar-code-at and
+     dissolves as its bar grows (--bars-at). Keep the JS ones in step: ENTRANCE in
+     useBinaryDecode.ts (DASH_AT there = --dash-at here). */
+  --title-at: 100ms;
+  --char-step: 35ms;
+  /* The paragraph writes itself out (about 150 characters: done by about 1.8 s). */
+  --type-at: 250ms;
+  --type-step: 8ms;
+  --items-at: 1250ms;
+  --item-step: 110ms;
+  /* The dashboard's part: each time below is --dash-at later. */
+  --dash-at: 1400ms;
+  --window-at: calc(var(--dash-at) + 300ms);
+  --side-at: calc(var(--dash-at) + 600ms);
+  --side-step: 70ms;
+  --kpi-at: calc(var(--dash-at) + 700ms); /* = ENTRANCE.kpiCodeAt */
+  --kpi-step: 80ms; /* = ENTRANCE.kpiStep */
+  --kpi-swap-at: calc(var(--dash-at) + 1550ms);
+  --kpi-swap-step: 140ms;
+  --box-at: calc(var(--dash-at) + 850ms); /* = ENTRANCE.chartCodeAt */
+  --draw-at: calc(var(--dash-at) + 1300ms); /* = ENTRANCE.drawAt */
+  --draw-time: 1000ms; /* = ENTRANCE.drawMs */
+  --fill-at: calc(var(--dash-at) + 1650ms);
+  --rows-at: calc(var(--dash-at) + 1150ms);
+  --row-step: 90ms;
+  --bar-code-at: calc(var(--dash-at) + 1050ms);
+  --bars-at: calc(var(--dash-at) + 1600ms);
+  --bar-step: 100ms;
+  --dot-at: calc(var(--dash-at) + 2250ms);
+  --chips-at: calc(var(--dash-at) + 2250ms);
+  --chip-step: 110ms;
+
+  /* A replay of the decode (about 1.5 s, timed from the click on a campaign with numbers):
+     the `replay` class redraws the chart's line (--re-draw-at, --re-draw-time), fades its fill
+     in (--re-fill-at), pops the last day's dot (--re-dot-at) and regrows the bars
+     (--re-bars-at); the `replayCode` class, while the digits run, scrambles the KPIs into the
+     new numbers (the real number taking over at --re-kpi-swap-at + i x --re-kpi-swap-step)
+     and streams each bar's digits in from --re-bar-code-at. Keep the JS ones in step: REPLAY
+     in useBinaryDecode.ts, whose loop ends (and the classes go) at 1500 ms, after all these. */
+  --re-kpi-swap-at: 640ms;
+  --re-kpi-swap-step: 90ms;
+  --re-draw-at: 280ms; /* = REPLAY.drawAt */
+  --re-draw-time: 850ms; /* = REPLAY.drawMs */
+  --re-fill-at: 600ms;
+  --re-dot-at: 1080ms;
+  --re-bar-code-at: 0ms;
+  --re-bars-at: 380ms;
+  --re-bar-step: 60ms;
+
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(4rem, 9vw, 8rem);
+  overflow: hidden;
+  overflow: clip;
+  /* Dark like the hero (owner): white text on --color-bg; the window inside stays white. */
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* ---- The stage: the hero's dark and its light (decorative) ---------------------------------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* As the hero's atmosphere (HeroAtmosphere.module.css): a faint green floor light, a white
+     top light and a soft green halo behind the title. */
+  background:
+    radial-gradient(60% 40% at 50% 18%, rgb(var(--color-accent-rgb) / 0.08), transparent 70%),
+    radial-gradient(120% 50% at 50% 110%, rgb(var(--color-accent-rgb) / 0.09), transparent 62%),
+    radial-gradient(80% 40% at 50% -10%, rgb(255 255 255 / 0.05), transparent 65%);
+}
+
+/* ---- The text, centred ------------------------------------------------------------------------ */
+
+.inner {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+/* The full width of the container, so the four items fit in one row from about 1280px; the
+   paragraph keeps its own measure. */
+.head {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  /* One line from about 1024px; each part keeps together below. */
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.titleLine {
+  display: inline-block;
+}
+
+.titleColour {
+  color: var(--color-accent);
+}
+
+/* One letter of the title (TitleBits): its bits hang over it during the entrance. */
+.char {
+  position: relative;
+}
+
+.summary {
+  /* Two lines on desktop (owner), evenly balanced; more on narrow screens. */
+  max-width: 56rem;
+  text-wrap: balance;
+  margin: clamp(1rem, 1.6vw, 1.5rem) auto 0;
+  font-size: var(--text-body-l);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* The items: a centred row of glassy pills, wrapping as it must. */
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 0.75rem;
+  justify-content: center;
+  padding: 0;
+  margin: clamp(1.5rem, 2.6vw, 2.25rem) 0 0;
+}
+
+.item {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.55rem 1.05rem 0.55rem 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-pill);
+}
+
+.check {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The panel and the app window --------------------------------------------------------- */
+
+/* The panel is a size container: the window's type and layout follow its width. Centred and
+   wide under the text. */
+.panel {
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 64rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+}
+
+/* 1em is the window's own type size: everything inside is sized in em. */
+.window {
+  display: grid;
+  grid-template-columns: 12.25em minmax(0, 1fr);
+  overflow: hidden;
+  /* A plain fallback where container units are missing. */
+  font-size: 11px;
+  font-size: clamp(10px, 1.9cqi, 14px);
+  line-height: 1.3;
+  /* Dark too (owner): the window's colours flipped for a dark surface. White ink (the soft ink
+     about 7:1), the aqua accent for the green text and marks (about 14:1), Batakaso's fresh
+     green (#2bc48a) for the chart's line, the bars and the digits. */
+  --ink: #fff;
+  --ink-soft: rgb(255 255 255 / 0.66);
+  --ink-faint: rgb(255 255 255 / 0.1);
+  --green: var(--color-accent);
+  --green-line: #2bc48a;
+  --red: #ff8a80;
+  --tint: rgb(255 255 255 / 0.05);
+  --tint-strong: rgb(255 255 255 / 0.09);
+
+  color: var(--ink);
+  background: #121212;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1.1em;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.4),
+    0 44px 90px -40px rgb(var(--color-accent-rgb) / 0.22);
+}
+
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The sidebar: the wordmark, the portal's name, the nav and the client at the bottom. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  padding: 1.25em 0.8em;
+  border-right: 1px solid var(--ink-faint);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5em;
+}
+
+.sidebar .wordmark {
+  font-size: 1.35em;
+  color: var(--ink);
+}
+
+/* The compact sidebar's mark: a tile with the wordmark's mint pixel. */
+.brandMark {
+  display: none;
+  position: relative;
+  width: 1.9em;
+  height: 1.9em;
+  background: var(--tint-strong);
+  border-radius: 0.5em;
+}
+
+.brandMark::after {
+  position: absolute;
+  right: 0.42em;
+  bottom: 0.42em;
+  width: 0.42em;
+  height: 0.42em;
+  content: "";
+  background: var(--color-accent);
+  border-radius: 1px;
+}
+
+.sideLabel {
+  padding: 0.2em 0.6em 0.6em;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+
+.nav {
+  display: grid;
+  gap: 0.2em;
+  padding: 0;
+  margin: 0;
+}
+
+.navItem,
+.user {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  min-width: 0;
+  padding: 0.55em 0.6em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-radius: 0.6em;
+}
+
+.navActive {
+  color: var(--green);
+  background: rgb(var(--color-accent-rgb) / 0.12);
+}
+
+.navLabel {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.92em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user {
+  margin-top: auto;
+  padding-top: 1.25em;
+  color: var(--ink);
+}
+
+/* The client's name may take two lines. */
+.user .navLabel {
+  font-size: 0.85em;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  font-family: var(--font-display);
+  font-size: 0.78em;
+  font-weight: 800;
+  color: var(--green);
+  background: rgb(var(--color-accent-rgb) / 0.16);
+  border-radius: 50%;
+}
+
+/* The main area: the header, KPIs, chart and products, the campaigns, the chips. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+  padding: 1.25em 1.35em 1.3em;
+}
+
+.mainHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1em;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mainTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15em;
+  letter-spacing: -0.01em;
+}
+
+.mainTitleSep {
+  color: var(--ink-soft);
+}
+
+.range {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  padding: 0.35em 0.75em;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius-pill);
+}
+
+/* KPI tiles. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6em;
+  padding: 0;
+  margin: 0;
+}
+
+.kpi {
+  display: grid;
+  gap: 0.2em;
+  min-width: 0;
+  padding: 0.7em 0.8em 0.75em;
+  background: var(--tint);
+  border-radius: 0.75em;
+}
+
+.kpiLabel {
+  grid-row: 1;
+  overflow: hidden;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The number on screen (it counts up), and the final number: for screen readers on screen,
+   and the one printed (the counting one may stand at zero then). */
+.kpiValue,
+.kpiFinal {
+  font-family: var(--font-display);
+  font-size: 1.4em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* The number, its code (in the decode) and the final number share one cell. */
+.kpiValue,
+.kpiCode,
+.kpiFinal {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+/* The decode's digits over the (hidden) number: green mono, written by useBinaryDecode. */
+.kpiCode {
+  align-self: center;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--green-line);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.delta {
+  grid-row: 3;
+  display: inline-flex;
+  min-height: 1.3em;
+  gap: 0.2em;
+  align-items: center;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.delta svg {
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deltaDown {
+  color: var(--red);
+}
+
+/* The chart and the product panel, side by side. */
+.insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0.6em;
+}
+
+.box {
+  min-width: 0;
+  padding: 0.8em 0.9em 0.75em;
+  border: 1px solid var(--ink-faint);
+  border-radius: 0.75em;
+}
+
+.boxHead {
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.boxTitle {
+  margin: 0;
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.boxNote {
+  overflow: hidden;
+  font-size: 0.75em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  margin-top: 0.6em;
+}
+
+.chartSvg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gridLines line {
+  stroke: var(--ink-faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.fillTop {
+  stop-color: var(--color-accent);
+  stop-opacity: 0.55;
+}
+
+.fillBottom {
+  stop-color: var(--color-accent);
+  stop-opacity: 0;
+}
+
+.line {
+  fill: none;
+  stroke: var(--green-line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.endDot {
+  fill: #121212;
+  stroke: var(--green-line);
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The decode's digits over the chart (a canvas, drawn by useBinaryDecode; only while decoding). */
+.chartCode {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.chartEmpty {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  background: #121212;
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius-pill);
+  translate: -50% -50%;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35em;
+  font-size: 0.7em;
+  color: var(--ink-soft);
+}
+
+/* The top products (or prizes): name and share, and a bar of the share, relative to the top one. */
+.bars {
+  display: grid;
+  gap: 0.55em;
+  padding: 0;
+  margin: 0.7em 0 0;
+}
+
+.bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25em 0.5em;
+  font-size: 0.78em;
+}
+
+/* The decode's row of digits along the bar's length, centred on its track (the track is
+   0.55em of the bar's type high: half of it is 0.275em, here 0.275 / 0.85 of this type).
+   Out of the flow, so nothing moves when it goes. */
+.barCode {
+  position: absolute;
+  bottom: 0.3235em;
+  left: 0;
+  width: calc(var(--v, 1) * 100%);
+  height: 1.1em;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.1em;
+  letter-spacing: 0.06em;
+  color: var(--green-line);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 50%;
+}
+
+.barBits {
+  display: block;
+}
+
+.barName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+
+.barTrack {
+  grid-column: 1 / -1;
+  height: 0.55em;
+  overflow: hidden;
+  background: var(--tint-strong);
+  border-radius: var(--radius-pill);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-line), var(--color-accent));
+  border-radius: inherit;
+  transform-origin: left center;
+  scale: var(--v, 1) 1;
+}
+
+/* A draft's product panel: the same rows, empty. */
+.barSkeleton {
+  width: 55%;
+  /* The height of a name's line (1.3), so the panel keeps its size. */
+  height: 0.8em;
+  margin-block: 0.25em;
+  background: var(--tint-strong);
+  border-radius: var(--radius-pill);
+}
+
+.bar:nth-child(2n) .barSkeleton {
+  width: 40%;
+}
+
+/* The campaign list: a header and one button per campaign. */
+.campaigns {
+  display: grid;
+  gap: 0.25em;
+}
+
+.listHead,
+.rowButton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.2em 5.2em 4.6em;
+  gap: 0.5em;
+  align-items: center;
+}
+
+/* The same columns as the rows (in the window's em; only the labels' type is smaller). */
+.listHead {
+  padding: 0 calc(0.6em + 1px);
+}
+
+.listHead > span {
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.rows {
+  display: grid;
+  gap: 0.2em;
+  padding: 0;
+  margin: 0;
+}
+
+.rowButton {
+  width: 100%;
+  min-height: 2.6em;
+  padding: 0.45em 0.6em;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 0.6em;
+  transition: background-color var(--duration-base) ease;
+}
+
+.rowButton:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.rowButton[aria-pressed="true"] {
+  background: rgb(var(--color-accent-rgb) / 0.1);
+  box-shadow: inset 3px 0 0 var(--green);
+}
+
+@media (hover: hover) {
+  .rowButton:hover:not([aria-pressed="true"]) {
+    background: var(--tint);
+  }
+}
+
+.rowName {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.95em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.num {
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.statusCol {
+  justify-self: end;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.2em 0.65em;
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+/* On their pills, on the dark: all well over 7:1. */
+.live {
+  color: var(--green);
+  background: rgb(var(--color-accent-rgb) / 0.14);
+}
+
+.ended {
+  color: var(--ink-soft);
+  background: var(--tint-strong);
+}
+
+.draft {
+  color: #ffc56b;
+  background: rgb(255 176 64 / 0.14);
+}
+
+/* Who sees what, and the demo link. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  padding: 0;
+  margin: 0.1em 0 0;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding: 0.35em 0.75em;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--tint);
+  border-radius: var(--radius-pill);
+}
+
+.chipLink {
+  color: var(--green);
+  background: rgb(var(--color-accent-rgb) / 0.12);
+}
+
+/* ---- The window's narrower layouts (by the panel's width) ----------------------------------- */
+
+/* The sidebar keeps its icons only. */
+@container (max-width: 579px) {
+  .window {
+    grid-template-columns: 3.7em minmax(0, 1fr);
+  }
+
+  .sidebar {
+    align-items: center;
+    padding-inline: 0.5em;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .sidebar .wordmark,
+  .sideLabel,
+  .navLabel {
+    display: none;
+  }
+
+  .brandMark {
+    display: block;
+    margin-bottom: 0.6em;
+  }
+
+  .navItem,
+  .user {
+    justify-content: center;
+    padding: 0.55em;
+  }
+}
+
+/* Phones: the KPIs two by two, the chart on its own (the product panel is left out), and
+   the rows without their sign-ups. */
+@container (max-width: 399px) {
+  .main {
+    padding: 1em;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products,
+  .signUpsCol {
+    display: none;
+  }
+
+  .listHead,
+  .rowButton {
+    grid-template-columns: minmax(0, 1fr) 5em 4.6em;
+  }
+
+  .chips {
+    gap: 0.35em;
+  }
+}
+
+/* The smallest phones: no sidebar at all. */
+@container (max-width: 259px) {
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+}
+
+/* ---- Phones: the items one under the other, centred ------------------------------------------- */
+
+@media (max-width: 479px) {
+  .items {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .item {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---- Entrance (screens with motion; otherwise static and complete) -------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion:not(.on)
+    :is(.title, .item, .window, .sideItem, .kpi, .box, .listHead, .row, .barFill, .endDot, .chip) {
+    opacity: 0;
+  }
+
+  /* The title: every letter starts as two flickering bits (a 0 and a 1, taking turns) and
+     turns into its letter at its turn, left to right over both lines. */
+  .motion.on .char {
+    animation: charIn 220ms ease-out both;
+    animation-delay: calc(var(--title-at) + var(--c, 0) * var(--char-step));
+  }
+
+  .motion.on .char::before,
+  .motion.on .char::after {
+    content: attr(data-b0);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.6em;
+    letter-spacing: 0;
+    color: var(--color-accent);
+    translate: -50% -50%;
+    animation:
+      bitFlick 160ms steps(1, end) infinite,
+      bitOut 180ms ease-in both;
+    animation-delay: 0ms, calc(var(--title-at) + var(--c, 0) * var(--char-step));
+  }
+
+  .motion.on .char::after {
+    content: attr(data-b1);
+    animation-delay: -80ms, calc(var(--title-at) + var(--c, 0) * var(--char-step));
+  }
+
+  /* The paragraph writes itself out, character by character from left to right, each one
+     fading and settling in softly (the next ones already on their way). */
+  .motion .typeChar {
+    opacity: 0;
+  }
+
+  .motion.on .typeChar {
+    animation: typeCharIn 360ms ease-out both;
+    animation-delay: calc(var(--type-at) + var(--t, 0) * var(--type-step));
+  }
+
+  /* The items pop in one by one, each check drawing. */
+  .motion.on .item {
+    animation: itemIn 600ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--items-at) + var(--i, 0) * var(--item-step));
+  }
+
+  .motion.on .check {
+    animation: pop 450ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--items-at) + var(--i, 0) * var(--item-step) + 140ms);
+  }
+
+  .motion.on .check path {
+    stroke-dasharray: 1;
+    animation: draw 420ms ease-out both;
+    animation-delay: calc(var(--items-at) + var(--i, 0) * var(--item-step) + 220ms);
+  }
+
+  /* The window rises in. */
+  .motion.on .window {
+    animation: riseIn 900ms var(--ease-out-expo) var(--window-at) both;
+  }
+
+  /* The sidebar's items slide in one by one. */
+  .motion.on .sideItem {
+    animation: sideIn 550ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--side-at) + var(--i, 0) * var(--side-step));
+  }
+
+  /* The KPI tiles come up, then the chart and product boxes. */
+  .motion.on .kpi {
+    animation: fadeUp 600ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--kpi-at) + var(--i, 0) * var(--kpi-step));
+  }
+
+  /* The decode: each KPI's digits (written in JS) give way to the real number. */
+  .motion.on.decode .kpiValue {
+    animation: settle 280ms ease-out both;
+    animation-delay: calc(var(--kpi-swap-at) + var(--i, 0) * var(--kpi-swap-step));
+  }
+
+  .motion.on.decode .kpiCode {
+    animation: fadeOut 200ms ease-in both;
+    animation-delay: calc(var(--kpi-swap-at) + var(--i, 0) * var(--kpi-swap-step));
+  }
+
+  /* The decode: each bar's digits stream in along its length (typed out, then scrolling),
+     then dissolve as the bar grows under them. */
+  .motion.on.decode .barCode {
+    animation:
+      typeIn 420ms steps(14, end) both,
+      fadeOut 420ms ease-in both;
+    animation-delay:
+      calc(var(--bar-code-at) + var(--i, 0) * var(--bar-step)),
+      calc(var(--bars-at) + var(--i, 0) * var(--bar-step) + 120ms);
+  }
+
+  .motion.on.decode .barBits {
+    animation: stream 1000ms steps(10, end) both;
+    animation-delay: calc(var(--bar-code-at) + var(--i, 0) * var(--bar-step));
+  }
+
+  .motion.on .box {
+    animation: fadeUp 600ms var(--ease-out-expo) var(--box-at) both;
+  }
+
+  /* The line draws itself, its fill fades in, the last day's dot pops. */
+  .motion.on .line {
+    stroke-dasharray: 1;
+    animation: draw var(--draw-time) var(--ease-in-out) var(--draw-at) both;
+  }
+
+  .motion.on .area {
+    animation: fade 700ms ease-out var(--fill-at) both;
+  }
+
+  .motion.on .endDot {
+    animation: pop 450ms var(--ease-out-back-soft) var(--dot-at) both;
+  }
+
+  /* The rows slide in one by one; the bars grow. */
+  .motion.on .listHead {
+    animation: fade 500ms ease-out var(--rows-at) both;
+  }
+
+  .motion.on .row {
+    animation: rowIn 550ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--rows-at) + var(--i, 0) * var(--row-step));
+  }
+
+  .motion.on .barFill {
+    animation: grow 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--bars-at) + var(--i, 0) * var(--bar-step));
+  }
+
+  /* The chips pop in (the last ends the entrance). */
+  .motion.on .chip {
+    animation: popIn 500ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--chips-at) + var(--i, 0) * var(--chip-step));
+  }
+
+  /* After the visitor chooses another campaign, its bars grow in afresh (the list is new).
+     Not on a jump to the final state (entered from below): that stays still. */
+  .switched:not(.motion) .barFill {
+    animation: grow 600ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  /* A replay of the decode, timed from the click (the elements are remounted then, so these
+     start afresh). Not gated on `.motion.on`: it plays after the entrance too. Mid-entrance it
+     overrides the entrance's rules for the same elements (same specificity, later here). */
+  .portal.replay .line {
+    stroke-dasharray: 1;
+    animation: draw var(--re-draw-time) var(--ease-in-out) var(--re-draw-at) both;
+  }
+
+  .portal.replay .area {
+    animation: fade 500ms ease-out var(--re-fill-at) both;
+  }
+
+  .portal.replay .endDot {
+    animation: pop 400ms var(--ease-out-back-soft) var(--re-dot-at) both;
+  }
+
+  .portal.replay .barFill {
+    animation: grow 600ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--re-bars-at) + var(--i, 0) * var(--re-bar-step));
+  }
+
+  /* The replay's digits: each KPI's (written in JS) give way to the new number; each bar's
+     stream in along its length, then dissolve as the bar regrows under them. */
+  .portal.replayCode .kpiValue {
+    animation: settle 280ms ease-out both;
+    animation-delay: calc(var(--re-kpi-swap-at) + var(--i, 0) * var(--re-kpi-swap-step));
+  }
+
+  .portal.replayCode .kpiCode {
+    animation: fadeOut 200ms ease-in both;
+    animation-delay: calc(var(--re-kpi-swap-at) + var(--i, 0) * var(--re-kpi-swap-step));
+  }
+
+  .portal.replayCode .barCode {
+    animation:
+      typeIn 300ms steps(10, end) both,
+      fadeOut 350ms ease-in both;
+    animation-delay:
+      calc(var(--re-bar-code-at) + var(--i, 0) * var(--re-bar-step)),
+      calc(var(--re-bars-at) + var(--i, 0) * var(--re-bar-step) + 100ms);
+  }
+
+  .portal.replayCode .barBits {
+    animation: stream 700ms steps(10, end) both;
+    animation-delay: calc(var(--re-bar-code-at) + var(--i, 0) * var(--re-bar-step));
+  }
+}
+
+/* A typed character fades and sharpens in (the base style keeps it hidden: hence the end). */
+@keyframes typeCharIn {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes charIn {
+  from {
+    color: transparent;
+  }
+}
+
+/* A bit: shown half the time (its partner the other half). */
+@keyframes bitFlick {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bitOut {
+  to {
+    visibility: hidden;
+    scale: 0.3;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes itemIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* A KPI's real number takes over from its digits. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.15em);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A bar's digits typed out along its length. */
+@keyframes typeIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A bar's digits scrolling by, a digit at a time. */
+@keyframes stream {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: -10ch 0;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes sideIn {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* No `to`: the bar grows to its own share (`scale: var(--v) 1`). */
+@keyframes grow {
+  from {
+    opacity: 1;
+    scale: 0 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A row that has the keyboard's focus is visible at once, even mid-entrance. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .portal.motion .row:focus-within,
+  .portal.motion .window:focus-within,
+  .portal.motion .box:focus-within {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* On screen the final KPI numbers are for screen readers only. */
+@media screen {
+  .kpiFinal {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Print: light (white, no stage), the final numbers, never the gliding ones and never the
+   decode's digits. The chart, bars and rows print complete (their entrance only runs on screens). */
+@media print {
+  .portal {
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .titleColour {
+    color: var(--green);
+  }
+
+  .summary {
+    color: var(--ink-soft);
+  }
+
+  .item {
+    border-color: var(--ink-faint);
+  }
+
+  .check {
+    stroke: var(--green);
+  }
+
+  .stage,
+  .kpiValue,
+  .kpiCode,
+  .chartCode,
+  .barCode {
+    display: none;
+  }
+
+  .window,
+  .kpi,
+  .status,
+  .chip,
+  .barFill,
+  .rowButton[aria-pressed="true"] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Forced colours: the chosen campaign keeps a visible frame; no stage. */
+@media (forced-colors: active) {
+  .stage {
+    display: none;
+  }
+
+  .rowButton[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}

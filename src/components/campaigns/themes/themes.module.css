@@ -1,0 +1,394 @@
+/*
+ * A campaign's colours, and with them the look of each section of its page
+ * (src/pages/CampaignDetailPage): one class per campaign, set on the page (index.ts: by slug).
+ * Every class sets the same custom properties; the page's stylesheets read them.
+ *
+ *   The banner's copy  --banner-text-shadow (optional: for a board that is a picture); optional,
+ *                      for a light first screen: --banner-ink (the title's and the steps'
+ *                      colour), --title-dot, --title-dot-ring; --title-size, --title-measure
+ *                      (the title's size and widest line, by name, for a picture laid out round
+ *                      it); and the header's on it: --header-mark, --header-dot (the wordmark
+ *                      and its pixel), --header-link, --header-link-on (the links)
+ *   The first screen   --hero-glow (r g b), --hero-top, --hero-mid: the dark gradient behind it;
+ *                      or --first-screen (optional): a whole background of its own instead, for a
+ *                      campaign whose banner is the full first screen (its kit's `banner: 'full'`),
+ *                      and --first-screen-foot, --first-screen-foot-height: its own bottom edge
+ *                      instead of a fade into 01; --backdrop-room: for a kit with a `Backdrop`,
+ *                      how high the room for its picture is under the stacked banner's copy
+ *   The banner         --board, --board-texture (a background layer over it)
+ *   Its bulbs          --bulb, --bulb-glow, --bulb-off
+ *   The fact stickers  --tag-band, --tag-band-ink, --tag, --tag-ink, --tag-text-shadow, --tag-radius
+ *   The light ring     --ring-1 … --ring-4 (the band), --ring-edge, --ring-shine, --ring-off,
+ *                      --ring-bulb, --ring-bulb-halo, --ring-bulb-glow
+ *   The floor of light --floor-1, --floor-2 (r g b); shadows: --shade, --shade-deep (r g b)
+ *   01                 --opp-light (r g b); the sticker's folded corner: --fold-1, --fold-2;
+ *                      the letter tiles: --tile, --tile-edge, --tile-ink, --tile-hit, --tile-hit-ink
+ *                      Optional, for a chapter on a background of its own instead of the page's
+ *                      dark: --opp-bg, --opp-ink, --opp-ink-soft; --opp-lap (how far it runs up
+ *                      into the first screen: 0px); --print-shadow (the printed piece's);
+ *                      --opp-tuck (02's card rises this far over 01) and --card-shadow (the
+ *                      shadow it casts upward)
+ *   02, on white       --pen, --pen-2 (the drawn number), --on-light (ticks)
+ *   Chapter numbers    --pill, --pill-ink (03 and 05); --check, the banner's check marks (optional)
+ *   03                 --demo-track, --demo-tick, --demo-tick-stop, --demo-tick-on, --demo-fill-1,
+ *                      --demo-fill-2, --demo-fill-shine, --demo-accent, --demo-screen,
+ *                      --demo-shade (r g b)
+ *   04                 --paper-brand, --paper-brand-size (the name on the receipt); optional:
+ *                      --figure-max, --figure-label-max (the biggest the figures and their
+ *                      labels get, for a campaign whose three are long)
+ *   The page's end     optional: --tail-bg (one background behind More cases and the call to
+ *                      action), --tail-lap (04's card radius, so it shows in the card's corners),
+ *                      --cta-bg and --cta-line (the call to action's band and its lines)
+ *
+ * Chapter 04's card stays the brand's mint on every page: it is Batakaso speaking.
+ */
+
+/*
+ * The background of a page's first screen, without its banner (owner): a dark gradient with a
+ * faint glow of the campaign's colour up behind where the banner stands, fading into the page's
+ * black. On the page's first screen itself; and over the whole screen where the gallery's click
+ * ends and where the page begins (EnterVeil), so that going in, the screen is already the page's
+ * and the banner then arrives on it. `index.html` paints the same gradient before any stylesheet
+ * has loaded: keep the two alike.
+ */
+.firstScreen {
+  background: var(
+    --first-screen,
+    radial-gradient(42% 40% at 80% 64%, rgb(var(--hero-glow) / 0.34), transparent 70%),
+    radial-gradient(60% 55% at 55% 30%, rgb(var(--hero-glow) / 0.16), transparent 72%),
+    radial-gradient(45% 40% at 100% 0%, rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(to bottom, var(--hero-top) 0%, var(--hero-mid) 55%, var(--color-bg) 100%)
+  );
+}
+
+/* Week Knallers: the game's purple and orange, warm gold bulbs (the owner's design). */
+.weekKnallers {
+  --hero-glow: 93 42 140;
+  --hero-top: #16131b;
+  --hero-mid: #0d0c10;
+  --board: #4b1f74;
+  --board-texture: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 18px 18px;
+  --bulb: #ffe8a3;
+  --bulb-glow: #fbc82e;
+  --bulb-off: #3a2c0c;
+  --tag-band: #1c8fe3;
+  --tag-band-ink: #fff;
+  --tag: #f47a12;
+  --tag-ink: #fff;
+  --tag-text-shadow: 0 2px 0 rgb(120 40 0 / 0.35);
+  --tag-radius: 4px;
+  --ring-1: #ffe27a;
+  --ring-2: #f6b324;
+  --ring-3: #e08a12;
+  --ring-4: #ffd24d;
+  --ring-edge: #8a4a06;
+  --ring-shine: #fff1b8;
+  --ring-off: #9a5a0c;
+  --ring-bulb: #fff6d6;
+  --ring-bulb-halo: #fff3c4;
+  --ring-bulb-glow: rgb(255 214 90 / 0.9);
+  --floor-1: 168 78 232;
+  --floor-2: 112 40 172;
+  --shade: 10 2 20;
+  --shade-deep: 14 3 26;
+  --opp-light: 120 46 190;
+  --fold-1: #f7a23b;
+  --fold-2: #c96a12;
+  --tile: #fff;
+  --tile-edge: #d9cce8;
+  --tile-ink: #4b1f74;
+  --tile-hit: #f47a12;
+  --tile-hit-ink: #fff;
+  --pen: #ef7d16;
+  --pen-2: #6a35b5;
+  --on-light: #6a35b5;
+  --pill: #fbd32e;
+  --pill-ink: #0a0a0a;
+  --check: #fbd32e;
+  --demo-track: #d9cce8;
+  --demo-tick: #d3c8df;
+  --demo-tick-stop: #a995c3;
+  --demo-tick-on: #f08a1c;
+  --demo-fill-1: #ec7a17;
+  --demo-fill-2: #f7a032;
+  --demo-fill-shine: rgb(255 214 150 / 0.85);
+  --demo-accent: #7b3fd1;
+  --demo-screen: #45186c;
+  --demo-shade: 40 10 60;
+  --paper-brand: #7b2ff7;
+  --paper-brand-size: 14.5cqi;
+}
+
+/* Kòrdle: the island's own game, so its page stands in Curaçao (owner, 2026-12-23). The whole
+   first screen is the owner's illustration of the Queen Juliana bridge (the kit's
+   `banner: 'full'`, no bulbs: `lights: false`), under a wash of the game's blue where the copy
+   is and along the top for the header, so the white text reads; no ring behind the phone (the
+   kit's `ring: false`); letter tiles (its facts stand under its logo, the kit's `factIcons`,
+   so the stickers' colours are not seen). The page stays in daylight after it: 01 on the pale
+   sky, and the page's end going down through the bay's water into the site's dark. */
+.kordle {
+  --hero-glow: 22 110 220;
+  --hero-top: #0d141f;
+  --hero-mid: #0a0d13;
+  --first-screen:
+    linear-gradient(180deg, rgb(7 58 140 / 0.5) 0%, rgb(7 58 140 / 0) 17%),
+    linear-gradient(90deg, rgb(9 78 178 / 0.88) 0%, rgb(9 78 178 / 0.76) 22%, rgb(9 78 178 / 0.3) 39%, rgb(9 78 178 / 0) 52%),
+    url("../../../assets/campaigns/kordle-bridge.webp") 50% 50% / cover no-repeat,
+    #2db6fe;
+  --board: #2aa9f6;
+  --board-texture: none;
+  --banner-text-shadow: 0 1px 10px rgb(6 50 120 / 0.6);
+  /* The first screen ends in a wave: the bay's lighter water, then 01's pale sky. */
+  --first-screen-foot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath fill='%2322c9e4' d='M0 38C180 8 330 70 560 48S900 6 1130 40s230 22 310 4V100H0z'/%3E%3Cpath fill='%23e9f6ff' d='M0 62C200 34 360 92 600 70s330-40 560-10 200 24 280 8V100H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  --first-screen-foot-height: clamp(2.75rem, 5.5vw, 5rem);
+  --opp-bg: #e9f6ff;
+  --opp-ink: #0b2a5e;
+  --opp-ink-soft: #1f3766;
+  --opp-lap: 0px;
+  --print-shadow: 0 30px 50px -22px rgb(6 50 110 / 0.6), 0 2px 0 rgb(6 50 110 / 0.08);
+  --opp-tuck: clamp(28px, 3vw, 44px);
+  --card-shadow: 0 -18px 44px -24px rgb(6 60 130 / 0.4);
+  --figure-max: 6.9rem;
+  --figure-label-max: 1.6rem;
+  --tail-bg: linear-gradient(180deg, #0a86ad 0%, #0a5d94 22%, #0a3567 48%, #09182f 76%, var(--color-bg) 100%);
+  --tail-lap: clamp(28px, 3vw, 44px);
+  --cta-bg: none;
+  --cta-line: transparent;
+  --bulb: #eefcff;
+  --bulb-glow: #4fd6ff;
+  --bulb-off: #0b2f5c;
+  --tag-band: #0b2f7a;
+  --tag-band-ink: #fff;
+  --tag: #ffd23c;
+  --tag-ink: #0b2a5e;
+  --tag-text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+  --tag-radius: 10px;
+  --ring-1: #fff6c2;
+  --ring-2: #ffd23c;
+  --ring-3: #f5a800;
+  --ring-4: #ffe680;
+  --ring-edge: #d99400;
+  --ring-shine: #fffbe6;
+  --ring-glow: #ffe27a;
+  --ring-off: #0c4a9a;
+  --ring-bulb: #fff;
+  --ring-bulb-halo: #d9f7ff;
+  --ring-bulb-glow: rgb(120 220 255 / 0.9);
+  --floor-1: 40 150 255;
+  --floor-2: 16 86 200;
+  --shade: 2 10 30;
+  --shade-deep: 3 12 34;
+  --opp-light: 30 130 240;
+  --fold-1: #ffd23c;
+  --fold-2: #d9a400;
+  --tile: #fff;
+  --tile-edge: #9cc7f5;
+  --tile-ink: #1756b8;
+  --tile-hit: #ffd23c;
+  --tile-hit-ink: #0b2a5e;
+  --pen: #1a73e8;
+  --pen-2: #f2b705;
+  --on-light: #1a73e8;
+  --pill: #ffd23c;
+  --pill-ink: #0b2a5e;
+  --demo-track: #cfe3fb;
+  --demo-tick: #c9dcf3;
+  --demo-tick-stop: #8db4e6;
+  --demo-tick-on: #f2b705;
+  --demo-fill-1: #f2b705;
+  --demo-fill-2: #ffd23c;
+  --demo-fill-shine: rgb(255 244 190 / 0.85);
+  --demo-accent: #1a73e8;
+  --demo-screen: #0d55b5;
+  --demo-shade: 10 30 80;
+  --paper-brand: #1a73e8;
+  --paper-brand-size: 14.5cqi;
+}
+
+/* Stacked (the copy above the product shot): the wash comes down from the top instead, and the
+   bridge's arch stands in the middle of the screen. */
+@media (max-width: 1023px) {
+  .kordle {
+    --first-screen:
+      linear-gradient(180deg, rgb(9 78 178 / 0.9) 0%, rgb(9 78 178 / 0.8) 36%, rgb(9 78 178 / 0) 60%),
+      url("../../../assets/campaigns/kordle-bridge.webp") 50% 100% / cover no-repeat,
+      #2db6fe;
+  }
+}
+
+/* Summer Pick'n Win: the game's beach. Its first screen is the owner's picture of it (the kit's
+   `Backdrop`): light, so the copy and the wordmark are in the supermarket's dark purple, with a
+   deeper mint for their dots; here the same sky, sea and sand in plain colour behind it (and for
+   the screen before the page: `index.html` has it too). 01 lies on the same beach's sand.
+   Further down: sunny yellow on the supermarket's purple. */
+.summer {
+  --hero-glow: 24 140 220;
+  --hero-top: #0e151c;
+  --hero-mid: #0b0e12;
+  --first-screen:
+    linear-gradient(90deg, #fff 0%, #fff 22%, rgb(255 255 255 / 0) 50%),
+    linear-gradient(to bottom, #2592ef 0%, #74c2f6 44%, #c4e8fb 52.4%, #10aad9 52.8%, #58c0cf 63%, #f4e6d6 67%, #eec7a5 100%);
+  /* No foot of its own: 01 is sand too (the kit's `Scene`, a picture), light, and runs a little
+     way up into the beach, where its top fades in, so sand runs into sand. Its background is
+     clear there and white below (behind the copy when stacked); its copy in the same dark
+     purple; 02's card rises over its foot by its rounded corners. */
+  --first-screen-foot: none;
+  --opp-lap: clamp(2rem, 3.5vw, 4rem);
+  --opp-bg: linear-gradient(to bottom, rgb(255 255 255 / 0) calc(var(--opp-lap) * 0.7), #fff var(--opp-lap));
+  --card-shadow: 0 -14px 36px -20px rgb(104 62 18 / 0.35);
+  --opp-ink: #240036;
+  --opp-ink-soft: #2f0d47;
+  --opp-height: clamp(30rem, 45vw, 52rem);
+  --opp-tuck: clamp(22px, 2.4vw, 40px);
+  /* Stacked: this much of the beach stands under the copy. */
+  --backdrop-room: min(86cqw, 30rem);
+  --banner-ink: #240036;
+  --banner-text-shadow: 0 0 14px rgb(255 255 255 / 0.9), 0 0 4px rgb(255 255 255 / 0.9);
+  /* The title's size and measure by name: the picture's phone keeps clear of it
+     (kits.module.css), and it breaks as in the mock-up ("Summer / Pick'n Win."). */
+  --title-size: clamp(3rem, 1.6rem + 5.4vw, 7rem);
+  --title-measure: 5.7em;
+  --title-dot: #03c780;
+  --title-dot-ring: 0 0 0 0.03em #fff;
+  --header-mark: #240036;
+  --header-dot: #03c780;
+  --board: #1593dc;
+  --board-texture:
+    repeating-conic-gradient(from 8deg at 92% 4%, rgb(255 255 255 / 0.07) 0 5deg, transparent 5deg 13deg);
+  --bulb: #fff8cf;
+  --bulb-glow: #ffd21f;
+  --bulb-off: #0c4b74;
+  --tag-band: #4a1c6e;
+  --tag-band-ink: #fff;
+  --tag: #ffd91a;
+  --tag-ink: #2a1140;
+  --tag-text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  --tag-radius: 4px;
+  --ring-1: #fff2a8;
+  --ring-2: #ffd21f;
+  --ring-3: #ff9d1c;
+  --ring-4: #ffe45c;
+  --ring-edge: #c96a08;
+  --ring-shine: #fffbe0;
+  --ring-off: #c97f0a;
+  --ring-bulb: #fffdf0;
+  --ring-bulb-halo: #fff3c4;
+  --ring-bulb-glow: rgb(255 214 90 / 0.9);
+  --floor-1: 255 196 84;
+  --floor-2: 236 140 40;
+  --shade: 16 10 4;
+  --shade-deep: 20 12 4;
+  --opp-light: 255 186 60;
+  --fold-1: #ffd91a;
+  --fold-2: #d9a400;
+  --tile: #fff;
+  --tile-edge: #b9dff5;
+  --tile-ink: #1380c4;
+  --tile-hit: #ffd91a;
+  --tile-hit-ink: #2a1140;
+  --pen: #ff7a3d;
+  --pen-2: #1593dc;
+  --on-light: #1380c4;
+  --pill: #ffd91a;
+  --pill-ink: #2a1140;
+  --demo-track: #cfe8f8;
+  --demo-tick: #c5ddec;
+  --demo-tick-stop: #86bfe0;
+  --demo-tick-on: #ff9d1c;
+  --demo-fill-1: #ff8a1c;
+  --demo-fill-2: #ffc21f;
+  --demo-fill-shine: rgb(255 240 180 / 0.85);
+  --demo-accent: #1380c4;
+  --demo-screen: #1593dc;
+  --demo-shade: 10 40 70;
+  --paper-brand: #1380c4;
+  --paper-brand-size: 14.5cqi;
+}
+
+/* Stacked (the copy above the picture): white behind the copy, the header's links in its ink;
+   the beach below. */
+@media (max-width: 1023px) {
+  .summer {
+    --first-screen: linear-gradient(to bottom, #fff 0%, #fff 46%, #9bd4f7 60%, #10aad9 68%, #f4e6d6 76%, #eec7a5 100%);
+    --header-link: rgb(36 0 54 / 0.8);
+    --header-link-on: #240036;
+  }
+}
+
+/* Batakaso Prediction: our own game, in the brand's mint on the green of a pitch, black and mint
+   like a scoreboard. Its first screen is the owner's picture (the kit's `Backdrop`): here the
+   night it stands in, black with the ball's green glow right of the middle, which is what shows
+   while the picture loads and where the gallery's click ends. */
+.batakaso {
+  --hero-glow: 20 150 100;
+  --hero-top: #0c1512;
+  --hero-mid: #0a0e0c;
+  --first-screen: radial-gradient(58% 72% at 60% 48%, #00170d 0%, #000d07 48%, #000 100%);
+  /* Stacked: the picture is twice the screen's width (kits.module.css), and this much of its
+     height stands under the copy. */
+  --backdrop-room: calc(min(200cqw, 94rem) * 0.53 - 5rem);
+  /* 01 is a picture too (the tunnel), as high as in the owner's mock-up. It starts a little way
+     up in the first screen's foot (its dark), where its top fades in, so there is no edge; 02's
+     card rises over its foot by its rounded corners, so the tunnel's floor shows in them. */
+  --opp-lap: clamp(2rem, 4.5vw, 5rem);
+  --opp-height: clamp(30rem, 43.5vw, 56rem);
+  --opp-tuck: clamp(28px, 3vw, 44px);
+  --board: #0a5f43;
+  --board-texture:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 72px, transparent 72px 144px);
+  --bulb: #f4fffb;
+  --bulb-glow: #5df9c0;
+  --bulb-off: #0a3a2a;
+  --tag-band: #0a0a0a;
+  --tag-band-ink: #5df9c0;
+  --tag: #5df9c0;
+  --tag-ink: #06281c;
+  --tag-text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+  --tag-radius: 8px;
+  --ring-1: #eafff7;
+  --ring-2: #5df9c0;
+  --ring-3: #17a877;
+  --ring-4: #b4ffe4;
+  --ring-edge: #0b6e4b;
+  --ring-shine: #fff;
+  --ring-off: #0b6e4b;
+  --ring-bulb: #fff;
+  --ring-bulb-halo: #dffff3;
+  --ring-bulb-glow: rgb(93 249 192 / 0.9);
+  --floor-1: 60 220 160;
+  --floor-2: 14 130 90;
+  --shade: 2 14 10;
+  --shade-deep: 3 16 11;
+  --opp-light: 40 200 140;
+  --fold-1: #5df9c0;
+  --fold-2: #17a877;
+  --tile: #fff;
+  --tile-edge: #bfe9d8;
+  --tile-ink: #0b6e4b;
+  --tile-hit: #5df9c0;
+  --tile-hit-ink: #06281c;
+  --pen: #0b8f62;
+  --pen-2: #0a0a0a;
+  --on-light: #0b8f62;
+  --pill: #5df9c0;
+  --pill-ink: #06281c;
+  --demo-track: #cdeee0;
+  --demo-tick: #c3e2d6;
+  --demo-tick-stop: #7fc9ab;
+  --demo-tick-on: #0b8f62;
+  --demo-fill-1: #0b8f62;
+  --demo-fill-2: #35d39b;
+  --demo-fill-shine: rgb(210 255 238 / 0.85);
+  --demo-accent: #0b8f62;
+  --demo-screen: #f4f6f5;
+  --demo-shade: 6 40 28;
+  --paper-brand: #0b8f62;
+  --paper-brand-size: 11.4cqi;
+}
+
+/* Stacked (the copy above the picture): the glow is lower, behind the ball. */
+@media (max-width: 1023px) {
+  .batakaso {
+    --first-screen: radial-gradient(95% 42% at 50% 70%, #00170d 0%, #000d07 50%, #000 100%);
+  }
+}

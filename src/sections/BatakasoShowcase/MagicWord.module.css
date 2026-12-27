@@ -1,0 +1,118 @@
+/* The title's changing word (MagicWord.tsx). All words share one cell; only the current one
+   shows. The box's width glides to the current word's (--w, measured). */
+.magic {
+  display: inline-block;
+}
+
+.words {
+  position: relative;
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.sized {
+  width: var(--w);
+  transition: width 650ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.word {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.word.on,
+.word.off {
+  visibility: visible;
+}
+
+.letter {
+  display: inline-block;
+}
+
+/* Only the current word, unless a change is running. */
+.word.off .letter {
+  opacity: 0;
+}
+
+/* A sparkle: a four-pointed star in white, twinkling once. */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  width: var(--s);
+  aspect-ratio: 1;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 0.08em rgb(255 255 255 / 0.9));
+  opacity: 0;
+  translate: -50% -50%;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The new word: each letter condenses out of a blur, one after another. */
+  .word.on.animated .letter {
+    animation: letterIn 620ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    animation-delay: calc(180ms + var(--l) * 55ms);
+  }
+
+  /* The old word: each letter lifts, swells and blurs away. */
+  .word.off.animated .letter {
+    animation: letterOut 460ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+    animation-delay: calc(var(--l) * 30ms);
+  }
+
+  .sparkle {
+    animation: twinkle 900ms ease-out both;
+  }
+}
+
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.18em) scale(0.55) rotate(-10deg);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes letterOut {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translateY(-0.22em) scale(1.35);
+  }
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(120deg);
+  }
+}

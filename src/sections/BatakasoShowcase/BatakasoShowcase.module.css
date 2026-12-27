@@ -1,0 +1,652 @@
+/* Batakaso's own game on a full-bleed mint stage, lit by two spotlights. Dark ink on mint. */
+.showcase {
+  --mint: #5df9c0;
+  --ink: #07130e;
+  --ink-soft: rgb(7 19 14 / 0.74);
+  --ink-rule: rgb(7 19 14 / 0.22);
+  /* The pitch markings behind the screen: a darker green on the mint. */
+  --pitch-line: rgb(11 110 75 / 0.5);
+
+  /* The reveal's timeline, from the moment it starts (about 2.9 s in all): the spotlights
+     clunk on, the panel lights up, the pitch draws, the screen powers on, the text sweeps in,
+     the title's full stop bounces. */
+  --beam-a: 0ms;
+  --beam-b: 150ms;
+  --mint-at: 350ms;
+  --mint-time: 600ms;
+  --pitch-at: 650ms;
+  --pitch-time: 800ms;
+  --pitch-step: 35ms;
+  --screen-at: 950ms; /* = SCREEN_ON_MS in the TSX, when the video starts */
+  --screen-time: 750ms;
+  --settle-at: 1000ms;
+  --text-at: 1250ms;
+  --text-step: 110ms;
+  --text-time: 560ms;
+  /* The title's full stop drops in as its sweep ends, and bounces (1.2 s). */
+  --ball-at: 1700ms;
+  --ball-time: 1200ms;
+
+  position: relative;
+  isolation: isolate;
+  /* The Week Knallers section below arrives as a card over this stage's end: its rounded top
+     overlaps the last --card-overlap of this section (its negative top margin), which is added to
+     the bottom padding so nothing here is covered. The stage keeps its own colour (dark or mint)
+     to its bottom; no fade. Keep equal to --card-overlap in WeekKnallersShowcase.module.css. */
+  --card-overlap: clamp(1.75rem, 3.5vw, 3rem);
+  /* The stage's top fades in from the page's dark over this height (owner: a dark, smooth
+     transition from the section above, like the hero's top: no hard edge, more room between the
+     two sections); the text starts in its last third (owner: higher), where the mint is strong
+     enough for the black title (about 5:1 and up). */
+  --fade: clamp(16rem, 32vw, 30rem);
+
+  padding-block:
+    calc(var(--fade) * 0.67 + clamp(1rem, 2vw, 2rem))
+    calc(clamp(5rem, 11vw, 10rem) + var(--card-overlap));
+  overflow: hidden;
+  overflow: clip;
+  color: var(--ink);
+  /* The stage with the lights off: the page's own dark, so the section above runs into it. */
+  background: var(--color-bg);
+}
+
+/* The global selection is mint, the same as the panel: invert it here so selected text shows. */
+.showcase ::selection {
+  background: var(--ink);
+  color: var(--mint);
+}
+
+/* ---- The stage: the mint panel and the two spotlights ------------------------------------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* The mint and its spotlights rise out of the dark over --fade: a long eased fade that lingers
+     in deep greens before the mint, on a diagonal parallel to the pitch's goal lines (the pitch is
+     turned 84deg, so they rise to the right at --tilt; owner). Measured from the top left corner,
+     so on the right the mint arrives higher; there a second, short vertical fade (--guard, the
+     layers intersected) keeps the section's top edge fully dark, with no line where it meets the
+     section above. */
+  --tilt: 6deg;
+
+  --guard: linear-gradient(
+    180deg,
+    transparent 0,
+    rgb(0 0 0 / 0.3) calc(var(--fade) * 0.12),
+    rgb(0 0 0 / 0.7) calc(var(--fade) * 0.26),
+    #000 calc(var(--fade) * 0.4)
+  );
+
+  -webkit-mask-image: var(--rise), var(--guard);
+  mask-image: var(--rise), var(--guard);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  --rise: linear-gradient(
+    calc(180deg - var(--tilt)),
+    transparent 0,
+    rgb(0 0 0 / 0.02) calc(var(--fade) * 0.15),
+    rgb(0 0 0 / 0.06) calc(var(--fade) * 0.3),
+    rgb(0 0 0 / 0.13) calc(var(--fade) * 0.45),
+    rgb(0 0 0 / 0.24) calc(var(--fade) * 0.58),
+    rgb(0 0 0 / 0.39) calc(var(--fade) * 0.7),
+    rgb(0 0 0 / 0.58) calc(var(--fade) * 0.8),
+    rgb(0 0 0 / 0.78) calc(var(--fade) * 0.89),
+    rgb(0 0 0 / 0.93) calc(var(--fade) * 0.96),
+    #000 var(--fade)
+  );
+}
+
+.mint {
+  position: absolute;
+  inset: 0;
+  background: var(--mint);
+}
+
+/* A soft cone of light from a top corner (blurred as a whole, so its edges are soft too),
+   with the lamp's hot spot at its source. Lit, a faint pool of it stays on the panel. A cool,
+   bluish light (--beam-rgb, with a paler hot spot), which sits better on the mint than warm white. */
+.beam {
+  --beam-rgb: 120 196 255;
+  --beam-core-rgb: 214 236 255;
+
+  position: absolute;
+  top: -10%;
+  width: 60%;
+  /* Ends (faded out) well above the bottom, so no light reaches the card that overlaps it. */
+  height: calc(110% - var(--card-overlap) - 10rem);
+  opacity: 0.4;
+  filter: blur(28px);
+}
+
+.beam::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgb(var(--beam-rgb) / 0.6), rgb(var(--beam-rgb) / 0.2) 50%, transparent 88%);
+  clip-path: polygon(0 0, 24% 0, 100% 100%, 36% 100%);
+}
+
+.beam::before {
+  position: absolute;
+  top: 4%;
+  left: 2%;
+  width: 20%;
+  aspect-ratio: 2;
+  content: "";
+  background: radial-gradient(closest-side, rgb(var(--beam-core-rgb) / 0.95), transparent);
+}
+
+.beamLeft {
+  left: -8%;
+}
+
+.beamRight {
+  right: -8%;
+  transform: scaleX(-1);
+}
+
+/* ---- Content -------------------------------------------------------------------------------- */
+
+/* The screen gets about 60% of the container, the text the rest. */
+.inner {
+  position: relative;
+  z-index: var(--z-content);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  /* The word and its full stop (the ball) never part. */
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.25rem, 6.4vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  /* Black, the ball too (owner). */
+  color: #000;
+}
+
+/* The word is swept in on its own (its mask would clip the falling ball). */
+.titleWord {
+  display: inline-block;
+  /* Room for the last letter's ink, which overhangs its box (the tight letter spacing): the
+     reveal's sweep is a mask and would cut it off. Padding and an equal negative margin, so
+     nothing moves. */
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}
+
+/* The full stop: a round ball where the period would be, on the baseline. White (owner), against
+   the black title. */
+.ball {
+  display: inline-block;
+  width: 0.19em;
+  height: 0.19em;
+  margin-left: 0.035em;
+  vertical-align: baseline;
+  background: #fff;
+  border-radius: 50%;
+  transform-origin: 50% 100%;
+}
+
+.subtitle {
+  margin: clamp(0.75rem, 1.2vw, 1.25rem) 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.summary {
+  max-width: 36rem;
+  margin: clamp(1rem, 1.6vw, 1.5rem) 0 0;
+  color: var(--ink-soft);
+}
+
+/* The three qualities: a big glyph, a thin rule, the title and one line. */
+.qualities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+  padding: 0;
+  margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+  list-style: none;
+}
+
+.quality {
+  min-width: 0;
+}
+
+.glyph {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 3.8vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* A drawn glyph (trophy, wizard's hat) stands in for type: from the baseline to the cap height,
+   in the ink. */
+.drawnGlyph {
+  display: inline-block;
+  width: 0.84em;
+  height: 0.76em;
+  vertical-align: -0.01em;
+  fill: currentColor;
+}
+
+.qualityText {
+  padding-top: 0.75rem;
+  margin-top: 0.875rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.qualityTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.qualityLine {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* ---- The screen, on a pitch ------------------------------------------------------------------ */
+
+.media {
+  position: relative;
+  min-width: 0;
+  /* Side by side: the screen's top on the title's line (owner: the top of the row, like the
+     text), and its pitch higher than its middle (below), so the top of the field runs up into
+     the dark of the stage's fade. */
+  align-self: start;
+}
+
+/* Thin pitch markings, standing upright behind the screen (turned a quarter and a little more),
+   so both penalty boxes peek out above and below it. Its width here is the pitch's length. */
+.pitch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 108%;
+  /* The global svg { max-width: 100% } would cap it at the column's width. */
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pitch-line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(-50%, -50%) rotate(84deg);
+  /* A little higher than the screen's middle (a share of its own height before the turn), so
+     more of the field shows above the screen, into the dark. */
+  translate: 0 -19%;
+}
+
+/* The light running along the lines (settled only, see below): hidden until then. */
+.light {
+  display: none;
+  stroke: #fff;
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgb(255 255 255 / 0.8));
+}
+
+.frame {
+  --bezel: clamp(6px, 0.8vw, 12px);
+  --corner: clamp(14px, 1.8vw, 26px);
+
+  padding: var(--bezel);
+  background: linear-gradient(160deg, #1d1f1e, #070707 60%);
+  border-radius: var(--corner);
+  /* A soft, deep shadow on the mint, under the screen. */
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 18px 30px -16px rgb(3 40 26 / 0.45),
+    0 50px 90px -30px rgb(3 40 26 / 0.55);
+}
+
+.screen {
+  overflow: hidden;
+  background: #000;
+  border-radius: calc(var(--corner) - var(--bezel));
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Stacked: text, then the screen at the full container width. */
+@media (max-width: 1099px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3rem, 8vw, 4.5rem);
+  }
+
+  .title {
+    font-size: clamp(3.25rem, 11vw, 6.25rem);
+  }
+
+  .pitch {
+    stroke-width: 3;
+  }
+
+  /* Room for the pitch's ends above and below the screen; stacked under the text, it is not
+     raised into the fade. */
+  .media {
+    margin-block: 14% 8%;
+  }
+
+  .pitch {
+    translate: none;
+  }
+}
+
+/* Phones: each quality a row, the glyph beside its text. */
+@media (max-width: 639px) {
+  .qualities {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .quality {
+    display: grid;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--ink-rule);
+  }
+
+  .glyph {
+    font-size: 2.125rem;
+  }
+
+  .qualityText {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .pitch {
+    stroke-width: 4.5;
+  }
+}
+
+/* ---- The reveal (screens with motion; otherwise it is lit from the start) ------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The lights are off: an empty dark stage. */
+  .motion:not(.lit) :is(.mint, .beam, .frame, .pitch, .sweep, .ball) {
+    opacity: 0;
+  }
+
+  /* 1. The spotlights clunk on, a beat apart, then settle into faint pools. */
+  .motion.lit .beamLeft {
+    animation:
+      beamOn 320ms linear var(--beam-a) both,
+      beamSettle 800ms ease var(--settle-at) forwards;
+  }
+
+  .motion.lit .beamRight {
+    animation:
+      beamOn 320ms linear var(--beam-b) both,
+      beamSettle 800ms ease var(--settle-at) forwards;
+  }
+
+  /* 2. The panel lights up, and the (dark, switched-off) screen with it. */
+  .motion.lit :is(.mint, .frame) {
+    animation: fadeIn var(--mint-time) ease-in-out var(--mint-at) both;
+  }
+
+  /* 3. The pitch markings draw themselves in, line by line. */
+  .motion.lit .pitch path {
+    stroke-dasharray: 1;
+    animation: draw var(--pitch-time) var(--ease-out-expo) both;
+    animation-delay: calc(var(--pitch-at) + var(--n, 0) * var(--pitch-step));
+  }
+
+  /* 4. The screen powers on like an old monitor: a bright line across the middle opens to
+     the full picture, overshoots in brightness and settles. */
+  .motion.lit .screen {
+    animation: powerOn var(--screen-time) linear var(--screen-at) both;
+  }
+
+  /* 6. The title's full stop drops in and bounces like a football, lower each time, with a
+     squash on each landing, then rests on the baseline. */
+  .motion.lit .ball {
+    animation: ballBounce var(--ball-time) linear var(--ball-at) both;
+  }
+
+  /* 5. A soft light sweeps the text in, left to right, block by block: a gradient mask twice
+     and a half the block's width, slid across it. */
+  .motion.lit .sweep {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    animation: sweepIn var(--text-time) cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation-delay: calc(var(--text-at) + var(--i, 0) * var(--text-step));
+  }
+}
+
+@keyframes beamOn {
+  0% {
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 0.9;
+  }
+
+  40% {
+    opacity: 0.15;
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes beamSettle {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes powerOn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3, 0.004);
+    filter: brightness(5);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(1, 0.006);
+    filter: brightness(5);
+  }
+
+  24% {
+    transform: scale(1, 0.006);
+    filter: brightness(4);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  55% {
+    transform: none;
+    filter: brightness(1.7);
+  }
+
+  75% {
+    filter: brightness(0.92);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes ballBounce {
+  /* Unseen until it drops (it waits above the title). */
+  0% {
+    opacity: 0;
+    transform: translateY(-1.6em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  /* Falling: ease-in; each landing squashes; rising: ease-out. */
+  30% {
+    transform: translateY(0) scale(1.32, 0.68);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  34% {
+    transform: translateY(-0.12em) scale(0.94, 1.08);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  52% {
+    transform: translateY(-0.62em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  68% {
+    transform: translateY(0) scale(1.2, 0.8);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  71% {
+    transform: translateY(-0.05em) scale(0.97, 1.04);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  81% {
+    transform: translateY(-0.22em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  90% {
+    transform: translateY(0) scale(1.1, 0.9);
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sweepIn {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* Settled: a light runs along each pitch line like current through a circuit, one short pulse
+   start to end, then a rest (--len, --run and --phase per line, from ShowcaseArt.tsx). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .showcase:not(.motion) .light {
+    display: inline;
+  }
+
+  .light path {
+    --pulse: 190px;
+
+    stroke-dasharray: var(--pulse) calc(var(--len) + var(--pulse));
+    stroke-dashoffset: var(--pulse);
+    animation: current calc(var(--run) * 1.25) linear var(--phase) infinite;
+  }
+}
+
+@keyframes current {
+  from {
+    stroke-dashoffset: var(--pulse);
+  }
+
+  80% {
+    stroke-dashoffset: calc(var(--len) * -1);
+  }
+
+  to {
+    stroke-dashoffset: calc(var(--len) * -1);
+  }
+}
+
+@media print {
+  .beam,
+  .light {
+    display: none;
+  }
+}

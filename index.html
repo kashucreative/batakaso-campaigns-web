@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080808" />
+    <!-- Preview only: not in search results. TODO(owner): remove this line (and public/_headers) before going live. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Batakaso — Make marketing playable.</title>
+    <meta
+      name="description"
+      content="We create interactive games and campaigns that connect brands with their audiences."
+    />
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      /* Paint the brand background before the stylesheet arrives (no white flash) */
+      html {
+        background-color: #080808;
+      }
+
+      /* The campaign pages: their dark gradient from the very first paint, before any code has
+         arrived (owner: no black screen first). The same gradient as the loading screen
+         (.page-loading in src/styles/utilities.css): keep the two in step. A campaign's own page
+         loads on its own background instead (--load-bg, set by the script below). */
+      html.entering #root:empty {
+        min-height: 100vh;
+        background: var(--enter-bg);
+      }
+
+      html.dark-gradient-load:not(.entering) #root:empty {
+        min-height: 100vh;
+        background: var(
+          --load-bg,
+          radial-gradient(60% 55% at 55% 30%, rgb(93 42 140 / 0.16), transparent 72%),
+          radial-gradient(45% 40% at 100% 0%, rgb(255 255 255 / 0.06), transparent 70%),
+          linear-gradient(to bottom, #16131b 0%, #0d0c10 55%, #080808 100%)
+        );
+      }
+    </style>
+    <script>
+      (function () {
+        if (/^\/campaigns(\/|$)/.test(location.pathname)) document.documentElement.classList.add('dark-gradient-load');
+        // A campaign page's background without its banner (`.firstScreen` in
+        // src/components/campaigns/themes/themes.module.css: keep the two alike), from its glow
+        // ("r g b") and the top and middle of its gradient.
+        function firstScreen(glow, top, mid) {
+          return (
+            'radial-gradient(42% 40% at 80% 64%, rgb(' + glow + ' / 0.34), transparent 70%), ' +
+            'radial-gradient(60% 55% at 55% 30%, rgb(' + glow + ' / 0.16), transparent 72%), ' +
+            'radial-gradient(45% 40% at 100% 0%, rgb(255 255 255 / 0.06), transparent 70%), ' +
+            'linear-gradient(to bottom, ' + top + ' 0%, ' + mid + ' 55%, #080808 100%)'
+          );
+        }
+        // A campaign page opened directly or reloaded: its own background while it loads. The
+        // themes' --hero-glow, --hero-top and --hero-mid, copied by hand (same stylesheet): add a
+        // new campaign here too. Without an entry the page loads on the gradient above. A
+        // campaign whose first screen is a picture (the theme's --first-screen) has a whole
+        // background here instead, in the picture's colours: Kòrdle's sky, bridge line and bay,
+        // under the same wash of blue on the left; Batakaso Prediction's night with the ball's
+        // green glow; Summer Pick'n Win's sky, sea and sand under the white on the left.
+        var loading = {
+          'week-knallers': ['93 42 140', '#16131b', '#0d0c10'],
+          kordle:
+            'linear-gradient(90deg, rgb(9 78 178 / 0.88) 0%, rgb(9 78 178 / 0.3) 39%, rgb(9 78 178 / 0) 52%), ' +
+            'linear-gradient(to bottom, #2db6fe 0%, #8adcfc 48%, #a8e8fb 60%, #1fbed8 74%, #0190bb 100%)',
+          'summer-pick-n-win':
+            'linear-gradient(90deg, #fff 0%, #fff 22%, rgb(255 255 255 / 0) 50%), ' +
+            'linear-gradient(to bottom, #2592ef 0%, #74c2f6 44%, #c4e8fb 52.4%, #10aad9 52.8%, #58c0cf 63%, #f4e6d6 67%, #eec7a5 100%)',
+          'batakaso-prediction': 'radial-gradient(58% 72% at 60% 48%, #00170d 0%, #000d07 48%, #000 100%)',
+        };
+        var slug = (/^\/campaigns\/([^/]+)\/?$/.exec(location.pathname) || [])[1];
+        var own = slug && Object.prototype.hasOwnProperty.call(loading, slug) ? loading[slug] : null;
+        if (own) {
+          document.documentElement.style.setProperty('--load-bg', typeof own === 'string' ? own : firstScreen.apply(null, own));
+        }
+        // Entered from the gallery (src/components/campaigns/EnterVeil): the first paint is already
+        // that background, in the colours the gallery noted. Only plain hex colours and an "r g b"
+        // triplet are taken from the note.
+        try {
+          var note = JSON.parse(sessionStorage.getItem('bk-enter') || 'null');
+          var hex = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+          var rgb = /^\d{1,3} \d{1,3} \d{1,3}$/;
+          if (note && note.path === location.pathname && typeof note.t === 'number' && Math.abs(Date.now() - note.t) < 10000 && hex.test(note.top) && hex.test(note.mid) && rgb.test(note.glow)) {
+            document.documentElement.classList.add('entering');
+            // A first screen that is a picture: this page's own background from the table above.
+            document.documentElement.style.setProperty('--enter-bg', typeof own === 'string' ? own : firstScreen(note.glow, note.top, note.mid));
+          }
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

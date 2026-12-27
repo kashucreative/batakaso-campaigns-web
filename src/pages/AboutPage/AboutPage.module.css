@@ -1,0 +1,687 @@
+/* /about, after the owner's mock-up (2026-12-26): one dark screen. The statement on the left;
+   on the right the scene, a box with the mock-up's own proportions in which the three objects,
+   their leader lines and their texts are placed in percent and sized in the scene's own width
+   (cqw), so the composition scales as one picture. The scene is as wide as it is in the mock-up
+   (77.1% of the content's width) unless the screen is too low for it, and its right edge is the
+   header's. The mock-up is wider than the site's container (its wordmark is 68 px from the edge
+   of a 1672 px screen), so on this page the content and the header may be `--about-max` wide.
+   Under 1024 px the three are rows under the statement.
+
+   Entrance (from `data-on`, once; about 2 s): the eyebrow, its rule and the statement word by
+   word; the objects drop onto the table one after another; each line draws itself from its
+   object, and its text follows. Animations fill backwards only, so what they end on is the
+   element's own style and the hover states below can take over.
+
+   Hover (`data-state` on an item: "active", or "dim" while another is active): see the TSX. */
+.hero {
+  /* The mock-up's corners, and what the ground's picture falls off to. */
+  --page: #0d0d0d;
+  --about-max: 1760px;
+  /* The entrance's timeline. */
+  --lead-at: 120ms;
+  --word-step: 45ms;
+  --drop-at: 380ms;
+  --drop-step: 150ms;
+  --line-at: 1000ms;
+  --line-step: 140ms;
+
+  /* The header as in the mock-up: white links, the current one in the accent. */
+  --header-link: #fff;
+  --header-link-on: var(--color-accent);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: clip;
+  color: #fff;
+  background: var(--page);
+}
+
+/* Two classes, to win over the header's own width. */
+.hero .header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  max-width: var(--about-max);
+}
+
+/* The table's light ends before the footer: the last of the screen goes to the page's dark. */
+.hero::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: min(6rem, 8%);
+  content: "";
+  background: linear-gradient(to bottom, rgb(8 8 8 / 0), var(--color-bg));
+  pointer-events: none;
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--about-max);
+  padding-inline: var(--container-padding);
+  margin-inline: auto;
+}
+
+/* The content's width is what the scene and the statement are measured in (cqw, resolved on
+   them). The scene's width: the mock-up's share of the content, less on low screens (its height
+   is then the screen's), never under 40rem. */
+.frame {
+  --scene-w: max(40rem, min(77.1cqw, 100svh * 1.3644));
+
+  position: relative;
+  container-type: inline-size;
+}
+
+/* ---- The statement --------------------------------------------------------------------------- */
+
+/* Beside the scene and over its left edge, as in the mock-up: its middle a little above the
+   scene's. Sizes follow the scene's (the mock-up's 26 px and 44 px on a scene of 1187 px). */
+.lead {
+  position: absolute;
+  top: 39%;
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  translate: 0 -50%;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: calc(var(--scene-w) * 0.0219);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-accent);
+}
+
+.rule {
+  display: block;
+  width: calc(var(--scene-w) * 0.048);
+  height: max(2px, calc(var(--scene-w) * 0.0026));
+  margin-top: calc(var(--scene-w) * 0.019);
+  background: var(--color-accent);
+  border-radius: 2px;
+  transform-origin: left;
+}
+
+.title {
+  margin-top: calc(var(--scene-w) * 0.038);
+  font-family: var(--font-display);
+  font-size: calc(var(--scene-w) * 0.0371);
+  font-weight: var(--weight-semibold);
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+}
+
+/* The mock-up's four lines (free to wrap when stacked, below). */
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* ---- The scene ------------------------------------------------------------------------------- */
+
+.scene {
+  position: relative;
+  width: var(--scene-w);
+  aspect-ratio: 1187 / 870;
+  margin-left: auto;
+  container-type: inline-size;
+}
+
+/* The table under it all: the mock-up's ground, 500 of its pixels wider than its frame on every
+   side (so 225% of the scene, starting 920 px left of it and 550 px above), and the page's colour
+   at its edges. A fine grain over it keeps the dark gradient from banding. */
+.ground {
+  position: absolute;
+  top: -63.22%;
+  left: -77.51%;
+  z-index: -1;
+  width: 225.11%;
+  pointer-events: none;
+}
+
+.ground img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ground::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+.items {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* An object: its cut-out's box on the scene. The box and the outline in it stay put; what moves
+   is inside (`.drop`: the entrance; `.art`: the lift). */
+.object {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--w);
+  pointer-events: none;
+}
+
+.drop {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  transform-origin: 50% 60%;
+  transition:
+    translate 520ms var(--ease-out-back-soft),
+    scale 520ms var(--ease-out-back-soft),
+    opacity 320ms ease,
+    filter 320ms ease;
+}
+
+/* A soft light on the table under the object in front. */
+.glow {
+  position: absolute;
+  inset: 6% 2% -6%;
+  background: radial-gradient(closest-side, rgb(var(--color-accent-rgb) / 0.34), rgb(var(--color-accent-rgb) / 0) 78%);
+  filter: blur(1.6cqw);
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The leader line: mint, from a dot at the object. Drawn on the scene's own units. */
+.leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.leaderLine {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  opacity: 0.9;
+  transition:
+    stroke-width 320ms ease,
+    opacity 320ms ease;
+}
+
+.leaderDot,
+.leaderPulse {
+  fill: var(--color-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.leaderDot {
+  transition: scale 420ms var(--ease-out-back-soft);
+}
+
+/* A ring off the dot now and then: these can be pointed at. */
+.leaderPulse {
+  opacity: 0;
+}
+
+/* The text at the line's end, up to the scene's right edge. */
+.label {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(100% - var(--x));
+  cursor: default;
+  outline: none;
+  transition: opacity 320ms ease;
+}
+
+.label:focus-visible {
+  border-radius: 0.6cqw;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1.2cqw;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 3.7cqw;
+  font-weight: var(--weight-extrabold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  transition: color 320ms ease;
+}
+
+.text {
+  max-width: 14.5em;
+  margin-top: 0.55cqw;
+  font-size: 2.36cqw;
+  line-height: 1.25;
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* What shows for the object in front: a few words, under the text, without moving it. */
+.points {
+  position: absolute;
+  top: calc(100% + 1.2cqw);
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6cqw;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.point {
+  padding: 0.38em 0.85em;
+  font-family: var(--font-display);
+  font-size: max(0.75rem, 1.42cqw);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: rgb(255 255 255 / 0.92);
+  white-space: nowrap;
+  background: rgb(var(--color-accent-rgb) / 0.08);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(var(--color-accent-rgb) / 0.38);
+  opacity: 0;
+  translate: 0 0.5cqw;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease;
+}
+
+/* ---- In front, and stepped back -------------------------------------------------------------- */
+
+.item[data-state="active"] .art {
+  filter: brightness(1.08);
+  translate: 0 -1.3cqw;
+  scale: 1.04;
+}
+
+.item[data-state="active"] .glow {
+  opacity: 1;
+}
+
+.item[data-state="active"] .leaderLine {
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.item[data-state="active"] .leaderDot {
+  scale: 1.45;
+}
+
+.item[data-state="active"] .name {
+  color: var(--color-accent);
+}
+
+.item[data-state="active"] .point {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 420ms ease calc(80ms + var(--i) * 55ms),
+    translate 520ms var(--ease-out-expo) calc(80ms + var(--i) * 55ms);
+}
+
+.item[data-state="dim"] .art {
+  filter: saturate(0.55) brightness(0.8);
+  opacity: 0.42;
+}
+
+.item[data-state="dim"] .leader,
+.item[data-state="dim"] .label {
+  opacity: 0.3;
+}
+
+/* Screens that cannot hover (a tablet on its side): the words are simply there. */
+@media (hover: none) {
+  .point {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---- Motion ---------------------------------------------------------------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Before the entrance: nothing of the content yet (the header is the site's own). */
+  .hero:not([data-on]) :is(.eyebrow, .rule, .word, .drop, .leader, .label) {
+    opacity: 0;
+  }
+
+  .hero[data-on] .eyebrow {
+    animation: rise 620ms var(--ease-out-expo) var(--lead-at) backwards;
+  }
+
+  .hero[data-on] .rule {
+    animation: draw 620ms var(--ease-out-expo) calc(var(--lead-at) + 110ms) backwards;
+  }
+
+  .hero[data-on] .word {
+    animation: word 720ms var(--ease-out-expo) calc(var(--lead-at) + 180ms + var(--i) * var(--word-step)) backwards;
+  }
+
+  /* The objects drop onto the table, one after another: down from above and a little large,
+     landing just past their place and settling. */
+  .hero[data-on] .drop {
+    animation: drop 900ms calc(var(--drop-at) + var(--n) * var(--drop-step)) backwards;
+  }
+
+  /* The line: its dot pops at the object, then it draws itself to the text, which follows. */
+  .hero[data-on] .leaderDot {
+    animation: pop 420ms var(--ease-out-back-soft) calc(var(--line-at) + var(--n) * var(--line-step)) backwards;
+  }
+
+  .hero[data-on] .leaderLine {
+    animation: line 560ms var(--ease-in-out) calc(var(--line-at) + 90ms + var(--n) * var(--line-step)) backwards;
+  }
+
+  .hero[data-on] .label {
+    animation: slide 700ms var(--ease-out-expo) calc(var(--line-at) + 380ms + var(--n) * var(--line-step)) backwards;
+  }
+
+  /* Settled: a ring off each dot in turn, every few seconds, while nothing is in front. */
+  .hero[data-on] .scene:not([data-active]) .leaderPulse {
+    animation: pulse 4.2s ease-out calc(3s + var(--n) * 450ms) infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}
+
+@keyframes draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes word {
+  from {
+    filter: blur(6px);
+    opacity: 0;
+    translate: 0 0.55em;
+  }
+}
+
+@keyframes drop {
+  0% {
+    filter: blur(8px);
+    opacity: 0;
+    transform: translateY(-9cqw) scale(1.12);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  58% {
+    filter: blur(0);
+    transform: translateY(0.5cqw) scale(0.985, 0.97);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  78% {
+    transform: translateY(-0.35cqw) scale(1.006);
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    filter: blur(0);
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes line {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: -2cqw 0;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+
+  22%,
+  100% {
+    opacity: 0;
+    scale: 3.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .glow,
+  .leader,
+  .leaderLine,
+  .leaderDot,
+  .label,
+  .name,
+  .point,
+  .item[data-state="active"] .point {
+    transition: none;
+  }
+
+  .item[data-state="active"] .art {
+    translate: none;
+    scale: none;
+  }
+}
+
+/* ---- Stacked (under 1024 px): the statement, then the three as rows -------------------------- */
+
+@media (max-width: 1023px) {
+  .hero {
+    justify-content: flex-start;
+    min-height: 0;
+    padding-block: clamp(6.5rem, 18vw, 9rem) clamp(3.5rem, 10vw, 6rem);
+    /* A little of the table's light, behind the rows. */
+    background:
+      radial-gradient(ellipse 95% 42% at 50% 56%, #1c1c1c, rgb(28 28 28 / 0) 100%),
+      var(--page);
+  }
+
+  .lead {
+    position: static;
+    width: auto;
+    max-width: 36rem;
+    translate: none;
+  }
+
+  .eyebrow {
+    font-size: 1.125rem;
+  }
+
+  .rule {
+    width: 2.75rem;
+    height: 3px;
+    margin-top: 0.875rem;
+  }
+
+  .title {
+    margin-top: 1.5rem;
+    font-size: clamp(1.75rem, 1rem + 3.6vw, 2.75rem);
+    line-height: 1.22;
+  }
+
+  .line {
+    display: inline;
+    white-space: normal;
+  }
+
+  .scene {
+    width: auto;
+    aspect-ratio: auto;
+    margin-top: clamp(2.5rem, 8vw, 4rem);
+    margin-left: 0;
+    container-type: normal;
+  }
+
+  .ground,
+  .leader {
+    display: none;
+  }
+
+  .items {
+    display: grid;
+    gap: clamp(1.75rem, 6vw, 3rem);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 34cqw, 15rem) minmax(0, 1fr);
+    gap: clamp(1rem, 4cqw, 2.5rem);
+    align-items: center;
+  }
+
+  .object {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .label {
+    position: static;
+    width: auto;
+  }
+
+  .label:focus-visible {
+    border-radius: 6px;
+    outline-offset: 6px;
+  }
+
+  .name {
+    font-size: clamp(1.25rem, 0.6rem + 3.6vw, 2.25rem);
+  }
+
+  .text {
+    margin-top: 0.375rem;
+    font-size: clamp(1rem, 0.9rem + 0.6vw, 1.25rem);
+    line-height: 1.4;
+  }
+
+  /* The words are all shown here: there is room, and nothing to hover with. */
+  .points {
+    position: static;
+    gap: 0.4rem;
+    margin-top: 0.875rem;
+  }
+
+  .point {
+    font-size: 0.8125rem;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .item[data-state="active"] .art {
+    translate: 0 -0.25rem;
+  }
+
+  .glow {
+    filter: blur(14px);
+  }
+}
+
+@keyframes dropStacked {
+  from {
+    filter: blur(6px);
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(1.08);
+  }
+}
+
+@media screen and (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .hero[data-on] .drop {
+    animation: dropStacked 800ms var(--ease-out-expo) calc(var(--drop-at) + var(--n) * var(--drop-step)) backwards;
+  }
+
+  .hero[data-on] .label {
+    animation: rise 700ms var(--ease-out-expo) calc(var(--drop-at) + 160ms + var(--n) * var(--drop-step)) backwards;
+  }
+}
+
+@media print {
+  .hero {
+    min-height: 0;
+    color: #000;
+    background: none;
+  }
+
+  .ground,
+  .glow {
+    display: none;
+  }
+
+  .text,
+  .point {
+    color: #000;
+  }
+
+  .point {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

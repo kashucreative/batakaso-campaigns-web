@@ -1,0 +1,677 @@
+/* /campaigns on phones: a stack of cards you swipe through (StackGallery.tsx; owner's mock-up of
+   2026-12-26). The page is one scroller as tall as the screen with a snap point per card; the
+   stage stays in view. Each card carries `--d`, its distance from the open place (0 open, 1 the
+   next, -1 the one before; written on scroll), and everything a card does follows from that
+   number here: its place, its size, how much of it shows and which of its two faces. The
+   numbers to tune are the custom properties at the top of `.stage`. */
+.scroller {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: var(--color-bg);
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* One swipe, one card. The stops lie over the stage's place in the flow; the stage, being
+   sticky, is painted over them and takes the touches. */
+.stops {
+  margin-top: -100vh;
+  margin-top: -100dvh;
+  pointer-events: none;
+}
+
+.stop {
+  height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.stage {
+  /* The open card, and the banner a closed card shows (the card's top). Sizes are in the
+     stage's own width and height (cqw, cqh), resolved on the cards. */
+  --card-h: min(46cqh, 120cqw);
+  --card-w: min(80cqw, calc(var(--card-h) * 0.9));
+  --card-r: calc(var(--card-w) * 0.065);
+  /* Keep in step with the banner's own height (`.strip`: 24cqh of the card). */
+  --strip-h: calc(var(--card-h) * 0.24);
+  /* Where the open card's top is, the gap between cards, how small the closed ones are (below,
+     and the one above), and how far the one above peeks out. */
+  --title-top: max(4.75rem, 10cqh);
+  --title-size: min(13.5cqw, 8cqh);
+  /* On a short screen the header and the title take more of the height: the stack starts lower
+     there, so the card that peeks out above stays clear of the title. (The lean of the stack
+     already brings that card some 4cqh down.) */
+  --top: max(23cqh, calc(var(--title-top) + var(--title-size) + var(--peek) - 4cqh));
+  --gap: 1cqh;
+  --below: 0.18;
+  --above: 0.24;
+  --peek: calc(var(--card-h) * 0.2);
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  isolation: isolate;
+  container-type: size;
+  color: #fff;
+  /* The floor's mint lights left and right, and a little of it under the stack. */
+  background:
+    radial-gradient(46% 9% at 0% 84%, rgb(var(--color-accent-rgb) / 0.3), transparent 72%),
+    radial-gradient(46% 9% at 100% 84%, rgb(var(--color-accent-rgb) / 0.3), transparent 72%),
+    radial-gradient(100% 26% at 50% 104%, rgb(var(--color-accent-rgb) / 0.16), transparent 72%),
+    linear-gradient(to bottom, #050505, #090909 60%, #06100c);
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+}
+
+/* "Campaigns." at the left, under the header, as in the mock-up. */
+.title {
+  position: absolute;
+  top: var(--title-top);
+  left: var(--container-padding);
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.05em;
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+
+.dot {
+  width: 0.17em;
+  height: 0.17em;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* ---- The stack ------------------------------------------------------------------------------- */
+
+/* The whole stack is one plane that leans back: the cards above are farther and narrower, the
+   ones below nearer and wider. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  perspective: 120cqh;
+  perspective-origin: 50% 42%;
+  pointer-events: none;
+}
+
+/* `.stage .deck` outranks the list reset (`ul[role="list"]`) in base.css. */
+.stage .deck {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  transform: rotateX(17deg);
+  transform-origin: 50% 60%;
+}
+
+/* A card, from `--d`:
+   - its place: the open place at 0; one card's height lower at 1, then a banner's height per
+     step; above the open card it rises by `--peek` and no further than two steps;
+   - its size: `--below` smaller under the open card, `--above` smaller over it;
+   - it shows two banners under the open card and one card over it; farther ones fade out. */
+.card {
+  --d: 0;
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  pointer-events: auto;
+  opacity: clamp(0, min((2.6 - var(--d)) * 2.5, (1.6 + var(--d)) * 2.5), 1);
+  transform-origin: 50% 0;
+  translate: -50%
+    calc(
+      var(--top) + clamp(0, var(--d), 1) * (var(--card-h) + var(--gap)) + max(0, var(--d) - 1) *
+        (var(--strip-h) * (1 - var(--below)) + var(--gap)) - clamp(0, -1 * var(--d), 2) * var(--peek)
+    );
+  scale: calc(1 - clamp(0, var(--d), 1) * var(--below) - clamp(0, -1 * var(--d), 1) * var(--above));
+  will-change: translate, scale, opacity;
+}
+
+/* The mint light round the open card (outside the face, which is clipped). */
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-r);
+  box-shadow:
+    0 0 0 1px rgb(var(--color-accent-rgb) / 0.55),
+    0 0 26px rgb(var(--color-accent-rgb) / 0.45),
+    0 30px 50px -24px rgb(0 0 0 / 0.9);
+  opacity: clamp(0, 1 - max(var(--d), -1 * var(--d)) * 2.5, 1);
+}
+
+/* The card itself: closed it shows its top `--strip-h`, opening it shows all of itself. Its
+   own box never changes, so what is in it (sized in the card's width and height) is laid out
+   once. */
+.face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  color: var(--c-ink, #fff);
+  text-decoration: none;
+  background: linear-gradient(150deg, var(--c-from, #141414), var(--c-to, #0a0a0a));
+  border-radius: var(--card-r);
+  clip-path: inset(0 0 calc(clamp(0, var(--d), 1) * (var(--card-h) - var(--strip-h))) 0 round var(--card-r));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face:focus-visible {
+  outline: none;
+}
+
+.face:focus-visible .edge {
+  box-shadow: inset 0 0 0 4px #fff;
+  opacity: 1;
+}
+
+/* Soft shapes in the campaign's accent (as on the hall's screens). */
+.shapes {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60cqw 34cqh at 92% 12%, color-mix(in srgb, var(--c-accent) 55%, transparent), transparent 70%),
+    radial-gradient(80cqw 46cqh at 4% 104%, color-mix(in srgb, var(--c-accent) 38%, transparent), transparent 72%),
+    radial-gradient(40cqw 20cqh at 40% 4%, rgb(255 255 255 / 0.22), transparent 70%);
+}
+
+/* The campaign's own picture in the gradient's place: held at its top, so its sky is behind
+   the name and its scene further down. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* The mint line round the open card. */
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  opacity: clamp(0, 1 - max(var(--d), -1 * var(--d)) * 2.5, 1);
+  pointer-events: none;
+}
+
+/* The name: the game's own logo, or its title written out; the client's logo over it. */
+.lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-extrabold);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  text-shadow: 0 0.04em 0.2em rgb(0 0 0 / 0.2);
+}
+
+.logo,
+.clientLogo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- Closed: a banner (the card's top) ------------------------------------------------------- */
+
+.strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* One row as high as the banner: the still is taller and runs out of it, without moving the
+     words off centre. */
+  grid-template-rows: 100%;
+  gap: 4cqw;
+  align-items: center;
+  /* Inside the card, sizes are the card's own: a banner is 24% of its height. */
+  height: 24cqh;
+  padding-inline: 6cqw 5cqw;
+  overflow: hidden;
+  /* The two faces change over late, while the card is still mostly folded. */
+  opacity: clamp(0, (var(--d) - 0.62) * 5, 1);
+}
+
+.stripCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.strip .lockup {
+  flex-direction: row;
+  gap: 2.5cqw;
+  align-items: center;
+  text-align: left;
+}
+
+.strip .name {
+  font-size: 7.4cqw;
+}
+
+.strip .logo {
+  width: 44cqw;
+  filter: drop-shadow(0 0.5cqw 1.4cqw rgb(4 40 100 / 0.35));
+}
+
+.strip .clientLogo {
+  width: auto;
+  height: 11cqw;
+}
+
+.stripKind {
+  padding: 0.35em 0.8em;
+  font-family: var(--font-display);
+  font-size: 3.1cqw;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgb(0 0 0 / 0.34);
+  border-radius: var(--radius-pill);
+}
+
+/* A still of the game in a small phone that comes up out of the banner's lower edge. */
+.stripShot {
+  align-self: start;
+  width: 21cqw;
+  padding: 0.7cqw;
+  margin-top: 3.4cqw;
+  background: #0d0d0d;
+  border-radius: 3.4cqw;
+  box-shadow: 0 2cqw 5cqw -1cqw rgb(0 0 0 / 0.6);
+  rotate: 6deg;
+}
+
+.stripShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2.8cqw;
+}
+
+/* A landscape recording: a screen instead, lying in the banner. */
+.stripShotWide {
+  align-self: center;
+  width: 36cqw;
+  margin-top: 0;
+  border-radius: 2cqw;
+  rotate: -3deg;
+}
+
+.stripShotWide img {
+  border-radius: 1.4cqw;
+}
+
+/* ---- Open: the whole card -------------------------------------------------------------------- */
+
+.open {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, 1 - (var(--d) - 0.58) * 5, 1);
+}
+
+.open .lockup {
+  position: absolute;
+  top: 5cqh;
+  right: 6cqw;
+  left: 6cqw;
+  gap: 1.5cqh;
+}
+
+.open .name {
+  font-size: 13.5cqw;
+}
+
+.open .logo {
+  width: 80cqw;
+  filter: drop-shadow(0 1cqw 3cqw rgb(4 40 100 / 0.35));
+}
+
+.open .clientLogo {
+  width: auto;
+  height: 8.5cqh;
+}
+
+/* On a picture: a deeper shadow, so the words stand off whatever is behind them. */
+.backdrop ~ .open .kind {
+  text-shadow:
+    0 0.04em 0.1em rgb(4 30 80 / 0.75),
+    0 0.08em 0.5em rgb(4 30 80 / 0.7);
+}
+
+/* The kind of game, in heavy capitals on the left, over a stroke of the accent. */
+.kind {
+  position: absolute;
+  top: 46cqh;
+  left: 7cqw;
+  width: 42cqw;
+  font-family: var(--font-display);
+  font-size: 7.6cqw;
+  font-weight: var(--weight-extrabold);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow: 0 0.05em 0.3em rgb(0 0 0 / 0.25);
+}
+
+.kind::after {
+  display: block;
+  width: 16cqw;
+  height: 1.3cqw;
+  margin-top: 2.6cqw;
+  content: "";
+  background: #ffd23f;
+  border-radius: 1cqw;
+  rotate: -4deg;
+}
+
+/* The game, playing, in a phone on the right that runs off the card's lower edge. */
+.device {
+  position: absolute;
+  top: 41cqh;
+  right: 6cqw;
+  rotate: 7deg;
+}
+
+.phone {
+  --phone-width: 41cqw;
+}
+
+/* A landscape recording: the kind on one line, the screen across the card under it. */
+.openWide .kind {
+  top: 34cqh;
+  width: auto;
+  font-size: 6.4cqw;
+}
+
+.openWide .kind::after {
+  display: none;
+}
+
+.openWide .device {
+  top: 44cqh;
+  right: 5cqw;
+  rotate: -2.5deg;
+}
+
+.openWide .phone {
+  --phone-width: 90cqw;
+}
+
+/* "View campaign": the card is the link; this is its button. */
+.cta {
+  position: absolute;
+  bottom: 4.5cqh;
+  left: 50%;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: center;
+  width: 72cqw;
+  min-height: 2.75rem;
+  padding: 0.75em 1em;
+  font-family: var(--font-display);
+  font-size: max(0.9375rem, 5cqw);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--color-accent-ink);
+  white-space: nowrap;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.25) inset,
+    0 10px 30px -8px rgb(0 0 0 / 0.55);
+  translate: -50% 0;
+}
+
+.cta svg {
+  font-size: 1.15em;
+}
+
+/* ---- The closing card ------------------------------------------------------------------------ */
+
+.last .face {
+  color: #fff;
+  background:
+    radial-gradient(90cqw 40cqh at 50% 0%, rgb(var(--color-accent-rgb) / 0.2), transparent 72%),
+    linear-gradient(160deg, #171717, #0a0a0a);
+}
+
+.last .strip {
+  cursor: pointer;
+}
+
+.lastArrow {
+  font-size: 7cqw;
+  color: var(--color-accent);
+}
+
+.lastOpen {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5cqh;
+  align-items: center;
+  justify-content: center;
+  padding: 8cqw;
+  text-align: center;
+}
+
+.lastTitle {
+  font-family: var(--font-display);
+  font-size: 11.5cqw;
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+
+.lastText {
+  font-size: max(0.9375rem, 4.6cqw);
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.82);
+}
+
+/* ---- Where you are, and the hint ------------------------------------------------------------- */
+
+.rail {
+  position: absolute;
+  top: 35cqh;
+  right: 4.4cqw;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqh;
+  align-items: center;
+  width: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.rail[data-end] {
+  opacity: 0;
+}
+
+.count {
+  font-family: var(--font-display);
+  font-size: max(0.6875rem, 3.1cqw);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px #000;
+}
+
+.dots {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3.6cqh;
+  align-items: center;
+}
+
+/* The line the dots sit on. */
+.dots::before {
+  position: absolute;
+  inset: 0.4rem auto 0.4rem 50%;
+  width: 1.5px;
+  content: "";
+  background: rgb(255 255 255 / 0.4);
+  translate: -50% 0;
+}
+
+.pip {
+  position: relative;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: #0a0a0a;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6);
+  transition:
+    scale 300ms var(--ease-out-back-soft),
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.pip[data-on] {
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 3px rgb(var(--color-accent-rgb) / 0.3),
+    0 0 14px rgb(var(--color-accent-rgb) / 0.8);
+  scale: 1.35;
+}
+
+/* "Swipe to explore", under the stack; it goes once you have. */
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: max(0.75rem, 2.4cqh);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: max(0.875rem, 4.2cqw);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  text-shadow: 0 1px 8px #000;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.hint svg {
+  font-size: 1.5em;
+  color: var(--color-accent);
+}
+
+.hint[data-gone] {
+  opacity: 0;
+}
+
+/* A short screen: the hint lies over the lowest banner, so it gets a dark pill to stand on. */
+@container (max-height: 600px) {
+  .hint {
+    right: auto;
+    left: 50%;
+    width: max-content;
+    padding: 0.5em 0.9em;
+    white-space: nowrap;
+    background: rgb(8 8 8 / 0.72);
+    border-radius: var(--radius-pill);
+    translate: -50% 0;
+  }
+}
+
+/* ---- Entrance, and the hint's nudge ---------------------------------------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .title {
+    animation: titleIn 700ms var(--ease-out-expo) 80ms backwards;
+  }
+
+  /* The cards come up one after another, the open one first. */
+  .face,
+  .glow {
+    animation: cardIn 800ms var(--ease-out-expo) calc(180ms + var(--n) * 110ms) backwards;
+  }
+
+  .rail,
+  .hint {
+    animation: fadeIn 600ms ease 700ms backwards;
+  }
+
+  .hint svg {
+    animation: nudge 1.6s ease-in-out 1.4s infinite;
+  }
+}
+
+@keyframes titleIn {
+  from {
+    opacity: 0;
+    translate: 0 0.3em;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14cqh) scale(0.94);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    translate: 0 0.12em;
+  }
+
+  50% {
+    translate: 0 -0.18em;
+  }
+}
+
+@media print {
+  .scroller {
+    display: none;
+  }
+}

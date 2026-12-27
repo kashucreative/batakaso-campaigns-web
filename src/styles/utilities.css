@@ -1,0 +1,64 @@
+/* Hide visually, keep available to assistive technology */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/*
+ * Text filled with a gradient. Set `--text-gradient` (a background image) and
+ * `--text-gradient-solid` (a solid colour from the gradient, used where the gradient cannot
+ * show: forced colours, print, and as the plain colour underneath). Put it on an inline inner
+ * span, not on the element that animates opacity or transform (background-clip: text on an
+ * animated element is a Safari risk); across line breaks each line gets the whole gradient.
+ */
+.gradient-text {
+  color: var(--text-gradient-solid, currentColor);
+  background-image: var(--text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (forced-colors: active) {
+  .gradient-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@media print {
+  .gradient-text {
+    color: var(--text-gradient-solid, currentColor);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* A lazy page loading (App.tsx): the whole screen dark, in a soft gradient, so the site footer
+   below it stays out of sight until the page is in. The same gradient index.html paints before
+   any code arrives: keep the two in step. A campaign's own page loads on its own background
+   instead (--load-bg, set in index.html). */
+.page-loading {
+  min-height: 100vh;
+  min-height: 100lvh;
+  background: var(
+    --load-bg,
+    radial-gradient(60% 55% at 55% 30%, rgb(93 42 140 / 0.16), transparent 72%),
+    radial-gradient(45% 40% at 100% 0%, rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(to bottom, #16131b 0%, #0d0c10 55%, #080808 100%)
+  );
+}
+
+/* Entered from the gallery: the loading screen is the campaign page's background (EnterVeil). */
+html.entering .page-loading {
+  background: var(--enter-bg);
+}

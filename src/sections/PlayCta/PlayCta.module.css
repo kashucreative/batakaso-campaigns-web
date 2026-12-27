@@ -1,0 +1,1239 @@
+/* The closing call to action, "Pick a box": on white, straight after the dark client portal (a
+   straight edge), with a faint dotted grid and a soft mint glow behind the boxes. */
+.cta {
+  /* Ink on white: near-black headings (17:1), dark grey text (7.6:1), and a deep green for text,
+     underlines and focus rings (6.3:1). Batakaso's mint (#5df9c0) is only used for fills. */
+  --ink: #0e1512;
+  --ink-soft: rgb(14 21 18 / 0.72);
+  --green: #0b6e4b;
+  --green-rgb: 11 110 75;
+
+  /* The line-art fireworks, in colours that read on white (the brand's mint, green and blue). */
+  --fw-mint: #2fd79c;
+  --fw-green: var(--green);
+  --fw-blue: #1a73e8;
+  --fw-ink: var(--ink);
+
+  /* The entrance (about 2.5 s): the title's words rise in and its dot bounces; the boxes drop in
+     one by one; then they shuffle (SHUFFLE_AT 1.25 s in the TSX, then three swaps of SWAP_MS
+     420 ms in game.ts: it ends at about 2.51 s). */
+  --text-step: 110ms;
+  --dot-at: 380ms;
+  --dot-time: 1200ms;
+  --box-at: 380ms;
+  --box-step: 100ms;
+
+  /* After a pick (about 2.6 s): the box jumps, its lid pops off, tilts and floats away (confetti
+     bursts out of the box as it does: CONFETTI_AT in the TSX), rays and bursts, the prize rises;
+     the other two open; the heading, then the call to action. */
+  --lid-at: 120ms;
+  --lid-time: 1150ms;
+  --rays-at: 160ms;
+  --burst-at: 220ms;
+  --card-at: 300ms;
+  --others-at: 950ms;
+  --others-card-at: 1080ms;
+  --head-at: 1250ms;
+  --cta-at: 1550ms;
+  --cta-step: 120ms;
+
+  position: relative;
+  isolation: isolate;
+  /* A full top of its own: the dark client portal above ends at a straight edge. */
+  padding-block: clamp(4rem, 8vw, 7rem) clamp(2.5rem, 5vw, 5rem);
+  /* The flying lids, rays and fireworks may reach past the content; the page's edges clip them. */
+  overflow: hidden;
+  overflow: clip;
+  color: var(--ink);
+  background: #fff;
+  /* The site footer follows it and ends the page, on the dark. */
+}
+
+/* ---- The stage (the game's area; no box of its own on the white page) ---------------------- */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.25rem);
+  min-height: clamp(28rem, 70svh, 44rem);
+  /* A size container: the Book button's fireworks are sized to the card. */
+  container-type: inline-size;
+  padding: 0 0 clamp(0.5rem, 2vw, 1.5rem);
+  text-align: center;
+  background: radial-gradient(ellipse 55% 40% at 50% 62%, rgb(var(--color-accent-rgb) / 0.2), transparent 72%);
+}
+
+.card ::selection {
+  color: #fff;
+  background: var(--green);
+}
+
+/* Focus rings: the site's mint is faint on white. */
+.card :focus-visible {
+  outline-color: var(--green);
+}
+
+/* A faint dotted grid that fades out towards the card's edges. */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgb(14 21 18 / 0.1) 1px, transparent 1.6px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 55%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 65% at 50% 55%, #000 25%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---- The heading (the start screen's and the result's in one cell) -------------------------- */
+
+.head,
+.foot {
+  display: grid;
+  width: 100%;
+}
+
+.head > *,
+.foot > * {
+  grid-area: 1 / 1;
+}
+
+.headIdle,
+.headResult {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.isPicked .headIdle,
+.isIdle .headResult {
+  visibility: hidden;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.25rem, 0.5rem + 12vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.titleWord {
+  display: inline-block;
+}
+
+/* The last word and its dot never part. */
+.titleEnd {
+  white-space: nowrap;
+}
+
+/* The full stop: the green Batakaso dot, on the baseline, with a soft glow. */
+.titleDot {
+  display: inline-block;
+  width: 0.19em;
+  height: 0.19em;
+  margin-left: 0.04em;
+  vertical-align: baseline;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0.22em rgb(var(--color-accent-rgb) / 0.55);
+  transform-origin: 50% 100%;
+}
+
+.subline {
+  margin: clamp(0.875rem, 1.6vw, 1.375rem) 0 0;
+  font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.625rem);
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.resultTitle {
+  max-width: 16em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 0.9rem + 4.4vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* Focused for screen readers after the pick; not an interactive element, so no ring. */
+.resultTitle:focus {
+  outline: none;
+}
+
+.resultBody {
+  margin: clamp(0.75rem, 1.4vw, 1.125rem) 0 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  color: var(--ink-soft);
+}
+
+/* ---- The boxes ---------------------------------------------------------------------------- */
+
+/* Sized from the row's width (a size container): three boxes always fit in one row. */
+.row {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.rowInner {
+  --gap: clamp(0.75rem, 5cqi, 3.5rem);
+  /* A box's width, and the type on the prize cards. */
+  --b: min(12.5rem, calc((100cqi - 2 * var(--gap)) / 3));
+  --tag-fs: clamp(0.625rem, 0.3rem + 1.3cqi, 0.875rem);
+  /* The tallest a small card gets (three lines), and how far it is tucked into its box. */
+  --tag-h: calc(var(--tag-fs) * 5.6);
+  --tag-tuck: calc(var(--tag-fs) * 1.1);
+  --won-fs: clamp(0.8125rem, 0.4rem + 1.6cqi, 1.1875rem);
+  /* Where the prize cards sit, from the bottom of the box's drawing: the small ones tucked into
+     their boxes, the one won above them. */
+  --tag-bottom: calc(var(--b) * 0.56 - var(--tag-tuck));
+  --won-bottom: calc(var(--tag-bottom) + var(--tag-h) + 0.5rem);
+  /* How far a lid drifts sideways as it flies off (less on narrow screens, where the boxes fill
+     the row). */
+  --drift: 1;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--gap);
+  /* Room above the boxes for the prize won (kept in every phase, so nothing jumps). */
+  padding-top: max(0px, calc(var(--won-bottom) + var(--won-fs) * 5.2 + 1.25rem - var(--b) * 0.9));
+}
+
+.box {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: var(--b);
+  padding: 0;
+  cursor: pointer;
+  border-radius: calc(var(--b) * 0.1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The box picked is on top of its neighbours (its bursts and its prize card). */
+.isPicked .chosen {
+  z-index: 3;
+}
+
+/* The boxes' row takes focus after "Shuffle again" (Tab then reaches box 1). */
+.rowInner:focus {
+  outline: none;
+}
+
+.box:disabled {
+  cursor: default;
+}
+
+.box:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 8px;
+}
+
+/* The tones, in the brand's colours (glossy boxes with a satin ribbon in a contrasting colour):
+   fresh green (#2bc48a, mint highlights) with a deep navy ribbon, primary blue (#1a73e8) with a
+   soft grey and white ribbon, deep navy (#0d1b2a, a lighter navy top) with a fresh green ribbon.
+   The body's light top (`--hi`), its front (`--mid` to `--lo`), its side (`--lo` to `--deep`)
+   and its inside (`--deep` to `--abyss`); the ribbon's highlight, middle, edges and shade
+   (`--rib-hi`, `--rib`, `--rib-lo`, `--rib-dk`); `--edge` outlines the faces (none here);
+   `--glow` tints its pool of light and `--ray` the rays behind it. */
+.green {
+  --hi: #7ffad0;
+  --mid: #2bc48a;
+  --lo: #1c9e6d;
+  --deep: #10744f;
+  --abyss: #073d29;
+  --rib-hi: #5d7da3;
+  --rib: #1d3553;
+  --rib-lo: #0d1b2a;
+  --rib-dk: #050b12;
+  --edge: transparent;
+  --glow: 43 196 138;
+  --ray: 43 196 138;
+}
+
+.blue {
+  --hi: #8fc0ff;
+  --mid: #1a73e8;
+  --lo: #0b4fb4;
+  --deep: #07357f;
+  --abyss: #031c48;
+  --rib-hi: #ffffff;
+  --rib: #eef0f2;
+  --rib-lo: #c9ced4;
+  --rib-dk: #9199a3;
+  --edge: transparent;
+  --glow: 26 115 232;
+  --ray: 26 115 232;
+}
+
+.navy {
+  --hi: #4d6b91;
+  --mid: #1f3654;
+  --lo: #0d1b2a;
+  --deep: #070f18;
+  --abyss: #020509;
+  --rib-hi: #9dfbd9;
+  --rib: #2bc48a;
+  --rib-lo: #1fa572;
+  --rib-dk: #137a53;
+  --edge: transparent;
+  --glow: 13 27 42;
+  --ray: 43 196 138;
+}
+
+.bob,
+.jump {
+  position: relative;
+  display: block;
+}
+
+.jump {
+  transform-origin: 50% 100%;
+}
+
+/* The floor under a box: a soft shadow, tinted with its colour. */
+.shadow {
+  position: absolute;
+  right: 4%;
+  bottom: calc(var(--b) * -0.07);
+  left: 4%;
+  height: calc(var(--b) * 0.16);
+  background: radial-gradient(closest-side, rgb(14 21 18 / 0.22), rgb(var(--glow) / 0.12) 60%, transparent);
+  border-radius: 50%;
+  opacity: 0.75;
+  transition:
+    scale var(--duration-slow) var(--ease-out-expo),
+    opacity var(--duration-slow) var(--ease-out-expo);
+}
+
+/* The drawing (the SVG in GiftArt, in the TSX), in three layers: the box's opening (behind the
+   prize card, seen once the lid is off), its body (in front of the card) and its lid with the
+   ribbon and the bow (it flies off). Each layer covers the whole drawing (viewBox 0 0 100 90). */
+.art {
+  position: relative;
+  display: block;
+  width: var(--b);
+  height: calc(var(--b) * 0.9);
+  transition: translate var(--duration-slow) var(--ease-out-expo);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.opening {
+  z-index: 1;
+}
+
+.body {
+  z-index: 3;
+}
+
+/* The lid's tilt turns about its middle. */
+.lid {
+  z-index: 4;
+  transform-origin: 50% 25%;
+}
+
+.isPicked .lid {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The lid's shadow on the body goes with the lid. */
+.isPicked .lidShade {
+  opacity: 0;
+}
+
+/* A thin edge round the faces, in `--edge` (none in the tones now; kept for a light box). */
+.face {
+  stroke: var(--edge);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+/* Gloss: the specular line along the lid's top edge, the light on the edges. */
+.specular,
+.specularSoft,
+.rimLight,
+.edgeLight,
+.sheen,
+.sheenSoft,
+.knotFold {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.specular {
+  stroke: #fff;
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+
+.specularSoft {
+  stroke: #fff;
+  stroke-width: 0.7;
+  opacity: 0.45;
+}
+
+.rimLight {
+  stroke: var(--hi);
+  stroke-width: 0.9;
+  opacity: 0.9;
+}
+
+.edgeLight {
+  stroke: var(--hi);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.sheen {
+  stroke: #fff;
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+
+.sheenSoft {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.knotFold {
+  stroke: var(--rib-dk);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+
+/* Hover or focus (before a pick): the box lifts, wiggles, and its pool of light grows. */
+.isIdle .box:focus-visible .art {
+  translate: 0 calc(var(--b) * -0.08);
+}
+
+.isIdle .box:focus-visible .shadow {
+  opacity: 1;
+  scale: 1.25 1.15;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .isIdle .box:hover .art {
+    translate: 0 calc(var(--b) * -0.08);
+  }
+
+  .isIdle .box:hover .shadow {
+    opacity: 1;
+    scale: 1.25 1.15;
+  }
+}
+
+/* ---- The prizes ----------------------------------------------------------------------------- */
+
+/* Between the box's opening and its body (and in front of a lid in the air), so they rise out
+   of it. */
+.prize {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+
+.prizeTag {
+  bottom: var(--tag-bottom);
+  width: 82%;
+  padding: 0.55em 0.5em calc(var(--tag-tuck) + 0.4em);
+  font-size: var(--tag-fs);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid rgb(14 21 18 / 0.16);
+  border-top: 3px solid rgb(var(--glow) / 0.9);
+  box-shadow: 0 6px 16px -8px rgb(14 21 18 / 0.3);
+  border-radius: 0.7em 0.7em 0.3em 0.3em;
+}
+
+.prizeWon {
+  bottom: var(--won-bottom);
+  width: clamp(9.5rem, calc(var(--b) * 1.5), 17rem);
+  padding: 0.8em 0.9em 0.95em;
+  font-size: var(--won-fs);
+  color: var(--color-accent-ink);
+  background: #fff;
+  border-radius: 0.9em;
+  border: 2px solid var(--green);
+  box-shadow:
+    0 0 0 6px rgb(var(--color-accent-rgb) / 0.35),
+    0 22px 44px -16px rgb(11 70 50 / 0.45);
+}
+
+/* At the row's ends the card won lines up with the box's outer edge (it is wider). */
+.box[data-slot="0"] .prizeWon {
+  left: 0;
+  translate: none;
+}
+
+.box[data-slot="2"] .prizeWon {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+
+.prizeLabel {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0b6e4b;
+}
+
+.prizeTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.narrowOnly {
+  display: none;
+}
+
+/* Light rays behind the box won. */
+.rays {
+  position: absolute;
+  bottom: calc(var(--b) * 0.6);
+  left: 50%;
+  z-index: 0;
+  width: calc(var(--b) * 2.9);
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgb(var(--ray) / 0.3) 0deg 6deg, transparent 6deg 22.5deg);
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 15%, transparent 100%);
+  translate: -50% 50%;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The bursts out of the box won (with motion only): behind its prize card (and the confetti), so
+   they only show round it. */
+.pickBursts {
+  position: absolute;
+  bottom: calc(var(--b) * -0.14);
+  left: 50%;
+  z-index: 1;
+  width: calc(var(--b) * 2.4);
+  height: auto;
+  max-width: none;
+  overflow: visible;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* Line art, like the runner's fireworks: thin rays and small dots. */
+.burst line {
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pickBurst,
+.bookBurst {
+  opacity: 0;
+}
+
+/* ---- The bottom: the link before the pick, the call to action after it -------------------- */
+
+.foot {
+  align-items: end;
+}
+
+.isPicked .talk,
+.isIdle .claim {
+  visibility: hidden;
+}
+
+.talk {
+  align-self: end;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.talkLink {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  transition: color var(--duration-base) ease;
+}
+
+.talkLink:hover {
+  color: var(--green);
+}
+
+.claim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bookWrap {
+  position: relative;
+}
+
+.claim .bookButton {
+  --button-height: clamp(3.75rem, 3rem + 2.2vw, 5rem);
+  --button-padding: clamp(2.25rem, 1.75rem + 2.4vw, 3.75rem);
+
+  position: relative;
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.625rem);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    var(--button-shadow),
+    0 0 0 1px rgb(var(--green-rgb) / 0.25),
+    0 14px 36px -12px rgb(11 70 50 / 0.5);
+}
+
+/* The fireworks around the Book button (with motion only). */
+.fireworks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(520px, 100cqi);
+  height: auto;
+  max-width: none;
+  overflow: visible;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.claimLine {
+  margin: 0.875rem 0 0;
+  font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.125rem);
+  color: var(--ink-soft);
+}
+
+.again {
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.again:hover {
+  color: var(--green);
+}
+
+/* ---- Small screens ------------------------------------------------------------------------ */
+
+@media (max-width: 599px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: inline;
+  }
+
+  .box:focus-visible {
+    outline-offset: 5px;
+  }
+
+  .rowInner {
+    --drift: 0.45;
+  }
+
+  /* The bursts out of a box at the row's ends lean inwards, inside the card. */
+  .pickBursts {
+    width: calc(var(--b) * 1.7);
+  }
+
+  .box[data-slot="0"] .pickBursts {
+    translate: -35% 0;
+  }
+
+  .box[data-slot="2"] .pickBursts {
+    translate: -65% 0;
+  }
+}
+
+/* ---- Motion (screens that allow it; otherwise static and complete) ------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The entrance: hidden until it plays. */
+  .motion:not(.on) :is(.fadeUp, .titleDot, .jump, .shadow) {
+    opacity: 0;
+  }
+
+  /* Unseen boxes cannot be picked. */
+  .motion:not(.on) .box {
+    pointer-events: none;
+  }
+
+  .motion.on .fadeUp {
+    animation: fadeUp 800ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * var(--text-step));
+  }
+
+  .motion.on .headIdle .titleDot {
+    animation: dotBounce var(--dot-time) linear var(--dot-at) both;
+  }
+
+  .motion.on .jump {
+    animation: boxIn 600ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--box-at) + var(--slot, 0) * var(--box-step));
+  }
+
+  .motion.on .shadow {
+    animation: fadeIn 600ms ease both;
+    animation-delay: calc(var(--box-at) + var(--slot, 0) * var(--box-step));
+  }
+
+  /* At rest: the boxes hop gently, one after another. */
+  .cta:not(.motion).isIdle:not(.isShuffling) .bob {
+    animation: hop 3.2s var(--ease-in-out) infinite;
+    animation-delay: calc(0.4s + var(--slot, 0) * 0.5s);
+  }
+
+  .isIdle .box:focus-visible .art {
+    animation: wiggle 650ms var(--ease-in-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .isIdle .box:hover .art {
+      animation: wiggle 650ms var(--ease-in-out);
+    }
+  }
+
+  /* "Shuffle again": the lids drop back on (and their shadows with them). */
+  .isAgain.isIdle .lid {
+    animation: lidBack 480ms var(--ease-out-back-soft) both;
+    animation-delay: calc(var(--slot, 0) * 60ms);
+  }
+
+  .isAgain.isIdle .lidShade {
+    animation: fadeIn 160ms ease both;
+    animation-delay: calc(var(--slot, 0) * 60ms + 300ms);
+  }
+
+  /* The pick: the box jumps, its lid pops off, tilts and floats away, rays and bursts, the prize
+     rises. */
+  .isPicked .chosen .jump {
+    animation: jump 700ms linear both;
+  }
+
+  .isPicked .chosen .lid {
+    animation: lidOff var(--lid-time) linear var(--lid-at) both;
+  }
+
+  .isPicked :is(.chosen, .other) .lidShade {
+    animation: shadeOff 160ms ease var(--lid-at) both;
+  }
+
+  .isPicked .chosen .rays {
+    animation:
+      raysIn 800ms var(--ease-out-expo) var(--rays-at) both,
+      spin 18s linear var(--rays-at) infinite;
+  }
+
+  .isPicked .chosen .prize {
+    animation: riseWon 800ms var(--ease-out-back-soft) var(--card-at) both;
+  }
+
+  .pickBurst {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: burst 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--burst-at) + var(--d, 0ms));
+  }
+
+  /* A beat later the other two open. */
+  .isPicked .other .jump {
+    animation: hopOnce 480ms var(--ease-out-expo) var(--others-at) both;
+  }
+
+  .isPicked .other .lid {
+    animation: lidHop 820ms linear var(--others-at) both;
+  }
+
+  .isPicked .other .lidShade {
+    animation-delay: var(--others-at);
+  }
+
+  .isPicked .other .prize {
+    animation: riseTag 650ms var(--ease-out-back-soft) var(--others-card-at) both;
+  }
+
+  /* Then the heading, and the call to action with its fireworks. */
+  .isPicked .headIdle,
+  .isPicked .talk {
+    animation: fadeOut 260ms ease both;
+  }
+
+  .isPicked .headResult {
+    animation: fadeUp 800ms var(--ease-out-expo) var(--head-at) both;
+  }
+
+  .isPicked .headResult .titleDot {
+    animation: dotBounce var(--dot-time) linear calc(var(--head-at) + 250ms) both;
+  }
+
+  .isPicked .claim > * {
+    animation: fadeUp 800ms var(--ease-out-expo) both;
+  }
+
+  .isPicked .claim > :nth-child(1) {
+    animation-delay: var(--cta-at);
+  }
+
+  .isPicked .claim > :nth-child(2) {
+    animation-delay: calc(var(--cta-at) + var(--cta-step));
+  }
+
+  .isPicked .claim > :nth-child(3) {
+    animation-delay: calc(var(--cta-at) + 2 * var(--cta-step));
+  }
+
+  .bookBurst {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: burst 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--cta-at) + 250ms + var(--d, 0ms));
+  }
+}
+
+/* Reduced motion: no bursts or fireworks (the rays stay, still). */
+@media (prefers-reduced-motion: reduce) {
+  .pickBursts,
+  .fireworks {
+    display: none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fades out what the other phase takes the place of (it stays, unseen, for its size). */
+@keyframes fadeOut {
+  from {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* The Batakaso title's bounce: drops in, three bounces, lower each time, squashing on landing. */
+@keyframes dotBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.6em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  30% {
+    transform: translateY(0) scale(1.32, 0.68);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  34% {
+    transform: translateY(-0.12em) scale(0.94, 1.08);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  52% {
+    transform: translateY(-0.62em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  68% {
+    transform: translateY(0) scale(1.2, 0.8);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  71% {
+    transform: translateY(-0.05em) scale(0.97, 1.04);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  81% {
+    transform: translateY(-0.22em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  90% {
+    transform: translateY(0) scale(1.1, 0.9);
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes boxIn {
+  from {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.85);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hop {
+  0%,
+  24%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  4% {
+    translate: 0 0;
+    scale: 1.04 0.95;
+  }
+
+  11% {
+    translate: 0 calc(var(--b) * -0.08);
+    scale: 0.98 1.03;
+  }
+
+  19% {
+    translate: 0 0;
+    scale: 1.03 0.97;
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  20% {
+    rotate: -4deg;
+  }
+
+  45% {
+    rotate: 3.5deg;
+  }
+
+  70% {
+    rotate: -2deg;
+  }
+}
+
+@keyframes jump {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  14% {
+    transform: scale(1.1, 0.86);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  42% {
+    transform: translateY(-22%) scale(0.95, 1.07);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+
+  68% {
+    transform: scale(1.08, 0.9);
+    animation-timing-function: ease-out;
+  }
+
+  84% {
+    transform: translateY(-3%) scale(0.99, 1.02);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hopOnce {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateY(-9%);
+  }
+}
+
+/* The lid pops off: up with a squash, tilting to about -25deg (the side it drifts to rises), a
+   wobble, then it hangs a moment, up and to the side, and floats off, fading. Up and out to the
+   side of the box (`--dir`, outwards at the row's ends); once above the box it passes behind the
+   prize card (z-index), which rises in front of it. */
+@keyframes lidOff {
+  0% {
+    z-index: 4;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.35, 1);
+  }
+
+  16% {
+    z-index: 4;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.08), calc(var(--b) * -0.5))
+      rotate(calc(var(--dir, 1) * -16deg)) scale(1.04, 0.97);
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.5, 1);
+  }
+
+  17% {
+    z-index: 1;
+  }
+
+  32% {
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.2), calc(var(--b) * -0.86))
+      rotate(calc(var(--dir, 1) * -29deg));
+    animation-timing-function: ease-in-out;
+  }
+
+  46% {
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.26), calc(var(--b) * -0.94))
+      rotate(calc(var(--dir, 1) * -22deg));
+    animation-timing-function: ease-in-out;
+  }
+
+  62% {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.3), calc(var(--b) * -0.98))
+      rotate(calc(var(--dir, 1) * -26deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+  }
+
+  100% {
+    z-index: 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.45), calc(var(--b) * -1.2))
+      rotate(calc(var(--dir, 1) * -32deg)) scale(0.92);
+  }
+}
+
+/* The other boxes' lids: the same, smaller (up less, tilting less), behind their small cards. */
+@keyframes lidHop {
+  0% {
+    z-index: 4;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.35, 1);
+  }
+
+  22% {
+    z-index: 4;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.05), calc(var(--b) * -0.36))
+      rotate(calc(var(--dir, 1) * -12deg));
+    animation-timing-function: ease-in-out;
+  }
+
+  23% {
+    z-index: 1;
+  }
+
+  50% {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.12), calc(var(--b) * -0.46))
+      rotate(calc(var(--dir, 1) * -20deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+  }
+
+  100% {
+    z-index: 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(calc(var(--dir, 1) * var(--drift) * var(--b) * 0.22), calc(var(--b) * -0.62))
+      rotate(calc(var(--dir, 1) * -24deg)) scale(0.94);
+  }
+}
+
+@keyframes lidBack {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--b) * -0.3));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shadeOff {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes raysIn {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+
+  to {
+    opacity: 0.7;
+    scale: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes riseWon {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--b) * 0.8)) scale(0.4);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseTag {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--b) * 0.45)) scale(0.7);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1) translateY(6%);
+  }
+}
+
+/* Forced colours: the boxes keep their colours, with an outline round their faces; the dot an
+   outline. */
+@media (forced-colors: active) {
+  .layer {
+    forced-color-adjust: none;
+  }
+
+  .face {
+    stroke: CanvasText;
+    stroke-width: 1;
+  }
+
+  .titleDot {
+    forced-color-adjust: none;
+    border: 2px solid CanvasText;
+  }
+}
+
+@media print {
+  .cta {
+    display: none;
+  }
+}

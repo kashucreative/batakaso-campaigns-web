@@ -1,0 +1,19 @@
+.useCases {
+  position: relative;
+  padding-block: clamp(var(--space-12), 8vw, var(--space-24));
+  overflow: hidden;
+  overflow: clip;
+  /* A low accent glow behind the phones */
+  background: radial-gradient(
+    ellipse 55% 45% at 50% 62%,
+    rgb(var(--color-accent-rgb) / 0.07),
+    transparent 70%
+  );
+}
+
+.title {
+  margin: 0 0 clamp(var(--space-10), 6vw, var(--space-20));
+  text-align: center;
+}
+
+/* The fan itself is UseCaseFan (UseCaseFan.module.css). */

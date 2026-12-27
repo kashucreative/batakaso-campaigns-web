@@ -1,0 +1,556 @@
+/*
+ * The depth gallery. The track is tall (its height is set inline: the journey's scroll length
+ * plus one stage); the stage sticks to the viewport while it scrolls past. Behind the 3D world a
+ * flat backdrop draws the dark above and the glossy floor below the horizon (the stage's middle):
+ * they never move as the camera travels. The world is moved by one transform. It is a hall:
+ * spotlights, screens on stands, a dashed line on the floor. It starts dark: the lights come on
+ * from near to far (`--on`, each light's delay), and the screens only after the lights; the
+ * farther lights and screens wait for the camera, like motion sensors.
+ */
+.track {
+  position: relative;
+  background-color: #030303;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip;
+  isolation: isolate;
+  background-color: #030303;
+}
+
+/* ---------- The flat backdrop ---------- */
+
+.backdrop,
+.backdrop > span {
+  position: absolute;
+  inset: 0;
+}
+
+/* A little haze at the far end of the hall. */
+.above {
+  background: radial-gradient(46% 30% at 50% 50%, rgb(var(--color-accent-rgb) / 0.05), transparent 70%);
+}
+
+.floor {
+  top: 50%;
+  background:
+    radial-gradient(70% 90% at 50% 100%, rgb(var(--color-accent-rgb) / 0.05), transparent 70%),
+    linear-gradient(to bottom, #020202, #0a0b0b 45%, #111312);
+}
+
+/* ---------- The 3D world ---------- */
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  perspective: var(--perspective, 900px);
+  perspective-origin: 50% 50%;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* Its own box is a plane at the camera's depth, in front of every tile: without this it takes
+     the clicks meant for the nearest tiles. Only the tiles' links take pointer events. */
+  pointer-events: none;
+}
+
+.decor,
+.tiles {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.decor > span,
+.tiles > .unit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.tiles a {
+  pointer-events: auto;
+}
+
+/* ---------- The hall's lights ---------- */
+
+/* A ceiling spot seen from below, with its beam: a soft cone that thins out on the way down.
+   Its light has a colour for each side of the cone (`--light-a` left, `--light-b` right) and
+   one for the lamp's halo: all mint here; a screen's own spotlight takes its screen's colours
+   (see `.beam` below). */
+.spot,
+.beam {
+  --light-a: rgb(190 255 232);
+  --light-b: rgb(190 255 232);
+  --halo: rgb(var(--color-accent-rgb));
+
+  background: conic-gradient(
+    from 150deg at 50% 4%,
+    transparent 0deg,
+    color-mix(in srgb, var(--light-b) 31%, transparent) 22deg,
+    color-mix(in srgb, color-mix(in oklab, var(--light-a), var(--light-b)) 42%, transparent) 30deg,
+    color-mix(in srgb, var(--light-a) 31%, transparent) 38deg,
+    transparent 60deg,
+    transparent 360deg
+  );
+  /* Out to nothing before the box's sides and bottom, so no edge of it ever shows. */
+  mask-image: radial-gradient(ellipse 50% 96% at 50% 4%, #000, rgb(0 0 0 / 0.5) 42%, transparent 100%);
+}
+
+.spot::before,
+.beam::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 8%;
+  aspect-ratio: 3.6;
+  border-radius: 50%;
+  background: #f4fffb;
+  box-shadow:
+    0 0 8px 2px color-mix(in srgb, var(--halo) 80%, transparent),
+    0 0 28px 8px color-mix(in srgb, var(--halo) 30%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+/* A light's pool on the floor. */
+.pool {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--color-accent-rgb) / 0.13), transparent);
+}
+
+/* The dashed line down the middle of the hall's floor. */
+.dash {
+  border-radius: 2px;
+  background: rgb(var(--color-accent-rgb) / 0.9);
+  box-shadow: 0 0 10px 1px rgb(var(--color-accent-rgb) / 0.55);
+}
+
+/* ---------- A screen, with what it stands on ---------- */
+
+/* One flat plane: the gallery fades it as a whole (its opacity is written each frame). */
+.unit {
+  list-style: none;
+}
+
+/* The screen switched off: what stands there while the lights come on, before it does. */
+.unit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #161717, #070808);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* A pole on a base bar, lit from underneath. */
+.stand {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 50%;
+  height: var(--stand);
+  transform: translateX(-50%);
+}
+
+.stand::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: 12%;
+  width: 6%;
+  background: linear-gradient(to right, #0b0c0c, #303433 45%, #090a0a);
+  transform: translateX(-50%);
+}
+
+.stand::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: max(5px, 15%);
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #333837, #0c0e0d);
+  box-shadow:
+    0 2px 0 rgb(var(--color-accent-rgb) / 0.85),
+    0 6px 24px 3px rgb(var(--color-accent-rgb) / 0.4);
+}
+
+/* The screen's colours in the glossy floor: its mirror image, washed out (no blur filter). */
+.reflection {
+  --lit: 0.42;
+
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--stand) * 1.1);
+  height: 95%;
+  background: linear-gradient(to right, var(--glow), var(--glow-2));
+  opacity: var(--lit);
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 9%, rgb(0 0 0 / 0.4) 48%, transparent 92%),
+    linear-gradient(to right, transparent, #000 26%, #000 74%, transparent);
+  mask-composite: intersect;
+}
+
+/* The screen's own spotlight: from a lamp over it to a third of the way down it. Very lightly
+   tinted with its screen's colours (owner): mostly the hall's pale light, with a little of the
+   screen's left colour on the cone's left and of its right colour on its right. */
+.stage .beam {
+  --light-a: color-mix(in oklab, var(--glow) 46%, rgb(232 255 246));
+  --light-b: color-mix(in oklab, var(--glow-2) 46%, rgb(232 255 246));
+  --halo: color-mix(in oklab, color-mix(in oklab, var(--glow), var(--glow-2)) 70%, rgb(var(--color-accent-rgb)));
+
+  position: absolute;
+  inset: calc(var(--headroom) * -1) -12% 60%;
+  pointer-events: none;
+}
+
+.beam::before {
+  width: 7%;
+}
+
+/* The hall is open at its end: the entrance stands alone in the dark, and has its own stylesheet
+   (HallEntrance.module.css). */
+
+/* ---------- Lights on ---------- */
+
+/* Before the corridor is built there is nothing to light. */
+.stage[data-intro="wait"] :is(.backdrop, .title, .hint) {
+  opacity: 0;
+}
+
+/*
+ * The lights work like motion sensors (owner). A light, a floor mark or a screen is
+ * dark until the gallery switches it on (`data-on`, DepthGallery.tsx): "intro" for what is on
+ * from the start (the first two ceiling lights and the front pair of screens, near to far by
+ * `--on`), "sensor" as the camera nears (at once), "instant" after a resize (no striking again).
+ * It goes out again when the camera walks back (`data-on` is taken off).
+ * A screen itself, and its colours in the floor, come on after its lights (`--screen-on`). A
+ * dark screen's link stays focusable: focus brings the camera, and the camera its light.
+ */
+/* Going out (the camera walked back) is a short fade. */
+.stage .decor > [data-sensor],
+.stage .unit::before,
+.stage .unit > * {
+  transition: opacity 380ms ease-out;
+}
+
+.stage .decor > [data-sensor]:not([data-on]),
+.stage .unit:not([data-on])::before,
+.stage .unit:not([data-on]) > * {
+  opacity: 0;
+}
+
+/* A dark screen cannot be clicked (it can still be focused: see above). */
+.stage .unit:not([data-on]) a {
+  pointer-events: none;
+}
+
+.stage .decor > :is([data-on="intro"], [data-on="sensor"]),
+.stage .unit:is([data-on="intro"], [data-on="sensor"])::before,
+.stage .unit:is([data-on="intro"], [data-on="sensor"]) > * {
+  animation: lightOn 640ms linear backwards;
+  animation-delay: var(--on, 0ms);
+}
+
+.stage .unit:is([data-on="intro"], [data-on="sensor"]) > :is(a, .reflection) {
+  animation-delay: var(--screen-on, 0ms);
+}
+
+.stage[data-intro="run"] .backdrop {
+  animation: glowIn var(--lights-on, 1.6s) ease-in backwards;
+}
+
+.stage[data-intro="run"] .title {
+  animation: glowIn 900ms ease-out 200ms backwards;
+}
+
+.stage[data-intro="run"] .hint {
+  animation: glowIn 700ms ease-out backwards;
+  animation-delay: var(--hint-on, 1.6s);
+}
+
+/* A lamp striking: on, a dip, on. It ends on the element's own opacity (`--lit` where that is not 1). */
+@keyframes lightOn {
+  0% {
+    opacity: 0;
+  }
+
+  22% {
+    opacity: var(--lit, 1);
+  }
+
+  36% {
+    opacity: calc(var(--lit, 1) * 0.25);
+  }
+
+  54%,
+  100% {
+    opacity: var(--lit, 1);
+  }
+}
+
+@keyframes glowIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Overlays: header, title, hint, end card ---------- */
+
+.top,
+.bottom {
+  --p: 0;
+
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.top {
+  top: 0;
+}
+
+/* A little shade under the header, so the ceiling lights do not run through it. */
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7.5rem;
+  background: linear-gradient(to bottom, rgb(3 3 3 / 0.8), transparent);
+}
+
+.top a {
+  pointer-events: auto;
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  top: 25svh;
+  display: flex;
+  align-items: baseline;
+  gap: 0.06em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1rem + 7vw, 8rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+  text-shadow: 0 6px 40px rgb(0 0 0 / 0.8);
+  /* Passes over the camera as the journey starts. */
+  opacity: clamp(0, 1 - var(--p) * 9, 1);
+  transform: translate(-50%, -50%) scale(calc(1 + var(--p) * 4));
+}
+
+.dot {
+  width: 0.17em;
+  height: 0.17em;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0.25em rgb(var(--color-accent-rgb) / 0.6);
+}
+
+.bottom {
+  top: 0;
+  height: 100svh;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--space-8), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  opacity: clamp(0, 1 - var(--p) * 40, 1);
+  transform: translateX(-50%);
+}
+
+/* The invitation to scroll, made to be seen (owner): white, wide-set capitals with a soft light
+   behind them, over a mint ring that pulses with the arrow in it. */
+.hintText {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 0.8rem + 0.45vw, 1.25rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.32em;
+  /* The tracking adds a gap after the last letter: take it back, so the line stays centred. */
+  margin-right: -0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow:
+    0 0 18px rgb(var(--color-accent-rgb) / 0.55),
+    0 2px 14px rgb(0 0 0 / 0.8);
+}
+
+.hintRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 2.6rem + 1vw, 3.75rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: rgb(var(--color-accent-rgb) / 0.1);
+  color: var(--color-accent);
+  box-shadow:
+    0 0 18px rgb(var(--color-accent-rgb) / 0.5),
+    inset 0 0 14px rgb(var(--color-accent-rgb) / 0.25);
+}
+
+/* A ring that keeps spreading out from it. */
+.hintRing::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  animation: hintPulse 1.8s ease-out infinite;
+}
+
+.hintRing svg {
+  animation: bob 1.8s var(--ease-in-out) infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes hintPulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.end {
+  position: absolute;
+  left: 50%;
+  /* In the doorway (`--end-y`: its centre when the camera stops), but never off a short screen
+     (a phone on its side): the button must stay in reach. */
+  top: clamp(9rem, calc(50% + var(--end-y, 0px)), calc(100% - 9rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(30rem, calc(100% - 2 * var(--container-padding)), var(--end-w, 100vw));
+  text-align: center;
+  /* It comes with the blur behind it (below), not before. */
+  opacity: clamp(0, (var(--p) - 0.93) * 18, 1);
+  transform: translate(-50%, -50%) scale(calc(0.9 + clamp(0, (var(--p) - 0.9) * 10, 1) * 0.1));
+}
+
+/* On a phone the doorway is narrow: the card keeps inside it. */
+.stage[data-narrow="true"] .end {
+  width: min(18.5rem, calc(100% - 2 * var(--container-padding)), var(--end-w, 100vw));
+}
+
+/*
+ * The end (owner): once the camera has arrived and the doors are open, the scene behind
+ * goes soft and dark, and only the card is left to read. A layer between the world and the
+ * overlays (so the header stays sharp) blurs and dims what is behind it.
+ */
+.endBlur {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(3 3 3 / 0.58);
+  -webkit-backdrop-filter: blur(11px);
+  backdrop-filter: blur(11px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease-out;
+}
+
+.stage[data-end="true"] .endBlur {
+  opacity: 1;
+}
+
+/* The card shows and takes clicks at the end of the journey only. (It used to show while
+   anything in it had focus too; but a click on its button leaves the focus there, and the card
+   then stayed on screen when scrolling back. Keyboard focus needs no such rule: focus on the
+   card scrolls to the end, DepthGallery.tsx.) */
+.stage[data-end="true"] .end {
+  pointer-events: auto;
+}
+
+.endTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-shadow: 0 4px 30px rgb(0 0 0 / 0.7);
+}
+
+.endText {
+  color: #eef2f0;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.85);
+  font-size: var(--text-body-l);
+  line-height: var(--leading-snug);
+}
+
+/* The click's flight ends as the campaign page's background without its banner: the click gives
+   this element the campaign's theme and its `firstScreen` (components/campaigns/themes). */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-color: #080808;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-flying="true"] .veil {
+  opacity: 1;
+  /* In the flight's last part, going through the tile (a little before it fills the screen). */
+  transition: opacity 360ms ease-in 760ms;
+}
+
+.stage[data-flying="true"] {
+  pointer-events: none;
+}
+
+/* On a click the title, the hint and the end card step aside: only the tile comes at you. */
+.stage[data-flying="true"] :is(.top, .bottom) {
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+
+@media print {
+  .track {
+    display: none;
+  }
+}

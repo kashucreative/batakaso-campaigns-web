@@ -1,0 +1,640 @@
+/*
+ * The booking popup's `direct` version (DirectForm.tsx), inside the shell's card (BookingDialog).
+ * Split from 880px: the selling panel (deep navy into the page's dark) left, the form right; one
+ * column below. The benefits' tiles are in the GOALS colours (fresh green, primary blue, soft
+ * gray, as on the Benefits board). Errors use a soft coral that reads on the dark (not a brand
+ * colour).
+ *
+ * Motion (none under reduced motion): the panel's lines and the fields fade up one after another
+ * (--reveal-step, from --reveal-at); the dashboard's bars grow and its numbers count up
+ * (COUNT_DELAY, COUNT_TIME in the TSX); on success the check draws itself (--check-time) and the
+ * next steps follow.
+ */
+.direct {
+  --tone-green: #2bc48a;
+  --tone-blue: var(--color-primary-blue);
+  --tone-gray: #e6e9ec;
+  --navy: #0d1b2a;
+  --error: #ff8e7e;
+  --reveal-at: 120ms;
+  --reveal-step: 70ms;
+  --check-time: 650ms;
+
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 100%;
+}
+
+/* ---- The panel that sells ---------------------------------------------------------------------- */
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2vw, 1.75rem);
+  padding: 4.75rem clamp(1.5rem, 3.6vw, 3.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--navy) 0%, #0a121b 45%, var(--color-bg) 100%);
+  border-right: 1px solid var(--color-border);
+}
+
+.panelGlow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 0%, rgb(var(--color-accent-rgb) / 0.16), transparent 70%),
+    radial-gradient(circle, rgb(255 255 255 / 0.06) 1px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  pointer-events: none;
+}
+
+.headline {
+  max-width: 11em;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.4rem + 2.2vw, 3.25rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.benefits {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.benefit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: var(--weight-extrabold);
+  color: var(--color-accent-ink);
+  background: var(--tone);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.benefit:nth-child(2) .tile {
+  color: #fff;
+}
+
+.benefitTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.benefitText {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* The example campaign card (a nod to the client portal). */
+.dash {
+  padding: 1rem 1.1rem 0.85rem;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.dashHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dashLabel,
+.live,
+.statLabel,
+.dashNote {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-accent);
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgb(var(--color-accent-rgb) / 0.2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.statValue {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 2.25rem;
+  margin-top: var(--space-3);
+}
+
+.bar {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  background: linear-gradient(to top, rgb(var(--color-accent-rgb) / 0.12), rgb(var(--color-accent-rgb) / 0.55));
+  border-radius: 3px 3px 1px 1px;
+  transform-origin: bottom;
+}
+
+.bar:last-child {
+  background: var(--color-accent);
+  box-shadow: 0 0 12px rgb(var(--color-accent-rgb) / 0.5);
+}
+
+.dashNote {
+  margin-top: var(--space-2);
+  font-size: 0.625rem;
+}
+
+.promise {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: auto;
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent);
+}
+
+/* ---- The form ----------------------------------------------------------------------------------- */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  padding: 4.75rem clamp(1.5rem, 3.6vw, 3.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  container-type: inline-size;
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lead {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@container (min-width: 30rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .name,
+  .message {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.optional {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 3.375rem;
+  padding: 0 1rem;
+  /* At least 16px, so iOS does not zoom in. */
+  font-size: 1.0625rem;
+  color: var(--color-text);
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  caret-color: var(--color-accent);
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-base) var(--ease-out-expo),
+    background-color var(--duration-fast) ease;
+}
+
+.input::placeholder {
+  color: rgb(255 255 255 / 0.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .input:hover {
+    border-color: rgb(255 255 255 / 0.26);
+  }
+}
+
+.input:focus {
+  outline: none;
+  background: rgb(255 255 255 / 0.05);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(var(--color-accent-rgb) / 0.18);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgb(255 142 126 / 0.18);
+}
+
+.textarea {
+  min-height: 7.5rem;
+  padding-block: 0.8rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.error,
+.submitError {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  margin-top: 0.45rem;
+  font-size: 0.875rem;
+  color: var(--error);
+}
+
+.submitError {
+  margin: 0 0 var(--space-3);
+}
+
+.error::before,
+.submitError::before {
+  content: "!";
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  font-size: 0.6875rem;
+  font-weight: var(--weight-bold);
+  color: #0b0b0b;
+  background: var(--error);
+  border-radius: 50%;
+  transform: translateY(0.1rem);
+}
+
+.hint {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
+}
+
+.submit {
+  width: 100%;
+}
+
+.submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.spinner {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2.5px solid rgb(8 8 8 / 0.25);
+  border-top-color: var(--color-accent-ink);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.reassurance {
+  margin-top: var(--space-3);
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--color-text-subtle);
+}
+
+/* ---- Success ------------------------------------------------------------------------------------ */
+
+.done {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.check {
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgb(var(--color-accent-rgb) / 0.35));
+}
+
+.checkRing,
+.checkTick {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkRing {
+  stroke-width: 3;
+}
+
+.checkTick {
+  stroke-width: 4.5;
+}
+
+.doneTitle {
+  margin-top: var(--space-6);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.doneTitle:focus {
+  outline: none;
+}
+
+.doneLead {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.nextSteps {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.nextStep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--weight-medium);
+}
+
+.nextNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: var(--weight-extrabold);
+  color: var(--color-accent);
+  border: 1.5px solid rgb(var(--color-accent-rgb) / 0.5);
+  border-radius: 50%;
+}
+
+.doneClose {
+  margin-top: var(--space-8);
+  min-width: 9rem;
+}
+
+/* ---- One column ------------------------------------------------------------------------------------ */
+
+@media (max-width: 879px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    gap: var(--space-5);
+    padding: var(--space-4) clamp(1.25rem, 5vw, 2.5rem) var(--space-6);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .headline {
+    font-size: clamp(2rem, 1.2rem + 3.4vw, 3rem);
+  }
+
+  .promise {
+    margin-top: 0;
+  }
+
+  .side {
+    padding: var(--space-8) clamp(1.25rem, 5vw, 2.5rem) max(var(--space-6), env(safe-area-inset-bottom));
+  }
+
+  .done {
+    padding-block: var(--space-4);
+  }
+}
+
+/* Phones: the panel is short, so the form is close: the benefits' titles only, no bars. */
+@media (max-width: 599px) {
+  .benefits {
+    gap: var(--space-2);
+  }
+
+  .benefit {
+    align-items: center;
+  }
+
+  .benefitText,
+  .bars {
+    display: none;
+  }
+
+  .tile {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+    border-radius: 8px;
+  }
+}
+
+/* ---- Motion ------------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: rise 640ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--reveal-at) + var(--i, 0) * var(--reveal-step));
+  }
+
+  .side .reveal {
+    animation-delay: calc(var(--reveal-at) + 90ms + var(--i, 0) * var(--reveal-step));
+  }
+
+  .bar {
+    animation: grow 900ms var(--ease-out-expo) backwards;
+    animation-delay: calc(450ms + var(--i, 0) * 35ms);
+  }
+
+  .liveDot {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  .checkRing {
+    stroke-dasharray: 183;
+    animation: draw var(--check-time) var(--ease-in-out) backwards;
+  }
+
+  .checkTick {
+    stroke-dasharray: 40;
+    animation: draw 420ms var(--ease-out-expo) calc(var(--check-time) - 120ms) backwards;
+  }
+
+  .done > :not(.check) {
+    animation: rise 640ms var(--ease-out-expo) backwards;
+    animation-delay: 380ms;
+  }
+
+  .done > .nextSteps {
+    animation: none;
+  }
+
+  .nextStep {
+    animation: rise 640ms var(--ease-out-expo) backwards;
+    animation-delay: calc(560ms + var(--i, 0) * 110ms);
+  }
+
+  .done > .doneClose {
+    animation-delay: 900ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 1600ms;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgb(var(--color-accent-rgb) / 0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 183);
+  }
+}
+
+.checkTick {
+  --len: 40;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The honeypot: not displayed, so browser autofill never fills it (it skips fields that are not
+   displayed); bots that post every field of the form still do. */
+.trap {
+  display: none;
+}

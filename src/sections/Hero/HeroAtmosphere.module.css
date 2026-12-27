@@ -1,0 +1,161 @@
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-background);
+  overflow: hidden;
+  overflow: clip;
+  background-color: var(--color-bg);
+  pointer-events: none;
+}
+
+/* Static wash (owner: a spotlight): a green light falling from the top centre and fading into
+   the black below it, brightest at the top; a faint lime floor light and a white top light. */
+.base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 34% at 50% 0%, rgb(var(--color-accent-rgb) / 0.2), transparent 100%),
+    radial-gradient(62% 85% at 50% -6%, rgb(var(--color-accent-rgb) / 0.16), rgb(var(--color-accent-rgb) / 0.05) 55%, transparent 80%),
+    radial-gradient(120% 70% at 50% 114%, rgb(var(--color-accent-rgb) / 0.07), transparent 62%),
+    radial-gradient(80% 55% at 50% -14%, rgb(255 255 255 / 0.05), transparent 65%);
+}
+
+/* Spotlights: large soft ellipses, well away from the copy */
+.spot {
+  position: absolute;
+  width: 92vmax;
+  height: 44vmax;
+  border-radius: 50%;
+}
+
+.spotLeft {
+  top: -20vmax;
+  left: -40vmax;
+  /* Dimmer than before, so the spotlight in the centre leads. */
+  background: radial-gradient(closest-side, rgb(var(--color-accent-rgb) / 0.06), transparent);
+  transform: rotate(-34deg);
+  animation: driftLeft 17s var(--ease-in-out) infinite alternate;
+}
+
+.spotRight {
+  top: -18vmax;
+  right: -42vmax;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.08), transparent);
+  transform: rotate(31deg);
+  animation: driftRight 21s var(--ease-in-out) infinite alternate;
+}
+
+.spotLow {
+  right: -34vmax;
+  bottom: -24vmax;
+  background: radial-gradient(closest-side, rgb(var(--color-accent-rgb) / 0.1), transparent);
+  transform: rotate(-24deg);
+  animation: driftLow 25s var(--ease-in-out) infinite alternate;
+}
+
+/* Central glow: flashes softly at the burst, then rests as a faint halo behind the headline */
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(124vw, 1180px);
+  aspect-ratio: 1.7;
+  opacity: 0.28;
+  translate: -50% -50%;
+  transform: scale(0.55);
+  transition:
+    opacity 900ms var(--ease-out-expo),
+    transform 1300ms var(--ease-out-expo);
+}
+
+.glowCore {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--color-accent-rgb) / 0.17),
+    rgb(var(--color-accent-rgb) / 0.05) 55%,
+    transparent
+  );
+  animation: breathe 9s var(--ease-in-out) infinite alternate;
+}
+
+.atmosphere[data-light="burst"] .glow {
+  animation: flash 1400ms var(--ease-out-expo) both;
+}
+
+/* Same values as the end of `flash`, so nothing jumps when the animation is dropped */
+.atmosphere[data-light="lit"] .glow {
+  opacity: 0.6;
+  transform: scale(1);
+}
+
+.paused .spot,
+.paused .glowCore {
+  animation-play-state: paused;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.28;
+    transform: scale(0.55);
+  }
+
+  14% {
+    opacity: 1;
+    transform: scale(1.32);
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.78;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes driftLeft {
+  to {
+    transform: rotate(-28deg) translate3d(5vmax, 2vmax, 0);
+  }
+}
+
+@keyframes driftRight {
+  to {
+    transform: rotate(26deg) translate3d(-5vmax, 3vmax, 0);
+  }
+}
+
+@keyframes driftLow {
+  to {
+    transform: rotate(-30deg) translate3d(-4vmax, -3vmax, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot,
+  .glowCore {
+    animation: none;
+  }
+
+  .glow {
+    transition-duration: 200ms;
+  }
+}
+
+/* The lights fade out over the bottom of the hero instead of ending in a hard line. */
+.fadeBottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22rem), transparent);
+}

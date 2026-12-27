@@ -1,0 +1,612 @@
+/*
+ * The benefits board. Its colours are local to this section for now; promote them to
+ * tokens.css if the concept is adopted. The GOALS tiles are in the brand palette (owner): G and S
+ * fresh green, O and L soft gray, A primary blue (set per tile in Benefits.tsx); their letters
+ * near black on the green and gray, white on the blue (4.6:1 or better).
+ * The mint, sky, violet, coral and sun are the runner's fireworks; the board's spotlights are the
+ * accent green (left) and the primary blue (right, owner).
+ */
+.benefits {
+  --goal-mint: var(--color-accent); /* #5df9c0 */
+  --goal-sky: #6cc6ff;
+  --goal-violet: #b69cff;
+  --goal-coral: #ff8e7e;
+  --goal-sun: #ffd25e;
+  --goal-green: #2bc48a;
+  --goal-blue: var(--color-primary-blue); /* #1a73e8 */
+  --goal-gray: #e6e9ec;
+  --goal-ink-dark: var(--color-accent-ink);
+  --goal-ink-light: #fff;
+  --solved-top: #2c3440;
+  --solved-bottom: #1a2029;
+
+  /* The entrance timeline: every letter turns over in reading order, "Built for" (step
+     --solved-step) and then GOALS (step --flip-step, from --goals-start); as each GOALS tile
+     lands, its light travels to its column and the pillar appears (per tile: see .flipSlot).
+     --solved-letters is set inline from the content. */
+  --flip-start: 650ms;
+  --solved-step: 135ms;
+  --flip-step: 260ms;
+  --goals-start: calc(var(--flip-start) + var(--solved-letters, 8) * var(--solved-step));
+  --flip-time: 680ms;
+  --travel: 560ms;
+
+  /* The space above and below the runner track, which hinges this section to the next. */
+  --hinge: clamp(var(--space-16), 8vw, var(--space-24));
+
+  --board-max: 72rem;
+  --panel-pad: clamp(12px, 2.4vw, 32px);
+  --col-gap: clamp(8px, 1.8vw, 24px);
+
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(var(--space-16), 9vw, var(--space-32)) clamp(var(--space-4), 2vw, var(--space-8));
+  overflow: hidden;
+  overflow: clip;
+}
+
+.inner {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+/* ---- Spotlights: two soft pools of light aimed at the board, faded out at the top and
+   bottom of the section so they never end in an edge. ---- */
+
+.spot {
+  position: absolute;
+  inset-block: 0;
+  z-index: var(--z-background);
+  width: 64%;
+  pointer-events: none;
+  filter: blur(36px);
+  /* The bottom fade is at least 40vh long, so the glows run out into the dark stage of the
+     next section (the same page dark) with no edge. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 min(72%, 100% - 40vh), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 min(72%, 100% - 40vh), transparent);
+  transition: opacity 1600ms ease-out;
+}
+
+/* closest-side: each pool fades out inside its own box, so no edge can show. */
+.spotLeft {
+  left: -12%;
+  background: radial-gradient(
+    closest-side at 50% 46%,
+    rgb(var(--color-accent-rgb) / 0.24),
+    rgb(var(--color-accent-rgb) / 0.07) 50%,
+    transparent
+  );
+}
+
+.spotRight {
+  right: -12%;
+  background: radial-gradient(
+    closest-side at 50% 46%,
+    color-mix(in srgb, var(--goal-blue) 30%, transparent),
+    color-mix(in srgb, var(--goal-blue) 9%, transparent) 50%,
+    transparent
+  );
+}
+
+/* ---- Label ---- */
+
+.label {
+  margin-bottom: var(--space-6);
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+/* ---- The board: one grid of equal tiles, both rows centred. The wrapper is the size
+   container, so every tile shares one size --t. ---- */
+
+.boardWrap {
+  container-type: inline-size;
+  max-width: var(--board-max);
+  margin-inline: auto;
+}
+
+.row {
+  /* Squares per row: 11, or 9 when the outer blanks are dropped on small boards. */
+  --slots: 11;
+  --gap: clamp(3px, 0.5vw, 7px);
+  /* The panel's content width. */
+  --inner: calc(100cqw - 2 * var(--panel-pad) - 2px);
+  /* One size for every tile: 0.65 x what a fifth of the board would give (capped), and never
+     wider than a row allows. */
+  --t: min(
+    calc(0.65 * min(8.5rem, (var(--inner) - 4 * var(--col-gap)) / 5)),
+    calc((var(--inner) - (var(--slots) - 1) * var(--gap)) / var(--slots))
+  );
+
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+@container (max-width: 640px) {
+  .row {
+    --slots: 9;
+  }
+
+  /* Out-specifies .tile's display, which comes later in this file. */
+  .row .outer {
+    display: none;
+  }
+}
+
+/* The two lines of the puzzle: more room between them than between tiles. */
+.goalsRow {
+  margin-top: calc(var(--t) * 0.5);
+}
+
+.board {
+  display: block;
+  padding: var(--panel-pad);
+  font-family: var(--font-display);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(0 0 0 / 0.35)), rgb(0 0 0 / 0.55);
+  border: 1px solid var(--color-border);
+  border-radius: clamp(16px, 2vw, 28px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 50px 90px -50px rgb(0 0 0 / 0.95);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--t);
+  height: var(--t);
+  font-size: calc(var(--t) * 0.58);
+  border-radius: calc(var(--t) * 0.16);
+}
+
+.solved {
+  color: var(--color-text);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  background: linear-gradient(180deg, var(--solved-top), var(--solved-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -2px 0 rgb(0 0 0 / 0.25),
+    0 6px 14px -6px rgb(0 0 0 / 0.8);
+}
+
+.blank {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* When each letter turns over: the solved ones by their place (--k), then the GOALS tiles,
+   their pillars and their lights by the GOALS index (--g; --tile is its colour, set inline). */
+.solvedSlot {
+  --flip-at: calc(var(--flip-start) + var(--k) * var(--solved-step));
+}
+
+.goalSlot,
+.pillar,
+.lightX {
+  --flip-at: calc(var(--goals-start) + var(--g) * var(--flip-step));
+}
+
+/* ...when it lands, sends its light, and when the light arrives. */
+.flipSlot,
+.pillar,
+.lightX {
+  --land-at: calc(var(--flip-at) + var(--flip-time));
+  --light-at: calc(var(--land-at) - 60ms);
+  --arrive-at: calc(var(--light-at) + var(--travel));
+}
+
+.flipSlot {
+  position: relative;
+  flex: none;
+  width: var(--t);
+  height: var(--t);
+  perspective: 900px;
+}
+
+/* A soft glow in the tile's colour, pulsed once as the tile lands. */
+.goalSlot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--t) * 1.6);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tile) 45%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A letter tile turns from its blank face (front) to its letter (back); the final state
+   shows the letter. */
+.flipTile {
+  position: relative;
+  display: block;
+  width: var(--t);
+  height: var(--t);
+  font-size: calc(var(--t) * 0.58);
+  transform: rotateY(180deg);
+  transform-style: preserve-3d;
+  transition: translate var(--duration-base) var(--ease-out-expo);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--t) * 0.16);
+  backface-visibility: hidden;
+}
+
+/* Blank: a lit, waiting tile with a fine diagonal pattern and a sheen. */
+.front {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.12), transparent 45%),
+    repeating-linear-gradient(135deg, rgb(var(--color-accent-rgb) / 0.07) 0 2px, transparent 2px 7px),
+    rgb(var(--color-accent-rgb) / 0.13);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--color-accent-rgb) / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 10px 22px -10px rgb(0 0 0 / 0.8);
+}
+
+/* Letter side. Solved letters use .solved (slate, white letter). */
+.back {
+  transform: rotateY(180deg);
+}
+
+/* GOALS letters: the tile's colour with a soft bevel. */
+.goalBack {
+  color: var(--tile-ink, var(--color-accent-ink));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--tile), #fff 24%),
+    var(--tile) 48%,
+    color-mix(in srgb, var(--tile), #000 14%)
+  );
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    inset 0 -4px 0 rgb(0 0 0 / 0.16),
+    0 12px 26px -10px color-mix(in srgb, var(--tile) 45%, transparent),
+    0 10px 20px -10px rgb(0 0 0 / 0.8);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .goalSlot:hover .flipTile {
+    translate: 0 -3px;
+  }
+}
+
+/* ---- Pillars: five even columns under the board, each under a lit bulb in its colour. ---- */
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: clamp(var(--space-4), 2.5vw, var(--space-10));
+  margin: clamp(var(--space-10), 5vw, var(--space-16)) 0 0;
+  padding: 0;
+}
+
+.pillar {
+  min-width: 0;
+  text-align: center;
+}
+
+.bulb {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 0 auto var(--space-5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--tile), #fff 55%), var(--tile) 65%);
+  box-shadow:
+    0 0 8px 1px color-mix(in srgb, var(--tile) 70%, transparent),
+    0 0 22px 6px color-mix(in srgb, var(--tile) 26%, transparent);
+}
+
+/* Its halo; breathes very slowly where motion is welcome. */
+.bulb::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tile) 28%, transparent), transparent);
+  pointer-events: none;
+}
+
+.pillarTitle {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 0.9rem + 0.4vw, 1.3125rem);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.pillarText {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* The runner track (RunnerTrack), carrying the sentence, closes the section: about as much
+   space above it (to the pillars) as below it (to the next section). Its fireworks headroom
+   reaches up into this space. */
+.track {
+  position: relative;
+  z-index: var(--z-content);
+  margin-top: var(--hinge);
+}
+
+/* Narrower: the pillars become a list, each led by its bulb. */
+@media (max-width: 1099px) {
+  .pillars {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-6);
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .pillar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-5);
+    align-items: start;
+    text-align: left;
+  }
+
+  .bulb {
+    grid-row: span 2;
+    margin: 0.45em 0 0 var(--space-2);
+  }
+
+  .pillarTitle {
+    margin-bottom: var(--space-1);
+  }
+}
+
+/* ---- The travelling lights: an overlay over the whole section (rendered only while the
+   entrance runs with the pillars in columns). ---- */
+
+.lights {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-content) + 1);
+  display: none;
+  pointer-events: none;
+}
+
+.lightX {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+}
+
+.lightY {
+  display: block;
+}
+
+/* The light, then its trail: each copy a little later, smaller and fainter. */
+.light {
+  --size: calc(12px * (1 - var(--copy) * 0.22));
+  --peak: calc(1 - var(--copy) * 0.35);
+
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--tile), #fff 55%), var(--tile) 65%);
+  box-shadow:
+    0 0 10px 2px color-mix(in srgb, var(--tile) 70%, transparent),
+    0 0 26px 8px color-mix(in srgb, var(--tile) 30%, transparent);
+}
+
+/* ---- Motion: the entrance plays once (`motion` + `revealed`); `static`, reduced motion and
+   print get the final state above. ---- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .spot {
+    animation: breathe 9s var(--ease-in-out) infinite alternate;
+  }
+
+  .spotRight {
+    animation-duration: 11s;
+  }
+
+  .bulb::after {
+    animation: halo 5s var(--ease-in-out) infinite alternate;
+  }
+
+  .lights {
+    display: block;
+  }
+
+  .motion:not(.revealed) .spot {
+    opacity: 0.4;
+  }
+
+  .motion:not(.revealed) :is(.board, .bulb, .pillarTitle, .pillarText) {
+    opacity: 0;
+  }
+
+  .motion:not(.revealed) .flipTile {
+    transform: none;
+  }
+
+  /* 1. The panel and the tiles rise in. */
+  .motion.revealed .board {
+    animation: rise 600ms var(--ease-out-expo) both;
+  }
+
+  .motion.revealed .tile {
+    animation: rise 520ms var(--ease-out-expo) both;
+    animation-delay: calc(120ms + var(--i) * 30ms);
+  }
+
+  /* 2. The letters turn over in reading order, "Built for" then GOALS; each GOALS tile lands
+     with a soft glow in its colour. */
+  .motion.revealed .flipTile {
+    animation: flip var(--flip-time) cubic-bezier(0.45, 0, 0.2, 1) both;
+    animation-delay: var(--flip-at);
+  }
+
+  .motion.revealed .goalSlot::before {
+    animation: pulse 1000ms ease-out both;
+    animation-delay: calc(var(--land-at) - 200ms);
+  }
+
+  /* 3. Each light drops out of its tile and glides to its column: x eases in and out, y eases
+     out, so the path falls first and then curves across. */
+  .lightX {
+    animation: lightX var(--travel) cubic-bezier(0.45, 0, 0.55, 1) both;
+    animation-delay: calc(var(--light-at) + var(--copy) * 45ms);
+  }
+
+  .lightY {
+    animation: lightY var(--travel) cubic-bezier(0.2, 0.55, 0.35, 1) both;
+    animation-delay: inherit;
+  }
+
+  .light {
+    animation: travel var(--travel) linear both;
+    animation-delay: calc(var(--light-at) + var(--copy) * 45ms);
+  }
+
+  /* 4. Its bulb lights up, then the heading and the line of text rise in. The last pillar's
+     text ends the entrance: from then on the section is static (until a replay). */
+  .motion.revealed .bulb {
+    animation: bulbOn 600ms ease-out both;
+    animation-delay: calc(var(--arrive-at) - 80ms);
+  }
+
+  .motion.revealed .pillarTitle {
+    animation: rise 480ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--arrive-at) + 120ms);
+  }
+
+  .motion.revealed .pillarText {
+    animation: rise 480ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--arrive-at) + 200ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flip {
+  0% {
+    transform: none;
+  }
+
+  78% {
+    transform: rotateY(192deg);
+  }
+
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes lightX {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+@keyframes lightY {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateY(var(--dy));
+  }
+}
+
+@keyframes travel {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+
+  18%,
+  82% {
+    opacity: var(--peak);
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes bulbOn {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes halo {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: 1.06;
+  }
+}

@@ -1,0 +1,134 @@
+/* The track under the benefits, carrying the sentence. Its SVG is drawn 1:1 to the track's
+   width (it clips its own drawing); its top headroom for the fireworks reaches up out of the
+   track, into the space above. */
+.track {
+  position: relative;
+  width: 100%;
+}
+
+.svg {
+  display: block;
+  max-width: none;
+}
+
+/* The words, one by one (sized inline, to the track's width). Off: a neon tube switched off,
+   dark glass with a faint rim, so you sense something is there but cannot read it. On (lit by
+   the runner): plain white, no glow; the accent words (benefitsAccentWords) in the green of the
+   lines and the runner. */
+.words {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.word {
+  fill: rgb(255 255 255 / 0.03);
+  stroke: rgb(255 255 255 / 0.055);
+  stroke-width: 1px;
+}
+
+.word.on {
+  stroke: none;
+  fill: var(--color-text);
+}
+
+.word.accent.on {
+  fill: var(--color-accent);
+}
+
+/* Thin, crisp accent lines with a faint glow. The runner looks the same, in a group of his own
+   (so only his small glow is redrawn as he moves, not the lines'). */
+.lines,
+.runner {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgb(var(--color-accent-rgb) / 0.45));
+}
+
+.flag {
+  fill: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+/* Thin rays and small dots, coloured inline. */
+.fireworks {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* In print, the runner at the finish (whatever the live one was doing). */
+.printOnly {
+  display: none;
+}
+
+/* A word lighting up flickers on once or twice, then holds (only while the run plays). */
+@media (prefers-reduced-motion: no-preference) {
+  .playing .on {
+    animation: flickerOn 220ms linear both;
+  }
+}
+
+@keyframes flickerOn {
+  0% {
+    opacity: 0.3;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  32% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  64% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Print: the whole track scaled to the page, every word on (dark, no glow), no fireworks. */
+@media print {
+  .svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .word,
+  .word.on,
+  .word.accent.on {
+    fill: #111;
+    stroke: none;
+    filter: none;
+    animation: none;
+  }
+
+  .fireworks,
+  .live {
+    display: none;
+  }
+
+  /* Dark line work on paper. */
+  .lines,
+  .runner {
+    stroke: #111;
+    filter: none;
+  }
+
+  .flag {
+    fill: #111;
+  }
+
+  .printOnly {
+    display: inline;
+  }
+}

@@ -1,0 +1,391 @@
+/*
+ * The booking popup's shell: a full-screen, transparent modal <dialog> (a click on it, outside the
+ * card, is a click on the dimmed page) holding one card. The versions style what is inside the card
+ * (GameForm.module.css, DirectForm.module.css). On phones (below 600px) the card is a sheet that
+ * rises from the bottom, clear of the safe areas.
+ *
+ * Motion (timings here; reduced motion: a plain fade): `data-phase` on the dialog is `open`
+ * (entrance) or `closing` (exit; the dialog closes when the card's exit animation ends).
+ *   game:   the card drops in from above and lands with a squash (720 ms), 240 ms out.
+ *   direct: the card rises a little and fades in (520 ms), 200 ms out.
+ */
+.dialog {
+  --game-in: 720ms;
+  --game-out: 240ms;
+  --direct-in: 520ms;
+  --direct-out: 200ms;
+  --sheet-in: 560ms;
+  --sheet-out: 260ms;
+  --card-radius: 28px;
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  background: transparent;
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+/* The game's card grows and shrinks from level to level: it hangs from a fixed top (about
+   centred for its usual height), so only its bottom edge moves. */
+.dialog[open][data-variant="game"] {
+  align-items: start;
+  padding-top: max(1rem, calc((100dvh - 42rem) / 2));
+}
+
+/* The dimmed page. */
+.dialog::backdrop {
+  background: rgb(4 4 4 / 0.8);
+}
+
+/* A soft mint glow behind the card (on the dialog, not the backdrop: custom properties reach it
+   in every browser). */
+.dialog::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 46% 42% at 50% 52%, rgb(var(--color-accent-rgb) / 0.17), transparent 72%),
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgb(var(--color-accent-rgb) / 0.06), transparent 70%);
+  pointer-events: none;
+}
+
+.dialog[data-variant="direct"]::before {
+  background:
+    radial-gradient(ellipse 40% 40% at 30% 45%, rgb(var(--color-accent-rgb) / 0.1), transparent 72%),
+    radial-gradient(ellipse 40% 40% at 75% 60%, color-mix(in srgb, var(--color-primary-blue) 12%, transparent), transparent 72%);
+}
+
+/* ---- The card ------------------------------------------------------------------------------- */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  transform-origin: 50% 100%;
+}
+
+.gameCard {
+  max-width: 46rem;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgb(var(--color-accent-rgb) / 0.09), transparent 70%),
+    var(--color-surface);
+  border: 1px solid rgb(var(--color-accent-rgb) / 0.16);
+  box-shadow:
+    0 40px 120px -40px rgb(0 0 0 / 0.9),
+    0 0 90px -30px rgb(var(--color-accent-rgb) / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.directCard {
+  max-width: 74rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    0 40px 120px -40px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* ---- The temporary version switch (TODO(owner): remove once a version is chosen) ------------ */
+
+.switcher {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.875rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgb(16 16 16 / 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.switcherLabel {
+  padding-inline: 0.6rem 0.35rem;
+  color: var(--color-text-subtle);
+}
+
+.switcherOption {
+  min-height: 1.75rem;
+  padding: 0 0.7rem;
+  color: var(--color-text-muted);
+  text-transform: inherit;
+  letter-spacing: inherit;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.switcherOption[aria-pressed="true"] {
+  color: var(--color-accent-ink);
+  background: var(--color-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switcherOption[aria-pressed="false"]:hover {
+    color: var(--color-text);
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+
+/* ---- Close ------------------------------------------------------------------------------------ */
+
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text);
+  background: rgb(16 16 16 / 0.85);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform var(--duration-slow) var(--ease-out-expo),
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: rgb(40 40 40 / 0.9);
+    border-color: var(--color-accent);
+    transform: rotate(90deg);
+  }
+}
+
+/* ---- One column: the switch and the close button get a bar of their own, so content scrolling
+   under them never collides with them ----------------------------------------------------------- */
+
+@media (max-width: 879px) {
+  .directCard {
+    padding-top: 4rem;
+  }
+}
+
+/* ---- Phones: a sheet from the bottom ---------------------------------------------------------- */
+
+@media (max-width: 599px) {
+  .dialog {
+    padding: max(env(safe-area-inset-top), 0.75rem) 0 0;
+  }
+
+  .dialog[open],
+  .dialog[open][data-variant="game"] {
+    place-items: end stretch;
+    padding-top: max(env(safe-area-inset-top), 0.75rem);
+  }
+
+  .gameCard {
+    padding-top: 3.75rem;
+  }
+
+  .directCard {
+    padding-top: 3.75rem;
+  }
+
+  .card {
+    max-width: none;
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+/* ---- Motion ------------------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[data-phase="open"]::backdrop {
+    animation: fadeIn 320ms ease both;
+  }
+
+  .dialog[data-phase="closing"]::backdrop {
+    animation: fadeOut var(--direct-out) ease both;
+  }
+
+  .dialog[data-phase="open"]::before {
+    animation: fadeIn 700ms ease both;
+  }
+
+  .dialog[data-phase="closing"]::before {
+    animation: fadeOut var(--direct-out) ease both;
+  }
+
+  .dialog[data-phase="open"][data-variant="game"] .card {
+    animation: gameIn var(--game-in) linear both;
+  }
+
+  .dialog[data-phase="closing"][data-variant="game"] .card {
+    animation: gameOut var(--game-out) cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+
+  .dialog[data-phase="open"][data-variant="direct"] .card {
+    animation: directIn var(--direct-in) var(--ease-out-expo) both;
+  }
+
+  .dialog[data-phase="closing"][data-variant="direct"] .card {
+    animation: directOut var(--direct-out) ease-in both;
+  }
+
+  @media (max-width: 599px) {
+    .dialog[data-phase="open"][data-variant="game"] .card {
+      animation: sheetBounceIn var(--sheet-in) linear both;
+    }
+
+    .dialog[data-phase="open"][data-variant="direct"] .card {
+      animation: sheetIn var(--sheet-in) var(--ease-out-expo) both;
+    }
+
+    .dialog[data-phase="closing"][data-variant] .card {
+      animation: sheetOut var(--sheet-out) cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-phase="open"]::backdrop,
+  .dialog[data-phase="open"] .card {
+    animation: fadeIn 160ms ease both;
+  }
+
+  .dialog[data-phase="closing"]::backdrop,
+  .dialog[data-phase="closing"] .card {
+    animation: fadeOut 160ms ease both;
+  }
+
+  .close {
+    transition: none;
+  }
+}
+
+/* Dropped in from above: it falls, lands with a squash, rebounds a little and settles. */
+@keyframes gameIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-34vh) rotate(-1.5deg) scale(0.96);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  12% {
+    opacity: 1;
+  }
+  44% {
+    transform: translateY(0) rotate(0) scale(1);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  56% {
+    transform: translateY(0) scale(1.035, 0.95);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+  }
+  72% {
+    transform: translateY(-1.6%) scale(0.99, 1.015);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  86% {
+    transform: translateY(0) scale(1.006, 0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gameOut {
+  to {
+    opacity: 0;
+    transform: translateY(5%) scale(0.92);
+  }
+}
+
+@keyframes directIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+@keyframes directOut {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheetBounceIn {
+  0% {
+    transform: translateY(100%);
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.35, 1);
+  }
+  62% {
+    transform: translateY(-2.5%);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  82% {
+    transform: translateY(0.6%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sheetOut {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .dialog {
+    display: none !important;
+  }
+}

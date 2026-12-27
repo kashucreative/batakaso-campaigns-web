@@ -1,0 +1,330 @@
+.hero {
+  /* A centred headline needs clear margins for the logos that pop out on both sides, so it
+     is set smaller than --text-display-xl. Promote to tokens.css if this concept is adopted. */
+  --hero-title-size: clamp(2.75rem, 1rem + 5.6vw, 6.75rem);
+  /* The gap between the subtitle and the buttons (.after); 18px on short screens. */
+  --after-gap: clamp(20px, 3vh, 32px);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.inner {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: clamp(20px, 3vw, 36px);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: fadeIn 800ms var(--ease-out-expo) both;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(16px, 6vh, 96px);
+  text-align: center;
+}
+
+.stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.hero .title {
+  max-width: 100%;
+  font-size: var(--hero-title-size);
+}
+
+/* First line of the headline: plain text that fades in together with the lever
+   (same 400ms fade as .shown in HeroLever.module.css); the reels only roll "playable." */
+.lead {
+  display: block;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.leadShown {
+  opacity: 1;
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+/* The lever stands left of the headline, outside the frame. Its box is 1.6 x 5.6 collar
+   diameters with the collar in the centre (see createLeverScene.ts); the collar is level
+   with the bottom of the headline, so the ball of the raised lever is beside the text. */
+.lever {
+  --lever-unit: calc(var(--hero-title-size) * 0.62);
+
+  position: absolute;
+  top: calc(100% - var(--lever-unit) * 2.8);
+  right: calc(100% + var(--hero-title-size) * 0.3);
+  width: calc(var(--lever-unit) * 1.6);
+  height: calc(var(--lever-unit) * 5.6);
+}
+
+/* Under the headline: the subtitle and the two calls to action, hung below the headline (out of
+   the flow: the headline, the lever beside it and the logo burst keep their places). They fade
+   up together once the headline starts rolling in. */
+.after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(92vw, 52rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--after-gap);
+  margin-top: clamp(18px, 3vh, 32px);
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 700ms var(--ease-out-expo) 250ms,
+    translate 900ms var(--ease-out-expo) 250ms;
+}
+
+.afterShown {
+  opacity: 1;
+  translate: none;
+}
+
+.subtitle {
+  max-width: 52rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  text-wrap: balance;
+}
+
+/* One sentence per line where they fit; on phones they wrap as one paragraph. */
+@media (min-width: 640px) {
+  .subtitleLine {
+    display: block;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Partner banner: pinned to the bottom of the hero. */
+.banner {
+  flex: none;
+}
+
+.bannerTitle {
+  margin: 0 0 clamp(10px, 1.8vh, 18px);
+  color: var(--color-text-subtle);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1000ms var(--ease-out-expo);
+}
+
+.band {
+  position: relative;
+  padding-block: clamp(12px, 2.4vh, 26px);
+}
+
+/* Hairlines above and below the row */
+.band::before,
+.band::after {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--color-border);
+  content: '';
+  opacity: 0;
+  transition: opacity 1000ms var(--ease-out-expo);
+}
+
+.band::before {
+  top: 0;
+}
+
+.band::after {
+  bottom: 0;
+}
+
+.framed .bannerTitle,
+.framed .band::before,
+.framed .band::after {
+  opacity: 1;
+}
+
+/* The row's own logos stay unseen until the flying logos lie on top of them, then fade in
+   linearly while the 3D layer fades out (see .leaving in HeroScene.module.css). */
+.row {
+  opacity: 0;
+  transition: opacity var(--hero-handoff) linear;
+}
+
+.rowShown {
+  opacity: 1;
+}
+
+/* ---- Mockups variant (the home page): the first screen is the partners hero without the
+   banner; the use-case phones follow, their tops in the first screen, then the banner. ---- */
+.mockups {
+  --hero-lift: clamp(0px, 15vh - 40px, 130px);
+  --subtitle-drop: clamp(10px, 2vh, 20px);
+  /* A bigger headline (owner): it grows down into the space between the subtitle and the
+     buttons, leaving about 60px there (owner: a touch smaller than filling it to 44px); its top and the buttons keep their places. Its two lines
+     (line height 0.92) grow by --title-grow; capped by --title-fit so "Make marketing" (about
+     7.25em) stays on one line with the lever's room beside it (see below). The gap under the
+     subtitle is --after-gap (shared with .after). */
+  --title-base: clamp(2.75rem, 1rem + 5.6vw, 6.75rem);
+  --title-fit: calc((100vw - 48px) / 7.8);
+  --title-room: max(0px, var(--hero-lift) - var(--subtitle-drop) + var(--after-gap) - 60px);
+  --hero-title-size: min(
+    var(--title-base) + var(--title-room) / 1.84,
+    max(var(--title-base), var(--title-fit))
+  );
+  --title-grow: calc((var(--hero-title-size) - var(--title-base)) * 1.84);
+
+  flex-direction: column;
+  /* The home page's banner height, kept free below the headline so it sits where it sits on
+     the home page: its title, the title's margin, the band's padding and its logo row. */
+  --hero-banner-room: calc(1rem + clamp(10px, 1.8vh, 18px) + 2 * clamp(12px, 2.4vh, 26px) + 72px);
+}
+
+/* Where the lever shows (520px and up), it needs about 1.3em left of the title (its offset and
+   width); the title is centred, so keep that room on both sides. */
+@media (min-width: 520px) {
+  .mockups {
+    --title-fit: calc((100vw - 64px) / 10.6);
+  }
+}
+
+/* The headline, the lever and the subtitle sit --hero-lift higher than the centre of the first
+   screen (owner: the title starts higher); the buttons keep their place (their margin takes the
+   lift back). */
+.mockups .stack {
+  translate: 0 calc((var(--hero-lift) - var(--title-grow) / 2) * -1);
+}
+
+/* The subtitle a little further below the headline (owner); the buttons stay put. */
+.mockups .subtitle {
+  margin-top: var(--subtitle-drop);
+}
+
+.mockups .actions {
+  margin-top: calc(var(--hero-lift) - var(--subtitle-drop) - var(--title-grow));
+}
+
+/* The first screen: as on the home page, with the banner's room kept free under the
+   headline, so the headline sits where it sits there. The phones' stage reaches up into it. */
+.mockups .inner {
+  flex: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: calc(clamp(20px, 3vw, 36px) + var(--hero-banner-room));
+}
+
+/* The phones' stage spans the page (HeroPhones.module.css sizes and places it). */
+.phones {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The banner, after the first screen */
+.below {
+  position: relative;
+  z-index: var(--z-content);
+  padding-block: clamp(28px, 5vh, 56px) clamp(32px, 6vh, 72px);
+}
+
+/* The 3D layer lies in front of the copy, so the logos land on top of the caption bubbles. */
+.sceneFront {
+  z-index: calc(var(--z-content) + 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion only shortens the intro animations and removes their movement.
+   Their animation-name stays the same, because changing it would restart the
+   animation (a visible blink) if the preference is toggled after load. */
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    animation-duration: 200ms;
+  }
+
+  .after {
+    translate: none;
+  }
+
+  .lead,
+  .after,
+  .bannerTitle,
+  .band::before,
+  .band::after,
+  .row {
+    transition-duration: 200ms;
+  }
+}
+
+/* Short screens: a smaller lever, and the subtitle and buttons a little closer */
+@media (max-height: 720px) {
+  .hero {
+    --after-gap: 18px;
+  }
+
+  .after {
+    margin-top: 16px;
+  }
+
+  .lever {
+    --lever-unit: calc(var(--hero-title-size) * 0.52);
+  }
+
+  .mockups {
+    --hero-banner-room: calc(1rem + clamp(10px, 1.8vh, 18px) + 2 * clamp(12px, 2.4vh, 26px) + 58px);
+  }
+}
+
+/* Narrow screens: the headline fills the width, so there is no room beside it for the lever */
+@media (max-width: 519px) {
+  .lever {
+    display: none;
+  }
+}
+
+/* Short desktop windows: slightly smaller logos, so the banner stays inside the first screen.
+   (Below 640px LogoMarquee already scales its logos down.) */
+@media (min-width: 640px) and (max-height: 720px) {
+  .band .row {
+    --logo-scale: 0.8;
+  }
+}
+
+/* Phones: LogoMarquee scales its logos to 0.72, so the home page's banner is lower. */
+@media (max-width: 639px) {
+  .mockups {
+    --hero-banner-room: calc(1rem + clamp(10px, 1.8vh, 18px) + 2 * clamp(12px, 2.4vh, 26px) + 52px);
+  }
+}

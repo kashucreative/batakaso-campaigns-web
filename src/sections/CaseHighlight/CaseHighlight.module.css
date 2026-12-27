@@ -1,0 +1,208 @@
+.caseHighlight {
+  position: relative;
+  padding-block: clamp(var(--space-16), 8vw, var(--space-24));
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* Stacked on narrow screens: text, then the work. */
+.inner {
+  display: grid;
+  gap: clamp(var(--space-10), 5vw, var(--space-16));
+  align-items: center;
+}
+
+/* Wide screens: text and media side by side, swapping sides per section (`flipped`).
+   A landscape screen gets the larger share (40/60), phones half. */
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(var(--space-12), 6vw, var(--space-24));
+  }
+
+  .landscape {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .flipped.landscape {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .flipped .copy {
+    order: 2;
+  }
+}
+
+/* ---- Text ---- */
+
+.copy {
+  max-width: 34rem;
+}
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.logo {
+  width: auto;
+  height: var(--logo-height, 28px);
+}
+
+.divider {
+  width: 1px;
+  height: 1.25rem;
+  background-color: var(--color-border-strong);
+}
+
+.client {
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin-bottom: var(--space-5);
+}
+
+.summary {
+  margin-bottom: clamp(var(--space-8), 4vw, var(--space-10));
+  color: var(--color-text-muted);
+}
+
+/* Facts: a row of label/value pairs on a hairline, not a card. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-5) var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.factLabel {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-subtle);
+}
+
+.factValue {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}
+
+/* ---- Media ---- */
+
+.media {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* A low accent glow behind the work. */
+.media::before {
+  content: "";
+  position: absolute;
+  inset: -10% -15%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(var(--color-accent-rgb) / 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.phones {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(var(--space-4), 3vw, var(--space-10));
+
+  --phone-width: clamp(11rem, 20vw, 17rem);
+}
+
+/* Two phones: a little smaller, the second one lower, like a pair laid down by hand. */
+.pair {
+  --phone-width: clamp(8.5rem, 16vw, 15rem);
+}
+
+.pair .phoneFigure:nth-child(2) {
+  margin-top: clamp(var(--space-10), 6vw, var(--space-20));
+}
+
+.phoneFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.phoneCaption {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.screen {
+  position: relative;
+}
+
+.comingSoon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+/* The wordmark's pixel, hopping while the game is on its way. */
+.comingSoonPixel {
+  width: clamp(10px, 1.2vw, 16px);
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background-color: var(--color-accent);
+  box-shadow: 0 0 24px rgb(var(--color-accent-rgb) / 0.5);
+}
+
+/* ---- Motion: none of it under reduced motion (nor in print, so nothing prints hidden) ---- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .inner:not(.revealed) .copy,
+  .inner:not(.revealed) .media {
+    opacity: 0;
+  }
+
+  .revealed .copy,
+  .revealed .media {
+    animation: rise var(--duration-reveal) var(--ease-out-expo) both;
+  }
+
+  .revealed .media {
+    animation-delay: 150ms;
+  }
+
+  .comingSoonPixel {
+    animation: hop 1.6s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hop {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translateY(-14px);
+  }
+}

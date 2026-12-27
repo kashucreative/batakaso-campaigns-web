@@ -1,0 +1,136 @@
+/*
+ * Styling hooks: custom properties a caller may set on the root (via `className`).
+ * Left unset, each falls back to the default look.
+ *   --slot-filler-opacity  opacity of the passing filler glyphs (default 0.3)
+ *   --slot-filler-color    colour of the filler glyphs (default: the text colour)
+ *   --slot-filler-shadow   text-shadow of the filler glyphs, e.g. a baked-in vertical
+ *                          smear as motion blur (default: none of their own)
+ *   --slot-reel-window     clip-path of each reel: the window its strip is seen through
+ *                          (default inset(-0.12em -0.25em -0.3em), see "Reel geometry")
+ *   --slot-reel-bleed      room around the text block in which reel windows may draw;
+ *                          raise it together with a larger window (default 0.35em)
+ *   --slot-reel-ease       easing of the spin up to its landing
+ *                          (default cubic-bezier(0.3, 0.55, 0.35, 1))
+ */
+.root {
+  /* Reels are separate boxes and can't kern or ligate; disable both so the
+     rolling and settled states set identically (no shift on settle). */
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+
+.line {
+  display: block;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.fadeIn {
+  animation: fadeIn 200ms ease-out both;
+}
+
+/* Contains the off-window filler strips so they never add scrollable overflow.
+   The padding/negative margin pair keeps layout identical while leaving room
+   for the reel windows' bleed. */
+.reels {
+  display: block;
+  padding: var(--slot-reel-bleed, 0.35em);
+  margin: calc(var(--slot-reel-bleed, 0.35em) * -1);
+  overflow: hidden;
+  overflow: clip;
+  user-select: none;
+}
+
+/*
+ * Reel geometry (all in em of the text):
+ * - The final glyph sits in flow, so the reel's box is exactly that glyph's line box.
+ * - Fillers are stacked below it at a pitch (1.25em) larger than the visible window,
+ *   so at rest no neighbouring filler is visible.
+ * - The window extends past the line box: 0.12em above, 0.3em below (descenders of
+ *   p/y plus the small overshoot), 0.25em sideways so wide fillers aren't chopped.
+ * - The track starts translated up by cells × pitch and rolls down to 0.
+ */
+.reel {
+  --reel-pitch: 1.25em;
+
+  display: inline-block;
+  clip-path: var(--slot-reel-window, inset(-0.12em -0.25em -0.3em));
+}
+
+.track {
+  display: block;
+  position: relative;
+  animation: reelSpin var(--reel-duration) linear var(--reel-delay) both;
+  will-change: transform;
+}
+
+.glyph {
+  display: block;
+  /* No fill mode: the glow only exists while running, starting at the landing moment.
+     Duration must match LAND_GLOW_MS in timing.ts. */
+  animation: reelLand 600ms ease-out var(--reel-land);
+}
+
+.fillers {
+  position: absolute;
+  top: var(--reel-pitch);
+  left: 50%;
+  translate: -50% 0;
+  opacity: var(--slot-filler-opacity, 0.3);
+  color: var(--slot-filler-color, inherit);
+  text-shadow: var(--slot-filler-shadow, inherit);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.filler {
+  display: block;
+  height: var(--reel-pitch);
+}
+
+/* Spin and decelerate to a small overshoot, then settle back: a soft "clunk".
+   The 84% stop must match LAND_PROGRESS in timing.ts. */
+@keyframes reelSpin {
+  from {
+    transform: translateY(calc(var(--reel-cells) * var(--reel-pitch) * -1));
+    animation-timing-function: var(--slot-reel-ease, cubic-bezier(0.3, 0.55, 0.35, 1));
+  }
+
+  84% {
+    transform: translateY(0.06em);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes reelLand {
+  from {
+    text-shadow: 0 0 0.3em rgb(var(--color-accent-rgb) / 0.4);
+  }
+
+  to {
+    text-shadow: 0 0 0.3em rgb(var(--color-accent-rgb) / 0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .glyph {
+    animation: none;
+  }
+}

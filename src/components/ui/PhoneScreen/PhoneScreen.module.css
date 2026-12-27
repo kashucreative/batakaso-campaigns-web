@@ -1,0 +1,27 @@
+/* A frameless phone: a thin dark bezel with a faint rim, the recording behind rounded glass.
+   Its width comes from the parent (--phone-width); the height follows the recording. */
+.phone {
+  --bezel: calc(var(--phone-width, 16rem) * 0.032);
+  --corner: calc(var(--phone-width, 16rem) * 0.15);
+
+  width: var(--phone-width, 16rem);
+  padding: var(--bezel);
+  background: linear-gradient(160deg, #1c1c1c, #070707 60%);
+  border-radius: var(--corner);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 2px 0 0 rgb(255 255 255 / 0.04),
+    0 40px 80px -30px rgb(0 0 0 / 0.9);
+}
+
+.screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--screen-aspect);
+  object-fit: cover;
+  background-color: var(--color-surface);
+  border-radius: calc(var(--corner) - var(--bezel));
+  pointer-events: none;
+  user-select: none;
+}

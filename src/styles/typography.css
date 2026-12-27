@@ -1,0 +1,77 @@
+/* Typography utilities. Pair with module classes for colour and spacing. */
+.t-display-xl,
+.t-display-l {
+  font-family: var(--font-display);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.t-display-xl {
+  font-size: var(--text-display-xl);
+}
+
+.t-display-l {
+  font-size: var(--text-display-l);
+}
+
+.t-h1,
+.t-h2,
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.t-h1 {
+  font-size: var(--text-h1);
+  font-weight: var(--weight-extrabold);
+}
+
+.t-h2 {
+  font-size: var(--text-h2);
+}
+
+.t-h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.t-body-l,
+.t-body {
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+.t-body-l {
+  font-size: var(--text-body-l);
+  letter-spacing: -0.006em;
+}
+
+.t-body {
+  font-size: var(--text-body);
+}
+
+.t-label,
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.t-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.t-mono {
+  font-family: var(--font-mono);
+}

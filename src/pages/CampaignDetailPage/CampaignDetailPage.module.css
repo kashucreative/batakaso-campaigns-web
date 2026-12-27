@@ -1,0 +1,2514 @@
+/* A campaign's page (CampaignDetailPage.tsx), the same for every campaign: a banner flush with the
+   screen's left edge, then chapters whose text alternates sides, each with a big scene or panel
+   running off the screen's edge on its side. Every colour that belongs to a campaign is a custom
+   property set by its theme (src/components/campaigns/themes); the props a campaign brings of its own are
+   styled with it (kits/), except the supermarket's (Week Knallers, Summer Pick'n Win), which
+   are here. */
+
+/* The page is the size container: 100cqw is its width without the scrollbar. --edge is the room
+   between the screen's edge and the page's content (the Container's padding, plus the margins
+   once the screen is wider than --container-max). */
+.page {
+  --edge: calc((100cqw - min(100cqw, var(--container-max))) / 2 + var(--container-padding));
+  --radius: clamp(20px, 2.2vw, 32px);
+
+  container-type: inline-size;
+  background-color: var(--color-bg);
+  overflow-x: hidden; /* Safari before 16 */
+  overflow-x: clip;
+}
+
+/* ---------- The first screen: header and banner on a dark gradient ---------- */
+
+/* The header and the banner, on the campaign's dark gradient (the theme's `firstScreen`). */
+.hero {
+  position: relative;
+  /* Room for the product shot, which breaks out of the board onto its floor of light. */
+  padding-bottom: clamp(10rem, 17vw, 16rem);
+}
+
+/*
+ * A campaign whose banner is the whole first screen (its kit's `banner: 'full'`): no board; the
+ * header and the banner stand on the campaign's picture (the theme's `--first-screen`), across
+ * the whole width and at least as tall as the screen. The picture's foot fades into chapter 01's
+ * background (`--opp-bg`), behind the product shot.
+ */
+.fullHero {
+  /* The header's links, on a picture. */
+  --color-text-muted: rgb(255 255 255 / 0.88);
+
+  display: flex;
+  flex-direction: column;
+  min-height: max(100vh, 44rem);
+  min-height: max(100svh, 44rem);
+  padding-bottom: clamp(5rem, 9vw, 8.5rem);
+}
+
+/* The first screen's foot: a fade into chapter 01's background; or the theme's own edge
+   (`--first-screen-foot`, a background, `--first-screen-foot-height` high). */
+.fullHero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--first-screen-foot-height, clamp(5rem, 11vw, 10rem));
+  background: var(--first-screen-foot, linear-gradient(to bottom, transparent, var(--opp-bg, var(--color-bg))));
+  pointer-events: none;
+}
+
+.fullHero .banner {
+  flex: 1;
+  margin: 0;
+  padding-right: var(--edge);
+}
+
+.fullHero .bannerBack,
+.fullHero .floorLight {
+  display: none;
+}
+
+.fullHero .facts {
+  right: var(--edge);
+}
+
+/* No board whose padding the product shot could spill into: it stays inside the page's edge. */
+.fullHero .bannerMedia {
+  margin-right: 0;
+}
+
+/* On a picture there is no floor for a shadow to lie on: none under the scene, and the screen's
+   own shadow stays close to it, so that it is not cut off at the first screen's foot (owner,
+   2026-12-24). */
+.fullHero .floor {
+  display: none;
+}
+
+.fullHero .bannerScreen {
+  box-shadow: 0 calc(var(--phone-width) * 0.05) calc(var(--phone-width) * 0.1) calc(var(--phone-width) * -0.04) rgb(4 30 80 / 0.5);
+}
+
+/*
+ * A first screen with the kit's own picture behind everything (its `Backdrop`): the picture's
+ * box fills the first screen, under the header, the banner and the foot's fade, and is a size
+ * container, so the kit can make its picture cover it (cqw, cqh). The banner shows no screen;
+ * its second column is left as room for the picture (`--backdrop-room` high when stacked).
+ */
+.withBackdrop {
+  isolation: isolate;
+  padding-bottom: clamp(1.5rem, 3vw, 3rem);
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+.backdropRoom {
+  min-height: 1px;
+}
+
+/* ---------- Banner: flush with the left edge, a gap on the right ---------- */
+
+/*
+ * Like a screen in the game: a frame of bulbs (BannerLights) round the campaign's colour, and on
+ * the right a product shot: a light ring (LightRing), the game's screen in front of it and the
+ * campaign's props standing round it. The entrance, once, when the banner is seen (`.on`, about
+ * 2.5 s): the board comes up from dark while its bulbs run round, the copy and the tags rise in,
+ * the ring lights up bulb by bulb, the phone rises into it, the products slide in from the
+ * sides. Then the bulbs chase and the phone floats. Reduced motion: all of it there, still.
+ */
+.banner {
+  /* The phone, and with it the whole product shot, grows with the screen up to 18.75rem; on
+     smaller screens it shrinks with the board's right column, so it never runs into the copy. */
+  --phone-width: clamp(11.5rem, (100vw - 230px) * 0.22, 18.75rem);
+  --radius-px: 30;
+  /* The entrance's beats. */
+  --lights-at: 150ms;
+  --lights-time: 700ms;
+  --screen-at: 100ms;
+  --copy-at: 450ms;
+  --ring-at: 700ms;
+  --ring-time: 650ms;
+  --phone-at: 1050ms;
+  --items-at: 1300ms;
+  --item-step: 90ms;
+  --basket-at: 1450ms;
+  --drop-at: 1850ms;
+  --drop-step: 120ms;
+  --card-at: 2450ms;
+  --idle-at: 2900ms;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--space-8);
+  min-height: clamp(27rem, 60vh, 39rem);
+  margin: var(--space-4) var(--edge) 0 0;
+  /* The copy lines up with the page's content (the header's wordmark); room inside the bulbs. */
+  padding: clamp(2.5rem, 4.5vw, 5rem) clamp(2.5rem, 4.5vw, 5rem) clamp(2.5rem, 4.5vw, 5rem) var(--edge);
+}
+
+/* The banner's screen, rounded on its right only (like the bulbs' line); the phone and the
+   products are not clipped by it (they stand out over its bottom edge). */
+.bannerBack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 0 calc(var(--radius-px) * 1px) calc(var(--radius-px) * 1px) 0;
+  background: #050505;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 40px 80px -40px rgb(0 0 0 / 0.9);
+}
+
+/* The lit screen: the campaign's colour, flat (owner: no gradient in the board), with a fine
+   texture over it (`--board-texture`). TODO(owner): a high-quality texture to come. */
+.screenLit {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--board-texture),
+    var(--board);
+}
+
+/* The bulbs: dots on the banner's edge, each a bright core (`--bulb`) with a glow (`--bulb-glow`). */
+.lights {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lights path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 7px;
+}
+
+.bulbsOff {
+  stroke: var(--bulb-off);
+}
+
+/* The lit bulbs' mask: a wide white line along the bulbs' path, whole once they are on. */
+.lights .lightsReveal {
+  stroke: #fff;
+  stroke-width: 40px;
+  stroke-linecap: butt;
+  stroke-dashoffset: 0;
+}
+
+.bulbsLit {
+  stroke: var(--bulb);
+  filter: drop-shadow(0 0 2px var(--bulb-glow)) drop-shadow(0 0 7px color-mix(in srgb, var(--bulb-glow) 70%, transparent));
+}
+
+.bannerText {
+  position: relative;
+  z-index: 1;
+  /* For a board that is a picture (the theme's): a soft shadow keeps the copy readable on it. */
+  text-shadow: var(--banner-text-shadow, none);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.title {
+  /* A theme whose first screen is light sets the copy's ink (`--banner-ink`); one whose picture
+     is laid out round the title names its size and measure (`--title-size`, `--title-measure`). */
+  max-width: var(--title-measure, none);
+  color: var(--banner-ink, inherit);
+  font-family: var(--font-display);
+  font-size: var(--title-size, clamp(3rem, 1.6rem + 5.4vw, 7rem));
+  font-weight: var(--weight-extrabold);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* A banner with a headline (the campaign's `intro.headline`; the owner's mock-up for Batakaso
+   Prediction): the campaign's name small, the headline in its place, a short text in the display
+   face and a closing line. */
+.eyebrowTitle {
+  font-size: clamp(1.25rem, 0.9rem + 1.1vw, 2.125rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.eyebrowTitle .dot {
+  width: 0.2em;
+  height: 0.2em;
+}
+
+.headline {
+  margin-top: clamp(0rem, 0.6vw, 0.625rem);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 7.5rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-display);
+  /* Two lines, broken as in the mock-up ("Predict the / score."): a box of its own width, wide
+     enough for the first line and too narrow for both, whatever room the column has. */
+  width: 6.6em;
+  max-width: none;
+}
+
+.headText {
+  max-width: 18.6em;
+  margin-top: clamp(0.5rem, 1.2vw, 1.25rem);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 0.75rem + 1.08vw, 1.9rem);
+  font-weight: var(--weight-regular, 400);
+  line-height: 1.37;
+  letter-spacing: -0.01em;
+}
+
+.headNote {
+  margin-top: clamp(0.75rem, 2.7vw, 2.85rem);
+  color: rgb(255 255 255 / 0.94);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.8rem + 0.75vw, 1.5625rem);
+  font-weight: var(--weight-regular, 400);
+  line-height: 1.3;
+}
+
+/* The title as the campaign's own logo (the kit's `logo`). */
+.logoTitle {
+  line-height: 0;
+}
+
+.titleLogo {
+  display: block;
+  width: clamp(15rem, 9rem + 21vw, 29rem);
+  max-width: 100%;
+  height: auto;
+  /* The logo's own outline starts a little inside the picture's edge. */
+  margin-left: -1.5%;
+  filter: drop-shadow(0 10px 18px rgb(var(--shade) / 0.35));
+}
+
+/* The facts under the title (a kit with `factIcons`): a line each, the campaign's icon, the
+   label small, then the value. */
+.factList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.factLine {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  font-size: clamp(1rem, 0.86rem + 0.4vw, 1.25rem);
+  line-height: 1.2;
+}
+
+.factLine dt {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.9em;
+  color: rgb(255 255 255 / 0.78);
+  font-family: var(--font-display);
+  font-size: 0.72em;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.factLine dt img {
+  flex: none;
+  width: 2.6em;
+  height: 2.6em;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgb(var(--shade) / 0.35));
+}
+
+.factLine dd {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+}
+
+/* The summary as one sentence, two lines at most on a wide screen. */
+.phrase {
+  max-width: 35rem;
+  color: rgb(255 255 255 / 0.92);
+  font-size: clamp(1rem, 0.85rem + 0.35vw, 1.1875rem);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+/* The summary, split up: the hook as a short line in the display face, then the points, each
+   led by a small bulb like the board's. */
+.hook {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.75rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  color: #fff;
+}
+
+/* The sentence between the hook and the points. */
+.introText {
+  max-width: 31rem;
+  margin-top: calc(var(--space-2) * -1);
+  color: rgb(255 255 255 / 0.9);
+  font-size: var(--text-body-l);
+  line-height: var(--leading-snug);
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  position: relative;
+  padding-left: 1.4em;
+  color: rgb(255 255 255 / 0.86);
+  /* Each point on one line (owner): small enough on narrow screens for the longest to fit. */
+  font-size: min(var(--text-body-l), 3.55vw);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.55em;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--bulb);
+  box-shadow: 0 0 6px var(--bulb-glow), 0 0 12px color-mix(in srgb, var(--bulb-glow) 50%, transparent);
+}
+
+/* The game's steps in a row (the campaign's `intro.steps`; the owner's mock-up for Summer Pick'n
+   Win): each a picture (the kit's `stepIcons`) over two lines of words, all sized by the row's
+   font size, so the row is about as wide as the title. Then one sentence. */
+.steps {
+  display: flex;
+  gap: 0.8em;
+  margin: clamp(0.25rem, 1.2vw, 1.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--banner-ink, #fff);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.52rem + 1.32vw, 1.875rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  width: 6em;
+}
+
+.steps img {
+  width: auto;
+  max-width: none;
+  height: 5.2em;
+}
+
+/* The words break where the copy says (a line break in the step). */
+.steps span {
+  white-space: pre-line;
+}
+
+.stepsText {
+  max-width: 25em;
+  margin-top: clamp(0.25rem, 1.2vw, 1.5rem);
+  color: var(--banner-ink, rgb(255 255 255 / 0.9));
+  font-size: clamp(1.0625rem, 0.78rem + 0.74vw, 1.5rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 32rem;
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--text-body-l);
+  line-height: var(--leading-snug);
+}
+
+/* The facts in the banner's top right corner, inside the bulbs (owner): stickers like the Week
+   Knallers game's price tags, a band with the label (`--tag-band`) over a card with the value
+   (`--tag`), each turned a little, with a shadow. */
+.facts {
+  position: absolute;
+  z-index: 3;
+  top: clamp(1.5rem, 2.3vw, 2.4rem);
+  right: clamp(2.5rem, 4.5vw, 5rem);
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 1.8vw, 1.75rem);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  width: clamp(8.5rem, 12vw, 13rem);
+  overflow: hidden;
+  border-radius: var(--tag-radius);
+  box-shadow:
+    0 12px 20px -8px rgb(var(--shade) / 0.65),
+    0 2px 0 rgb(0 0 0 / 0.15);
+  text-align: center;
+  rotate: var(--tilt, 0deg);
+}
+
+.fact:nth-child(1) { --tilt: -2deg; }
+.fact:nth-child(2) { --tilt: -1deg; }
+.fact:nth-child(3) { --tilt: 2deg; }
+
+/* The label on the sticker's band. */
+.fact dt {
+  padding: 0.3em 0.5em 0.25em;
+  background: var(--tag-band);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  color: var(--tag-band-ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 0.55rem + 0.35vw, 1rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* The value on the sticker's card. */
+.fact dd {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0;
+  padding: 0.4em 0.55em 0.5em;
+  background: var(--tag);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.14);
+  color: var(--tag-ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 0.62rem + 0.6vw, 1.4rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  text-shadow: var(--tag-text-shadow);
+  text-wrap: balance;
+}
+
+/* The product shot: a box about two and a half times the phone's width, the phone in its middle,
+   low, so the scene breaks out over the board's bottom edge onto a floor of light (owner's
+   reference); the ring behind the phone's top half. */
+.bannerMedia {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: calc(var(--phone-width) * 2.3);
+  /* Anything wider than the column spills into the board's right padding, not over the copy;
+     a little further right (owner). */
+  margin-right: calc(var(--phone-width) * -0.34);
+  margin-bottom: calc(var(--phone-width) * -0.55);
+  translate: 0 calc(var(--phone-width) * 0.25);
+}
+
+.bannerScreen {
+  position: relative;
+  /* A little lower than the ring's centre, so more of the ring shows above it (owner). */
+  top: calc(var(--phone-width) * 0.14);
+  z-index: 2;
+  rotate: 3deg;
+  box-shadow: 0 50px 80px -30px rgb(0 0 0 / 0.75);
+}
+
+/* A landscape recording: a wide screen, low in the box, so the ring shows over it as it does
+   over a phone. */
+.wideMedia .bannerScreen {
+  top: 0;
+  width: calc(var(--phone-width) * 1.95);
+  margin-top: calc(var(--phone-width) * 0.62);
+  rotate: 2deg;
+}
+
+/* The light ring, centred behind the screen's top half, with a glow of its own. */
+.ring {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--phone-width) * -0.08);
+  left: 50%;
+  width: calc(var(--phone-width) * 1.75);
+  height: auto;
+  overflow: visible;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ring-glow, var(--bulb-glow)) 45%, transparent));
+}
+
+.ringBand {
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+}
+
+.ring circle {
+  fill: none;
+}
+
+.ringOff,
+.ringBulbs {
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+
+.ringOff {
+  stroke: var(--ring-off);
+}
+
+.ring .ringEdge {
+  stroke: var(--ring-edge);
+}
+
+.ring .ringShine {
+  stroke: var(--ring-shine);
+}
+
+.ringBulbs {
+  stroke: var(--ring-bulb);
+  filter: drop-shadow(0 0 2px var(--ring-bulb-halo)) drop-shadow(0 0 5px var(--ring-bulb-glow));
+}
+
+/* The lit bulbs' mask: a wide white line on the bulbs' circle, whole once they are on. */
+.ring .ringReveal {
+  stroke: #fff;
+  stroke-width: 30;
+  stroke-dashoffset: 0;
+}
+
+/* The floor of light the scene stands on, wide and soft, spilling out below the board. */
+.floorLight {
+  position: absolute;
+  z-index: 0;
+  /* Under the phone and the price card, to the right of the basket (owner). */
+  left: 72%;
+  bottom: calc(var(--phone-width) * -0.8);
+  width: calc(var(--phone-width) * 3.8);
+  height: calc(var(--phone-width) * 1.4);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--floor-1) / 0.75),
+    rgb(var(--floor-2) / 0.42) 52%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* The shadow right under the scene. */
+.floor {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: calc(var(--phone-width) * -0.2);
+  width: calc(var(--phone-width) * 2.7);
+  height: calc(var(--phone-width) * 0.34);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--shade-deep) / 0.65), rgb(var(--shade-deep) / 0.3) 55%, transparent);
+}
+
+/* The products: their feet on the floor, each with its own contact shadow. */
+.item {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 14px 12px rgb(var(--shade) / 0.55));
+}
+
+/* Big, behind the phone, at its sides. */
+.bigChips {
+  z-index: 1;
+  left: calc(var(--phone-width) * 0.08);
+  bottom: calc(var(--phone-width) * 0.02);
+  width: calc(var(--phone-width) * 0.95);
+  rotate: -6deg;
+}
+
+.bigJuice {
+  z-index: 1;
+  right: calc(var(--phone-width) * 0.12);
+  bottom: calc(var(--phone-width) * 0.04);
+  width: calc(var(--phone-width) * 0.44);
+  rotate: 4deg;
+}
+
+/* The basket, in front on the left, its products standing in it. */
+.basketGroup {
+  --bw: calc(var(--phone-width) * 1.2);
+
+  position: absolute;
+  z-index: 3;
+  /* Off the phone's screen: only its rim runs over the phone's corner. */
+  left: calc(var(--phone-width) * -0.3);
+  bottom: calc(var(--phone-width) * -0.14);
+  width: var(--bw);
+  height: calc(var(--bw) * 0.444);
+  rotate: -4deg;
+}
+
+.basket {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 24px rgb(0 0 0 / 0.5));
+}
+
+/* The same picture, cut to the basket's front wall from its cyan rim's top edge (41% down, as
+   measured in basket.webp) and the handles' fronts: in front of its products, so they go down
+   into the basket behind the rim (owner). No shadow of its own (the whole basket behind casts it). */
+.basketFront {
+  z-index: 2;
+  filter: none;
+  clip-path: polygon(0% 17%, 8.5% 17%, 10.5% 40.6%, 89.5% 40.6%, 91.5% 17%, 100% 17%, 100% 100%, 0% 100%);
+}
+
+/* Each product stands in the basket: in front of its back wall, deep in it (its foot hidden by
+   the front wall), packed together and leaning on each other, all clear of the phone's screen
+   (owner). */
+.inBasket {
+  position: absolute;
+  z-index: 1;
+  bottom: 30%;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35));
+}
+
+/* At the back on the left, a head of lettuce lying against the wall. */
+.inLettuce {
+  left: 1%;
+  bottom: 36%;
+  width: calc(var(--bw) * 0.4);
+  rotate: -16deg;
+}
+
+/* The bag of chips, leaning back against the lettuce. */
+.inChips {
+  left: 25%;
+  bottom: 34%;
+  width: calc(var(--bw) * 0.21);
+  rotate: -12deg;
+}
+
+/* The milk carton upright in the middle. */
+.inMilk {
+  left: 42%;
+  width: calc(var(--bw) * 0.18);
+  rotate: 3deg;
+}
+
+/* The juice leaning on the milk, toward the basket's middle (not over the phone). */
+.inJuice {
+  left: 57%;
+  bottom: 28%;
+  width: calc(var(--bw) * 0.13);
+  rotate: -9deg;
+}
+
+/* The apple last, low in front of the lettuce, peeking over the rim. */
+.inApple {
+  left: 14%;
+  bottom: 44%;
+  width: calc(var(--bw) * 0.17);
+}
+
+/* The game's price card, standing in front on the right: "???" on its orange. */
+.priceCard {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--phone-width) * -0.08);
+  bottom: calc(var(--phone-width) * -0.2);
+  display: grid;
+  place-items: center;
+  width: calc(var(--phone-width) * 0.62);
+  aspect-ratio: 1.25;
+  border-radius: calc(var(--phone-width) * 0.05);
+  background:
+    radial-gradient(60% 60% at 50% 45%, #ffb347, transparent 75%),
+    #f27d16;
+  box-shadow:
+    inset 0 -6px 0 rgb(0 0 0 / 0.18),
+    0 24px 30px -12px rgb(var(--shade) / 0.7);
+  color: #14070a;
+  font-family: var(--font-display);
+  font-size: calc(var(--phone-width) * 0.2);
+  font-style: italic;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  rotate: 7deg;
+}
+
+/* Little yellow rays round the "???", like the game's price stickers. */
+.priceCard::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  background:
+    linear-gradient(#ffd23a, #ffd23a) 8% 12% / 12% 7% no-repeat,
+    linear-gradient(#ffd23a, #ffd23a) 92% 12% / 12% 7% no-repeat,
+    linear-gradient(#ffd23a, #ffd23a) 4% 88% / 12% 7% no-repeat,
+    linear-gradient(#ffd23a, #ffd23a) 96% 88% / 12% 7% no-repeat;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Before the entrance: a dark board, its bulbs off, nothing in it. */
+  .banner:not(.on) :is(.screenLit, .bannerText > *, .fact, .ring, .item, .bannerScreen, .basketGroup, .inBasket, .priceCard, .floorLight) {
+    opacity: 0;
+  }
+
+  .banner:not(.on) :is(.lightsReveal, .ringReveal) {
+    stroke-dashoffset: 1;
+  }
+
+  /* 1. The board comes up from dark while its bulbs run round it (along their path, from the
+     top left: the mask grows one bulb per step, set on the element from the bulb count); a
+     flicker, then the even and the odd bulbs chase in turn. */
+  .on .screenLit {
+    animation: fadeIn 650ms ease-out var(--screen-at) both;
+  }
+
+  .on .lightsReveal {
+    animation: along var(--lights-time) var(--lights-at) both;
+  }
+
+  .on .lightsLit {
+    animation: bulbsFlicker 320ms linear calc(var(--lights-at) + var(--lights-time)) both;
+  }
+
+  .on .bulbsLit {
+    animation: chase 1.1s ease-in-out var(--idle-at) infinite;
+  }
+
+  .on .bulbsOdd {
+    animation: chase 1.1s ease-in-out calc(var(--idle-at) - 0.55s) infinite;
+  }
+
+  /* 2. The copy and the tags rise in. */
+  .on .bannerText > * {
+    animation: rise 650ms var(--ease-out-expo, ease-out) both;
+  }
+
+  .on .bannerText > :nth-child(1) { animation-delay: var(--copy-at); }
+  .on .bannerText > :nth-child(2) { animation-delay: calc(var(--copy-at) + 110ms); }
+  .on .bannerText > :nth-child(3) { animation-delay: calc(var(--copy-at) + 200ms); }
+  .on .bannerText > :nth-child(4) { animation-delay: calc(var(--copy-at) + 290ms); }
+
+  /* The stickers pop on one after another and settle at their tilt. */
+  .on .fact {
+    animation: stickerIn 480ms cubic-bezier(0.3, 1.5, 0.45, 1) calc(var(--copy-at) + 220ms) both;
+  }
+
+  .on .fact:nth-child(2) { animation-delay: calc(var(--copy-at) + 320ms); }
+  .on .fact:nth-child(3) { animation-delay: calc(var(--copy-at) + 420ms); }
+
+  /* 3. The floor of light comes up; the ring comes in and lights up bulb by bulb, clockwise
+     from the top; then it chases. */
+  .on .floorLight {
+    animation: fadeIn 900ms ease-out var(--ring-at) both;
+  }
+
+  .on .ring {
+    animation: ringIn 700ms cubic-bezier(0.2, 1.1, 0.35, 1) var(--ring-at) both;
+  }
+
+  .on .ringReveal {
+    animation: along var(--ring-time) calc(var(--ring-at) + 150ms) both;
+  }
+
+  .on .ringBulbs {
+    animation: chase 0.9s ease-in-out var(--idle-at) infinite;
+  }
+
+  .on .ringOdd {
+    animation: chase 0.9s ease-in-out calc(var(--idle-at) - 0.45s) infinite;
+  }
+
+  /* 4. The phone rises into the ring, then floats gently. */
+  .on .bannerScreen {
+    animation:
+      phoneIn 750ms cubic-bezier(0.2, 1.1, 0.4, 1) var(--phone-at) both,
+      float 6s ease-in-out var(--idle-at) infinite;
+  }
+
+  /* 5. The big products slide in from their sides and settle. */
+  .on .item {
+    animation: itemIn 600ms cubic-bezier(0.25, 1.25, 0.4, 1) calc(var(--items-at) + var(--i) * var(--item-step)) both;
+  }
+
+  .on .bigChips {
+    --from: calc(var(--phone-width) * -0.35);
+  }
+
+  .on .bigJuice {
+    --from: calc(var(--phone-width) * 0.35);
+  }
+
+  /* 6. The basket slides in from the left; the week's products drop into it, one by one. */
+  .on .basketGroup {
+    animation: basketIn 650ms cubic-bezier(0.22, 1.2, 0.36, 1) var(--basket-at) both;
+  }
+
+  .on .inBasket {
+    animation: drop 600ms calc(var(--drop-at) + var(--i) * var(--drop-step)) both;
+  }
+
+  /* 7. The price card pops up last. */
+  .on .priceCard {
+    animation: cardIn 550ms cubic-bezier(0.3, 1.5, 0.45, 1) var(--card-at) both;
+  }
+}
+
+@keyframes basketIn {
+  from { opacity: 0; translate: calc(var(--phone-width) * -0.6) 10px; rotate: -14deg; }
+  to { opacity: 1; translate: 0 0; rotate: -4deg; }
+}
+
+/* Falls (accelerating), lands, bounces a little, settles. */
+@keyframes drop {
+  0% { opacity: 0; translate: 0 calc(var(--phone-width) * -0.8); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  15% { opacity: 1; }
+  68% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  84% { translate: 0 calc(var(--phone-width) * -0.04); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5); }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes stickerIn {
+  from { opacity: 0; scale: 0.6; rotate: calc(var(--tilt) - 8deg); }
+  to { opacity: 1; scale: 1; rotate: var(--tilt); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; scale: 0.4; rotate: -8deg; }
+  to { opacity: 1; scale: 1; rotate: 7deg; }
+}
+
+@keyframes along {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes bulbsFlicker {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.35; }
+  60% { opacity: 1; }
+  75% { opacity: 0.6; }
+}
+
+@keyframes chase {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes ringIn {
+  from { opacity: 0; scale: 0.82; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes phoneIn {
+  from { opacity: 0; translate: 0 calc(var(--phone-width) * 0.45); rotate: 8deg; }
+  to { opacity: 1; translate: 0 0; rotate: 3deg; }
+}
+
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes itemIn {
+  from { opacity: 0; translate: var(--from, 0) 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- Chapter rows: text and a panel, swapping sides ---------- */
+
+.row {
+  --shift: 56px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas: "text visual";
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 7rem);
+  margin-top: clamp(5rem, 10vw, 9rem);
+  padding-left: var(--edge);
+  scroll-margin-top: var(--space-8);
+}
+
+/* The row after the full-width Opportunity chapter. */
+.opportunity + .row {
+  margin-top: clamp(4rem, 8vw, 7rem);
+}
+
+/* A light card after it starts where the photo's faded bottom ends (the flyer stays whole); or
+   it rises over the section's foot by its rounded corners (`--opp-tuck`), so the section's own
+   background shows in them. */
+.opportunity + .row.light {
+  margin-top: calc(-1 * var(--opp-tuck, 0px));
+}
+
+.text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 36rem;
+}
+
+.visual {
+  grid-area: visual;
+  min-width: 0;
+}
+
+/* A light section (owner): a white card across the whole width with rounded corners, like the
+   card that rises over the Batakaso stage on the home page: it comes up over the dark section
+   above it with a soft shadow cast upward; dark text; its own room inside. */
+.row.light {
+  --card-radius: clamp(28px, 3vw, 44px);
+
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  border-radius: var(--card-radius);
+  background: #fff;
+  /* Cast upward on the dark section above; a theme with a light one softens it. */
+  box-shadow: var(--card-shadow, 0 -24px 50px -18px rgb(0 0 0 / 0.55), 0 -2px 0 rgb(255 255 255 / 0.05));
+  color: #0a0a0a;
+}
+
+/* 02: its sketchbook on the left, running off the screen's left edge, with the bigger share of
+   the width; the text on the right (side by side only; stacked below 900px). */
+@media (min-width: 900px) {
+  .ideaRow {
+    --shift: -56px;
+
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-areas: "visual text";
+    padding-left: 0;
+    padding-right: var(--edge);
+  }
+
+  .ideaRow .text {
+    justify-self: start;
+  }
+
+  .ideaRow .ideaSketch {
+    padding-right: 0;
+    padding-left: clamp(0.5rem, 2.5vw, 2.5rem);
+  }
+}
+
+/* 02's sketchbook, a little in from the screen's edge, and its copy. */
+.ideaSketch {
+  padding-right: clamp(0.5rem, 2.5vw, 2.5rem);
+}
+
+.ideaCopy {
+  max-width: 34rem;
+  color: #1d1b22;
+  font-size: var(--text-body-l);
+  line-height: var(--leading-body);
+}
+
+/* Chapter 01's number on a product sticker (owner; the supermarket's mark): "01" and a barcode
+   on a light label, turned a little, its top right corner folded over in the campaign's colour;
+   a scanner's mint light sweeps across the barcode as the section is seen, then rests on it,
+   pulsing softly. */
+.sticker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.28em 0.8em 0.28em 0.55em;
+  border-radius: 5px;
+  background: linear-gradient(#f4f2ec, #e6e3dc);
+  box-shadow:
+    0 10px 22px -10px rgb(0 0 0 / 0.7),
+    inset 0 -2px 0 rgb(0 0 0 / 0.08);
+  color: #121016;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  rotate: -4deg;
+}
+
+/* The folded corner. */
+.sticker::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 0 5px 0 3px;
+  background: linear-gradient(225deg, var(--fold-1) 0 48%, var(--fold-2) 50%, #e6e3dc 52%);
+  box-shadow: -2px 2px 3px rgb(0 0 0 / 0.15);
+}
+
+.barcode {
+  width: 2.7em;
+  height: 0.9em;
+  fill: #1a181d;
+}
+
+/* The scanner's light: a thin mint line, taller than the label, glowing. */
+.scanLight {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: calc(0.55em + 1.15em + 0.55em + 0.9em);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  box-shadow:
+    0 0 6px 1px var(--color-accent),
+    0 0 18px 4px rgb(var(--color-accent-rgb) / 0.55);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opportunity:not(.revealed) .scanLight {
+    opacity: 0;
+  }
+
+  .opportunity.revealed .scanLight {
+    animation:
+      scan 1300ms ease-in-out 500ms both,
+      scanPulse 2.4s ease-in-out 1800ms infinite;
+  }
+}
+
+/* Across the barcode and back, ending a little left of its middle. */
+@keyframes scan {
+  0% { opacity: 0; translate: -1.1em 0; }
+  12% { opacity: 1; }
+  55% { translate: 1.2em 0; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes scanPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Chapter 01's number on two letter tiles, as in a word game (the "tiles" mark): they turn over
+   one after the other as the section is seen. */
+.tilesMark {
+  display: inline-flex;
+  gap: 0.16em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  rotate: -3deg;
+}
+
+.tilesMark > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.22em;
+  background: var(--tile);
+  box-shadow:
+    inset 0 -0.12em 0 rgb(0 0 0 / 0.14),
+    inset 0 0 0 2px var(--tile-edge),
+    0 10px 22px -10px rgb(0 0 0 / 0.7);
+  color: var(--tile-ink);
+}
+
+.tilesMark > span[aria-hidden]:last-child {
+  background: var(--tile-hit);
+  color: var(--tile-hit-ink);
+}
+
+/* Chapter 01's number on a ticket (the "ticket" mark; the owner's mock-up for Summer Pick'n
+   Win): the theme's tag colours, a notch in each end, a printed line inside the edge, turned a
+   little. The shadow is on the wrapper: the face's mask would cut it off. */
+.ticketMark {
+  display: inline-block;
+  rotate: -5deg;
+  filter: drop-shadow(0 0.22em 0.3em rgb(96 62 20 / 0.35));
+}
+
+.ticketMarkFace {
+  position: relative;
+  display: block;
+  padding: 0.34em 0.95em;
+  border-radius: 0.2em;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tag) 82%, #fff), var(--tag) 55%, color-mix(in srgb, var(--tag) 88%, #b06a00));
+  color: var(--tag-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  -webkit-mask-image: radial-gradient(circle 0.26em at 0 50%, transparent 96%, #000), radial-gradient(circle 0.26em at 100% 50%, transparent 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle 0.26em at 0 50%, transparent 96%, #000), radial-gradient(circle 0.26em at 100% 50%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+.ticketMarkFace::after {
+  content: "";
+  position: absolute;
+  inset: 0.16em 0.42em;
+  border: 1.5px solid color-mix(in srgb, var(--tag-ink) 22%, transparent);
+  border-radius: 0.14em;
+}
+
+/* Chapter 01's number on a scoreboard (the "score" mark): two lit digits side by side. */
+.scoreMark {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #050605;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 10px 22px -10px rgb(0 0 0 / 0.7);
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.scoreMark > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.5em;
+  border-radius: 5px;
+  background: linear-gradient(#141815 49%, #0b0e0c 51%);
+  color: var(--color-accent);
+  text-shadow: 0 0 12px rgb(var(--color-accent-rgb) / 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opportunity.revealed .tilesMark > span[aria-hidden] {
+    animation: tileTurn 620ms ease-in-out 450ms backwards;
+  }
+
+  .opportunity.revealed .tilesMark > span[aria-hidden]:last-child {
+    animation-delay: 640ms;
+  }
+
+  .opportunity.revealed .scoreMark > span[aria-hidden] {
+    animation: scoreOn 900ms steps(1, end) 450ms backwards;
+  }
+
+  .opportunity.revealed .scoreMark > span[aria-hidden]:last-child {
+    animation-delay: 700ms;
+  }
+}
+
+/* A tile turning over: blank on its way up, its letter on the way down. */
+@keyframes tileTurn {
+  0% { scale: 1 1; color: transparent; filter: grayscale(1) brightness(1.5); }
+  49% { scale: 1 0.04; color: transparent; filter: grayscale(1) brightness(1.5); }
+  51% { scale: 1 0.04; }
+  100% { scale: 1 1; }
+}
+
+/* A digit flickering on. */
+@keyframes scoreOn {
+  0% { color: transparent; text-shadow: none; }
+  40% { color: var(--color-accent); }
+  55% { color: transparent; text-shadow: none; }
+  70%, 100% { color: var(--color-accent); }
+}
+
+/* The number handwritten inside a drawn circle (`--pen`), a swoosh under it (`--pen-2`). */
+.drawnNumber {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.6em;
+  height: 1.4em;
+  font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.6rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--pen);
+}
+
+/* The digits, and the circle centred on them (a touch right for the italic's slant). */
+.drawnDigits {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.drawnCircle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.15em;
+  max-width: none;
+  height: 1.2em;
+  overflow: visible;
+  translate: calc(-50% + 0.04em) -48%;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.circleLine {
+  stroke: var(--pen);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+}
+
+.swoosh {
+  stroke: var(--pen-2);
+  stroke-width: 3.5;
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row:not(.revealed) :is(.circleLine, .swoosh) {
+    stroke-dashoffset: 1;
+  }
+
+  .revealed .circleLine {
+    animation: drawLine 600ms ease-in-out 500ms both;
+  }
+
+  .revealed .swoosh {
+    animation: drawLine 380ms ease-out 1050ms both;
+  }
+}
+
+@keyframes drawLine {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The checks on white: the campaign's colour on white (`--on-light`), a white tick. */
+.light .checks li::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 60% no-repeat,
+    var(--on-light);
+}
+
+/* Two light rows in a row are one white area: no corners or gap between them. */
+.row.light:has(+ .row.light) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.row.light + .row.light {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  box-shadow: none;
+}
+
+/* 03's own layout (GameplayDemo) inside the light row: the whole width, in from both edges. */
+.row.light.demoRow {
+  display: block;
+  padding-inline: var(--edge);
+}
+
+.light .heading {
+  color: #0a0a0a;
+}
+
+.light .prose {
+  color: #3d3a44;
+}
+
+.light .checks li {
+  color: #141217;
+}
+
+/* The heading: the number on a solid tag in the campaign's accent, the title beside it. */
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-display-l);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* Something of the campaign's standing on a chapter's number (the kit's `MarkPerch`). */
+.perched {
+  position: relative;
+  display: inline-flex;
+}
+
+.perch {
+  position: absolute;
+  bottom: calc(100% - 0.3rem);
+  left: 0.35rem;
+  pointer-events: none;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0.8em;
+  border-radius: var(--radius-pill);
+  background: var(--pill, var(--c-accent));
+  color: var(--pill-ink, #0a0a0a);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+}
+
+.headingText {
+  display: block;
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-l);
+  line-height: var(--leading-body);
+}
+
+/* 01 on a background of its own (`--opp-bg`): its copy in the theme's ink. */
+.opportunity .prose {
+  color: var(--opp-ink-soft, var(--color-text-muted));
+}
+
+/* ---------- 01. Opportunity: the campaign's scene, full width ---------- */
+
+.opportunity {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: var(--opp-height, clamp(30rem, 40vw, 48rem));
+  /* Up into the end of the first screen: the scene's faded top runs into the floor of light
+     (`--opp-lap: 0px` for a first screen that ends in the chapter's own background). */
+  margin-top: calc(-1 * var(--opp-lap, clamp(3rem, 6vw, 6.5rem)));
+  /* The text on the left (owner), the scene from the right. */
+  justify-items: start;
+  padding: clamp(4rem, 7vw, 7rem) 0 clamp(4rem, 7vw, 7rem) var(--edge);
+  /* The page's dark; or the theme's own (`--opp-bg`, with `--opp-ink` and `--opp-ink-soft`). */
+  background: var(--opp-bg, transparent);
+  color: var(--opp-ink, inherit);
+  overflow: hidden;
+  scroll-margin-top: var(--space-8);
+}
+
+/* The scene from the screen's right edge to about two thirds of the way across. Its top and
+   bottom fade out (a mask, so what is behind shows through: the first screen's floor of light
+   above), so it starts without an edge (owner). */
+.oppScene {
+  position: absolute;
+  inset: 0 0 0 28%;
+  z-index: -1;
+  /* Faded out toward the text on the left too, to transparent (not painted dark), so the
+     light behind runs on without an edge (owner). */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.35) 14%, rgb(0 0 0 / 0.8) 26%, #000 38%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.08) 22%, rgb(0 0 0 / 0.5) 40%, #000 60%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.35) 14%, rgb(0 0 0 / 0.8) 26%, #000 38%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.08) 22%, rgb(0 0 0 / 0.5) 40%, #000 60%);
+  mask-composite: intersect;
+}
+
+/* The supermarket's photo. */
+.oppPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 55%;
+}
+
+/* Side by side it is mirrored, so its shelves stay at the screen's edge. */
+@media (min-width: 900px) {
+  .oppPhoto {
+    scale: -1 1;
+  }
+}
+
+/* A scene that is a framed picture of the kit's own (`scene: 'framed'`): its box is the room
+   right of the text column (36rem), inside the page's edge and above what 02's card covers
+   (`--opp-tuck`), with no fade and no light on it. On a narrower screen the text column gives
+   way (to 44% of the page), so the picture keeps its room, and the printed piece follows. */
+.framedScene .oppScene {
+  inset: 0 var(--edge) var(--opp-tuck, 0px) calc(var(--edge) + min(37.5rem, 46cqw));
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (min-width: 900px) {
+  .framedScene .oppText {
+    max-width: min(36rem, 44cqw);
+  }
+
+  /* The text keeps to the picture's dark side. */
+  .pictureScene .oppText {
+    max-width: min(36rem, 45cqw);
+  }
+
+  .framedScene .flyer {
+    left: calc(var(--edge) + min(39rem, 48cqw));
+  }
+}
+
+.framedScene .oppScene::after,
+.pictureScene .oppScene::after {
+  content: none;
+}
+
+/* A scene that is the chapter's whole picture (`scene: 'picture'`): its box is the section,
+   behind the text, with no fade and no light on it (the kit's `Scene` fades itself). */
+.pictureScene .oppScene {
+  inset: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* A soft light in the campaign's colour (`--opp-light`) along the scene's top. */
+.oppScene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(50% 45% at 55% 22%, rgb(var(--opp-light) / 0.45), transparent 72%);
+  pointer-events: none;
+}
+
+/* The campaign's sign (the supermarket's own advertising, a scoreboard…), hanging from the
+   ceiling on two wires, swaying a little. */
+.oppSign {
+  position: absolute;
+  z-index: 1;
+  /* Its width, for what hangs on it to size itself by (kits/). */
+  --sign-w: clamp(11rem, 18vw, 22rem);
+
+  left: 70%;
+  top: 15%;
+  width: var(--sign-w);
+  transform-origin: 50% -40%;
+}
+
+.oppSign img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #d8d4dc;
+  border-radius: 6px;
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.75);
+}
+
+/* The wires, up to the ceiling (cut off at the section's top). */
+.oppSign::before,
+.oppSign::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 2px;
+  height: 14vw;
+  /* Fading out toward the ceiling, so the wires have no visible end. */
+  background: linear-gradient(to top, rgb(196 192 200 / 0.75), rgb(196 192 200 / 0) 92%);
+  /* A sign that does not hang (a cloud in a sky) has none: `--sign-wires: 0` in its theme. */
+  opacity: var(--sign-wires, 1);
+}
+
+.oppSign::before {
+  left: 14%;
+}
+
+.oppSign::after {
+  right: 14%;
+}
+
+/* The campaign's printed piece (the supermarket's flyer, a ticket…): a page standing in front,
+   tilted, with a shadow. Its sizes follow its width (`--fw`). */
+.flyer {
+  --fw: clamp(13rem, 19vw, 21rem);
+
+  position: absolute;
+  z-index: 2;
+  /* Right of the text column (36rem), never over it. */
+  left: calc(var(--edge) + 39rem);
+  /* Above the part of the section that 02's card covers, if it rises over it (`--opp-tuck`). */
+  bottom: calc(9% + var(--opp-tuck, 0px));
+  width: var(--fw);
+  padding: calc(var(--fw) * 0.035);
+  border-radius: 6px;
+  background: #fbf8f2;
+  box-shadow: var(--print-shadow, 0 30px 50px -20px rgb(0 0 0 / 0.8), 0 2px 0 rgb(0 0 0 / 0.1));
+  color: #1d0b2e;
+  rotate: 6deg;
+  font-size: calc(var(--fw) * 0.042);
+}
+
+.oppText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  max-width: 36rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opportunity .oppText,
+  .opportunity .oppSign,
+  .opportunity .flyer {
+    opacity: 0;
+  }
+
+  /* The flyer slides up into place after the text. */
+  .opportunity.revealed .flyer {
+    animation: flyerIn 900ms cubic-bezier(0.22, 1.2, 0.36, 1) 450ms both;
+  }
+
+  .opportunity.revealed .oppText {
+    animation: rise 800ms var(--ease-out-expo, ease-out) 100ms both;
+  }
+
+  /* The sign swings in on its wires, then keeps swaying gently. */
+  .opportunity.revealed .oppSign {
+    animation:
+      signIn 1100ms cubic-bezier(0.25, 1.3, 0.4, 1) 250ms both,
+      sway 5s ease-in-out 1350ms infinite;
+  }
+}
+
+@keyframes flyerIn {
+  from { opacity: 0; translate: 0 60px; rotate: 14deg; }
+  to { opacity: 1; translate: 0 0; rotate: 6deg; }
+}
+
+/* Stacked, it leans the other way (see the end of the file). */
+@keyframes flyerInStacked {
+  from { opacity: 0; translate: 0 60px; rotate: -14deg; }
+  to { opacity: 1; translate: 0 0; rotate: -6deg; }
+}
+
+@keyframes signIn {
+  from { opacity: 0; rotate: -6deg; }
+  to { opacity: 1; rotate: 0deg; }
+}
+
+@keyframes sway {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 0.8deg; }
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  position: relative;
+  padding-left: 2.5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+}
+
+/* A tick in a circle of the accent. */
+.checks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 62% no-repeat,
+    var(--check, var(--c-accent));
+}
+
+/* The rows slide in from their side the first time they are seen. */
+@media (prefers-reduced-motion: no-preference) {
+  .row .visual,
+  .row .text {
+    opacity: 0;
+    transition:
+      opacity 700ms var(--ease-out-expo, ease-out),
+      translate 900ms var(--ease-out-expo, ease-out);
+  }
+
+  .row .visual {
+    translate: var(--shift) 0;
+    /* The Idea's notebook comes in after its copy (owner). */
+    transition-delay: var(--visual-delay, 0ms);
+  }
+
+  .row .text {
+    translate: 0 24px;
+    /* Just after the visual (or before it, when the visual waits: --visual-delay). */
+    transition-delay: 120ms;
+  }
+
+  .row.revealed .visual,
+  .row.revealed .text {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- 04. Results (owner's mockup): on the brand's mint, with a receipt printer ---------- */
+
+/* A mint card tucked under the white card above (its rounded bottom corners show the mint). */
+.results {
+  --card-radius: clamp(28px, 3vw, 44px);
+
+  position: relative;
+  z-index: 0;
+  margin-top: calc(-1 * var(--card-radius));
+  padding: calc(var(--card-radius) + clamp(2.5rem, 4.5vw, 4.5rem)) var(--edge) clamp(2.5rem, 4vw, 4rem);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  background: var(--color-accent);
+  color: #0a0a0a;
+  scroll-margin-top: var(--space-8);
+}
+
+.resultsTop {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.resultsText {
+  min-width: 0;
+}
+
+.resultsHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  margin: 0;
+}
+
+/* The scanner, a rule, the number. */
+.resultsEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 0.9rem + 0.8vw, 1.85rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+}
+
+.scanner {
+  width: 1.95em;
+  height: auto;
+  fill: #0a0a0a;
+}
+
+.scannerBeam {
+  fill: none;
+  stroke: #0a0a0a;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.resultsSep {
+  width: 2px;
+  height: 1.25em;
+  background: currentColor;
+}
+
+.resultsTitle {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 1.8rem + 7.4vw, 10rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.88;
+}
+
+.resultsIntro {
+  max-width: 46rem;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.85rem + 1.15vw, 2.3rem);
+  font-weight: var(--weight-medium, 500);
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+}
+
+/* The receipt printer and its paper (ReceiptPrinter): the paper stands in the slot, measured on
+   the picture (660 x 385): its foot from 17.4% across and 44.9% down, along the slot (tilted
+   4.6°), leaning back with the printer (11°); 37.7% of the printer wide. */
+.printer {
+  position: relative;
+  width: min(100%, 40rem);
+  justify-self: start;
+  margin-top: clamp(4rem, 9vw, 9rem);
+}
+
+/* A campaign's own picture of results instead of the printer (the kit's `ResultsVisual`): in
+   the printer's place, centred in its column. */
+.resultsVisual {
+  justify-self: center;
+  width: min(100%, 31rem);
+  min-width: 0;
+}
+
+/* Side by side: the printer on the left, turned to face the copy on the right (the picture
+   mirrored); its paper's print is turned back, so it still reads. */
+@media (min-width: 900px) {
+  .resultsText {
+    order: 2;
+  }
+
+  .printer {
+    scale: -1 1;
+  }
+
+  .paper {
+    scale: -1 1;
+  }
+}
+
+.printerBody {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The printer's front, below the slot, over the paper's foot. */
+.printerFront {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0% 42.8%, 100% 56.6%, 100% 100%, 0% 100%);
+}
+
+.paperSlot {
+  /* The paper's sizes (cqi) follow its own width. */
+  container-type: inline-size;
+  position: absolute;
+  left: 17.4%;
+  bottom: 55.1%;
+  width: 37.7%;
+  aspect-ratio: 249 / 266;
+  overflow: hidden;
+  transform-origin: 0 100%;
+  transform: rotate(4.6deg) skewX(-11deg);
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 11cqi 9cqi 0 13cqi;
+  background: linear-gradient(#fdfdfb 55%, #e9e9e6);
+  color: #111;
+  font-family: var(--font-display);
+}
+
+.paperBrand {
+  position: relative;
+  align-self: center;
+  color: var(--paper-brand);
+  font-size: var(--paper-brand-size, 14.5cqi);
+  font-style: italic;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
+  line-height: 0.82;
+}
+
+.paperRays {
+  position: absolute;
+  top: -36%;
+  right: -26%;
+  width: 20cqi;
+  fill: none;
+  stroke: var(--paper-brand);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.paperTitle {
+  margin-top: 8cqi;
+  font-size: 10.5cqi;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.paperRule {
+  align-self: stretch;
+  height: 1px;
+  margin: 6cqi 0 0;
+  background: #444;
+}
+
+/* Three bars rising on a baseline. */
+.paperChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4cqi;
+  align-self: stretch;
+  height: 22cqi;
+  margin-top: 5cqi;
+  padding: 0 4cqi 0 30cqi;
+  border-bottom: 1px solid #333;
+}
+
+.paperChart i {
+  width: 10cqi;
+  background: #1a1a1a;
+  transform-origin: 50% 100%;
+}
+
+.paperChart i:nth-child(1) { height: 36%; }
+.paperChart i:nth-child(2) { height: 64%; }
+.paperChart i:nth-child(3) { height: 92%; }
+
+/* The figures between upright rules. */
+/* Each as wide as it needs (the labels on one line, as in the mockup). */
+.resultsFigures {
+  display: flex;
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+}
+
+.resultsFigure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: clamp(1rem, 3.5vw, 4rem);
+  border-left: 2px solid #0a0a0a;
+}
+
+.resultsFigure:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.resultsFigure dd {
+  margin: 0;
+  font-family: var(--font-display);
+  /* A theme whose figures and labels are long caps them (`--figure-max`, `--figure-label-max`),
+     so the three still fit side by side once the page stops growing with the screen. */
+  font-size: clamp(3.5rem, 1.4rem + 6.4vw, var(--figure-max, 9.25rem));
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.resultsFigure dt {
+  margin-top: 0.35em;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.75rem + 0.95vw, var(--figure-label-max, 1.95rem));
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* The note, a rule, the link to the client portal. */
+.resultsFoot {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: 0.9375rem;
+}
+
+.resultsLine {
+  flex: 1;
+  height: 2px;
+  background: #0a0a0a;
+}
+
+.resultsLink {
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  white-space: nowrap;
+}
+
+.resultsLink:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #0a0a0a;
+  outline-offset: 4px;
+}
+
+/* Seen: the copy rises in; the paper feeds out of the slot in jerks while the printer hums;
+   then the bars rise. (The figures count up in CountUp.) */
+@media (prefers-reduced-motion: no-preference) {
+  .results:not(.revealed) .resultsText,
+  .results:not(.revealed) .paper {
+    opacity: 0;
+  }
+
+  .results.revealed .resultsText {
+    animation: rise 800ms var(--ease-out-expo, ease-out) both;
+  }
+
+  .results.revealed .paper {
+    animation: print 1700ms linear 350ms both;
+  }
+
+  .results.revealed .printer {
+    animation: hum 1700ms linear 350ms;
+  }
+
+  .results .paperChart i {
+    scale: 1 0;
+  }
+
+  .results.revealed .paperChart i {
+    animation: barUp 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  .results.revealed .paperChart i:nth-child(1) { animation-delay: 2100ms; }
+  .results.revealed .paperChart i:nth-child(2) { animation-delay: 2220ms; }
+  .results.revealed .paperChart i:nth-child(3) { animation-delay: 2340ms; }
+}
+
+/* Fed out line by line: a push, a pause, a push… */
+@keyframes print {
+  0% { opacity: 1; translate: 0 100%; }
+  12% { translate: 0 84%; }
+  20% { translate: 0 84%; }
+  32% { translate: 0 64%; }
+  40% { translate: 0 64%; }
+  52% { translate: 0 43%; }
+  60% { translate: 0 43%; }
+  72% { translate: 0 22%; }
+  80% { translate: 0 22%; }
+  92% { translate: 0 3%; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes hum {
+  0%, 100% { translate: 0 0; }
+  10%, 30%, 50%, 70%, 90% { translate: 0.6px -0.4px; }
+  20%, 40%, 60%, 80% { translate: -0.6px 0.4px; }
+}
+
+@keyframes barUp {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+
+/* ---------- The page's end: More cases and the call to action ---------- */
+
+/* One box round both, so a theme can give them one background (`--tail-bg`, which then also
+   shows in the rounded corners of 04's card: `--tail-lap`, the card's radius). Without those it
+   is the page's dark and changes nothing. */
+.tail {
+  display: flow-root;
+  margin-top: calc(-1 * var(--tail-lap, 0px));
+  padding-top: var(--tail-lap, 0px);
+  background: var(--tail-bg, none);
+}
+
+/* ---------- 05. More cases: centred, the tiles staggered across the width ---------- */
+
+.more {
+  --stagger: clamp(2rem, 4vw, 4rem);
+
+  margin-top: clamp(6rem, 11vw, 10rem);
+  /* The room below, plus the middle tile's drop (a translate takes no room of its own). */
+  padding: 0 var(--edge) calc(clamp(4rem, 7vw, 6rem) + var(--stagger));
+  scroll-margin-top: var(--space-8);
+}
+
+/* Centred (owner): the heading, the line under it, the link. */
+.moreHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.moreHead .heading {
+  align-items: center;
+}
+
+.moreIntro {
+  max-width: 36rem;
+  text-wrap: balance;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-l);
+}
+
+.allCases {
+  display: inline-flex;
+  gap: var(--space-2);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.allCases:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.allCases:focus-visible {
+  border-radius: 4px;
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8) clamp(1.5rem, 3vw, 3rem);
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-align: center;
+}
+
+/* Staggered: the middle one lower. */
+.case:nth-child(3n + 2) {
+  translate: 0 var(--stagger);
+}
+
+.caseTile {
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.caseTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+}
+
+.caseClient {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Responsive ---------- */
+
+/* The banner stacks earlier than the rows: below 1024px there is no room beside the copy for
+   the product shot. */
+@media (max-width: 1023px) {
+  /* Banner stacked: the copy, then the product shot.  */
+  .banner {
+    /* The whole product shot (2.3 phone widths) fits the screen. */
+    --phone-width: clamp(9.5rem, 40vw, 15rem);
+
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-bottom: calc(var(--phone-width) * 0.75);
+    padding-right: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+
+  .bannerMedia {
+    justify-self: center;
+    margin-top: var(--space-8);
+    margin-right: 0;
+  }
+
+  /* The full first screen, stacked: room under the banner for the product shot, which hangs
+     out of it, so the picture runs on behind it. */
+  .fullHero .banner {
+    margin-bottom: calc(var(--phone-width) * 0.9);
+  }
+
+  /* With the kit's picture behind it: no product shot hangs out; the room for the picture is
+     under the copy. */
+  .withBackdrop .banner {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .backdropRoom {
+    height: var(--backdrop-room, 60vw);
+  }
+
+  .banner .facts {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: var(--space-2);
+  }
+
+  .banner .fact {
+    width: clamp(7.75rem, 32vw, 10rem);
+  }
+
+  .banner .fact dd {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Opportunity stacked: the text, then the store with its sign, full width. */
+  .opportunity {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: var(--space-8) 0 0;
+  }
+
+  .oppText {
+    order: -1;
+    padding-inline: var(--edge);
+  }
+
+  .oppScene {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: clamp(18rem, 70vw, 26rem);
+    margin-top: var(--space-8);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.35) 14%, rgb(0 0 0 / 0.8) 26%, #000 38%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.35) 14%, rgb(0 0 0 / 0.8) 26%, #000 38%, #000 84%, transparent 100%);
+  }
+
+  .oppScene::after {
+    background:
+      linear-gradient(to bottom, var(--opp-bg, var(--color-bg)), transparent 28%, transparent 82%, var(--opp-bg, var(--color-bg)));
+  }
+
+  /* A framed scene: inside the page's edge, room under it for the card that rises over it. */
+  .framedScene .oppScene {
+    inset: auto;
+    margin-inline: var(--edge);
+    margin-bottom: calc(var(--space-8) + var(--opp-tuck, 0px));
+  }
+
+  /* Room above the number for what stands on it. */
+  .withPerch {
+    padding-top: calc(var(--space-8) + 4.75rem);
+  }
+
+  .opportunity {
+    position: relative;
+  }
+
+  .oppSign {
+    left: 60%;
+    --sign-w: 36cqw;
+
+    top: auto;
+    bottom: clamp(9rem, 38vw, 14rem);
+  }
+
+  .oppSign::before,
+  .oppSign::after {
+    height: 30vw;
+  }
+
+  .flyer {
+    --fw: clamp(9.5rem, 44vw, 14rem);
+
+    left: 6%;
+    bottom: 6%;
+    rotate: -6deg;
+  }
+
+  /* Rows stacked: the text, then its panel, still off the screen's edge on its side. */
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "text"
+      "visual";
+    gap: var(--space-10);
+  }
+
+  .row {
+    padding-right: 0;
+  }
+
+  .row .text {
+    padding-right: var(--edge);
+  }
+
+  .row .visual {
+    margin-left: var(--space-8);
+  }
+
+  /* Results stacked: the copy, the printer, the figures one under the other, the note. */
+  .resultsTop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .printer {
+    justify-self: center;
+    width: min(100%, 26rem);
+    margin-top: clamp(5rem, 22vw, 7rem);
+  }
+
+  .resultsFigures {
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .resultsFigure,
+  .resultsFigure:first-child {
+    padding: var(--space-6) 0 0;
+    border-top: 2px solid #0a0a0a;
+    border-left: 0;
+  }
+
+  .resultsFoot {
+    flex-wrap: wrap;
+  }
+
+  .resultsLine {
+    display: none;
+  }
+
+  .cases {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .more {
+    --stagger: 0px;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .opportunity.revealed .flyer {
+    animation-name: flyerInStacked;
+  }
+}
+
+@media print {
+  .bannerBack,
+  .lights,
+  .bannerMedia,
+  .oppScene,
+  .oppSign,
+  .flyer,
+  .visual {
+    display: none;
+  }
+
+  .banner,
+  .row {
+    display: block;
+    min-height: 0;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+  }
+
+  .lead,
+  .fact dt,
+  .prose {
+    color: #000;
+  }
+
+  .cta {
+    display: none;
+  }
+}
+
+/* ---------- The dot, the call to action, "Campaign not found" ---------- */
+
+/* The brand's dot after a title. */
+.dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* The title's dot on a light first screen: the theme's deeper mint, and a ring round it. */
+.title .dot {
+  background: var(--title-dot, var(--color-accent));
+  box-shadow: var(--title-dot-ring, none);
+}
+
+/* A band of its own, between two lines; a theme can take the band and the lines away
+   (`--cta-bg`, `--cta-line`), so the page's end runs on in one piece. */
+.cta {
+  padding-block: var(--space-20);
+  background: var(
+    --cta-bg,
+    radial-gradient(60% 120% at 50% 100%, rgb(var(--color-accent-rgb) / 0.16), transparent 70%),
+    var(--color-surface)
+  );
+  border-block: 1px solid var(--cta-line, var(--color-border));
+}
+
+.ctaInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+/* The button, and something of the campaign's with it (the kit's `CtaVisual`): it stands on the
+   button's top edge, out of the layout, so the band is as high as without it. Where the title
+   and the button no longer fit side by side (below 1200px) the button goes under the title and
+   the visual stands beside it instead. */
+.ctaAction {
+  position: relative;
+  display: flex;
+}
+
+.ctaVisual {
+  position: absolute;
+  z-index: 1;
+  right: 10%;
+  bottom: calc(100% - 0.7rem);
+  /* The visual is as high as this box (the kit's picture fills it). */
+  height: clamp(7rem, 10vw, 10.5rem);
+  pointer-events: none;
+}
+
+@media (max-width: 1199px) {
+  .ctaWithVisual .ctaTitle {
+    flex-basis: 100%;
+  }
+
+  /* Small and low enough to stay clear of the title above. */
+  .ctaVisual {
+    right: auto;
+    bottom: -1.5rem;
+    left: calc(100% + var(--space-4));
+    height: clamp(5.25rem, 22vw, 6.25rem);
+  }
+}
+
+.ctaTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-display-l);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.notFound {
+  min-height: 80vh;
+  background-color: var(--color-bg);
+}
+
+.notFoundInner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding-block: var(--space-24);
+}
+
+.notFoundTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-display-l);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.notFoundText {
+  max-width: 38rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-l);
+  line-height: var(--leading-snug);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.back:focus-visible {
+  border-radius: 4px;
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back {
+    transition: none;
+  }
+}

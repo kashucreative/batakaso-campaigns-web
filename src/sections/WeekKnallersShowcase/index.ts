@@ -1,0 +1,1 @@
+export { WeekKnallersShowcase } from './WeekKnallersShowcase';

@@ -1,0 +1,1 @@
+export { LoyaltyShowcase } from './LoyaltyShowcase';

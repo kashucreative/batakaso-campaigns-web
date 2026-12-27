@@ -1,0 +1,53 @@
+/* Box of the lever; its place and size come from the parent. Unseen until there is something to show. */
+.lever {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shown {
+  opacity: 1;
+  /* Same fade as the headline's first line (.lead in Hero.module.css): they appear together. */
+  transition: opacity 400ms ease-out;
+}
+
+/* The WebGL canvas, its last frame and the fallback picture all fill the same box. */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The button over the live lever: invisible, the lever itself is what you see and pull. */
+.hit {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: default;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pullable {
+  cursor: grab;
+  /* A downward drag pulls the lever instead of scrolling the page. */
+  touch-action: none;
+}
+
+.pullable:active {
+  cursor: grabbing;
+}
+
+.hit:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shown {
+    transition-duration: 200ms;
+  }
+}

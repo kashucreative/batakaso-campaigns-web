@@ -1,0 +1,8 @@
+# Netlify builds the site from Git with these settings. The redirects and headers are in
+# public/_redirects and public/_headers.
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"

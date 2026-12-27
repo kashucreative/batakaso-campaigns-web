@@ -1,0 +1,2633 @@
+/*
+ * The props the campaigns bring of their own (kits/): Kòrdle's letter tiles and sea, Summer
+ * Pick'n Win's burst and ticket, Batakaso Prediction's crystal ball, scoreboard and pitch, and the
+ * sketches drawn in the notebook (DrawnSketch.tsx). The supermarket's photos are styled in the
+ * page's stylesheet.
+ *
+ * The page tells what has been seen with attributes: `data-on` on the banner ("false" until its
+ * entrance starts), `data-revealed` on a chapter. In the banner every size is in phone widths
+ * (`--phone-width`, set by the banner) and the entrance's beats are the banner's (`--items-at`,
+ * `--basket-at`, `--drop-at`, `--card-at`, …).
+ */
+
+/* ---------- In the banner: a prop, and how it comes in ---------- */
+
+.prop {
+  position: absolute;
+  rotate: var(--r, 0deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-on="false"] :is(.slide, .tray, .dropIn, .pop) {
+    opacity: 0;
+  }
+
+  /* Slides in from its side (`--from`) and settles: the big things behind the screen. */
+  [data-on="true"] .slide {
+    animation: slideIn 600ms cubic-bezier(0.25, 1.25, 0.4, 1) calc(var(--items-at) + var(--i, 0) * var(--item-step)) both;
+  }
+
+  /* Slides in from the left, turning: what stands in front on the left. */
+  [data-on="true"] .tray {
+    animation: trayIn 650ms cubic-bezier(0.22, 1.2, 0.36, 1) var(--basket-at) both;
+  }
+
+  /* Drops in from above, one after the other, and bounces a little. */
+  [data-on="true"] .dropIn {
+    animation: dropIn 600ms calc(var(--drop-at) + var(--i, 0) * var(--drop-step)) both;
+  }
+
+  /* Pops up last: the card in front on the right. */
+  [data-on="true"] .pop {
+    animation: popIn 550ms cubic-bezier(0.3, 1.5, 0.45, 1) var(--card-at) both;
+  }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; translate: var(--from, 0) 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes trayIn {
+  from { opacity: 0; translate: calc(var(--phone-width) * -0.6) 10px; rotate: calc(var(--r, 0deg) - 10deg); }
+  to { opacity: 1; translate: 0 0; rotate: var(--r, 0deg); }
+}
+
+@keyframes dropIn {
+  0% { opacity: 0; translate: 0 calc(var(--phone-width) * -0.8); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  15% { opacity: 1; }
+  68% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  84% { translate: 0 calc(var(--phone-width) * -0.04); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5); }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; scale: 0.4; rotate: calc(var(--r, 0deg) - 15deg); }
+  to { opacity: 1; scale: 1; rotate: var(--r, 0deg); }
+}
+
+/* ---------- Kòrdle ---------- */
+
+/* A letter tile, as in the game: white, its letter in the game's blue; `--s` wide. */
+.tile {
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: calc(var(--s) * 0.17);
+  background: linear-gradient(#fff, #eaf4ff);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(10 60 140 / 0.16),
+    inset 0 0 0 calc(var(--s) * 0.035) #a9d0f7,
+    0 calc(var(--s) * 0.22) calc(var(--s) * 0.26) calc(var(--s) * -0.12) rgb(var(--shade) / 0.7);
+  color: #1756b8;
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 0.6);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+}
+
+/* The right letter in the right place: the game's light blue. */
+.tileHit {
+  background: linear-gradient(#bfe6fb, #8fd0f4);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(10 60 140 / 0.2),
+    inset 0 0 0 calc(var(--s) * 0.035) #6bb8ea,
+    0 calc(var(--s) * 0.22) calc(var(--s) * 0.26) calc(var(--s) * -0.12) rgb(var(--shade) / 0.7);
+  color: #0b2f7a;
+}
+
+/* The right letter in the wrong place: the game's yellow. */
+.tileNear {
+  background: linear-gradient(#ffe27a, #ffd23c);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(120 80 0 / 0.22),
+    inset 0 0 0 calc(var(--s) * 0.035) #f2b705,
+    0 calc(var(--s) * 0.22) calc(var(--s) * 0.26) calc(var(--s) * -0.12) rgb(var(--shade) / 0.7);
+  color: #0b2a5e;
+}
+
+/* Behind the phone: K high on the left, Ò under it, R high on the right (over the dolphin). */
+.kBigK {
+  --s: calc(var(--phone-width) * 0.58);
+  --r: -10deg;
+  --from: calc(var(--phone-width) * -0.35);
+
+  z-index: 1;
+  left: calc(var(--phone-width) * 0.03);
+  bottom: calc(var(--phone-width) * 0.82);
+}
+
+.kBigO {
+  --s: calc(var(--phone-width) * 0.52);
+  --r: 8deg;
+  --from: calc(var(--phone-width) * -0.35);
+
+  z-index: 1;
+  left: calc(var(--phone-width) * 0.16);
+  bottom: calc(var(--phone-width) * 0.26);
+}
+
+.kBigR {
+  --s: calc(var(--phone-width) * 0.52);
+  --r: 9deg;
+  --from: calc(var(--phone-width) * 0.35);
+
+  z-index: 1;
+  right: calc(var(--phone-width) * 0.04);
+  bottom: calc(var(--phone-width) * 1.02);
+}
+
+/* On the right: the game's dolphin coming out from behind the phone (under it, over the R),
+   turned to face right, so its head and fins show and the rest of it is behind the phone. */
+.kDolphin {
+  --from: calc(var(--phone-width) * -0.45);
+
+  z-index: 1;
+  left: calc(var(--phone-width) * 1.02);
+  bottom: calc(var(--phone-width) * 0.12);
+  width: calc(var(--phone-width) * 1.2);
+  rotate: -8deg;
+}
+
+.kDolphin img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleX(-1);
+  filter: drop-shadow(0 16px 14px rgb(var(--shade) / 0.35));
+}
+
+/* 01's scene: the island's green hill (the owner's illustration) on a big square tile like the game's
+   own (a blue rim with a darker lip under it, a yellow ring, then the face, here the picture),
+   a little turned. The box is a size container: the tile is as big as fits it, on its right. */
+.kScene {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center end;
+}
+
+.kSceneTile {
+  --side: min(100cqw, 80cqh);
+
+  position: relative;
+  width: var(--side);
+  aspect-ratio: 1;
+  padding: calc(var(--side) * 0.022);
+  border: calc(var(--side) * 0.026) solid #02a9fe;
+  border-radius: calc(var(--side) * 0.14);
+  background: linear-gradient(#ffd23c, #fcb503);
+  box-shadow:
+    0 calc(var(--side) * 0.03) 0 #2138a7,
+    0 calc(var(--side) * 0.09) calc(var(--side) * 0.1) calc(var(--side) * -0.04) rgb(6 50 110 / 0.5);
+  rotate: 2deg;
+}
+
+/* The tile's face: the picture, cut to the face's rounded corners. */
+.kSceneFace {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--side) * 0.095);
+}
+
+.kHill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The square is cut from the picture's left: the peak in its middle. */
+  object-position: 22% 50%;
+}
+
+/* On 01's number: the trupial, turned round (it faces the text), standing on the tiles. */
+.kPerch {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: clamp(4.9rem, 3.8rem + 2.5vw, 6.75rem);
+  transform: scaleX(-1);
+  filter: drop-shadow(0 6px 6px rgb(6 50 110 / 0.3));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed="false"] .kPerch {
+    opacity: 0;
+  }
+
+  [data-revealed="true"] .kPerch {
+    animation: kPerchIn 600ms cubic-bezier(0.3, 1.5, 0.45, 1) 700ms both;
+  }
+}
+
+@keyframes kPerchIn {
+  from { opacity: 0; translate: 0 -1.5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- 03: Kòrdle's board, played (the kit's GameplayControl) ---------- */
+
+.kPlay {
+  --s: clamp(2.5rem, 1.9rem + 1.5vw, 3.5rem);
+  --shade: 10 40 90;
+
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--s) * 0.34);
+  margin-top: var(--space-4);
+}
+
+/* The game's card: a blue head, then the board on white. As wide as five tiles. */
+.kGame {
+  display: grid;
+  gap: calc(var(--s) * 0.3);
+  width: calc(var(--s) * 6.46);
+  max-width: 100%;
+  padding: 0 calc(var(--s) * 0.45) calc(var(--s) * 0.45);
+  border-radius: calc(var(--s) * 0.4);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(10 60 140 / 0.08),
+    0 calc(var(--s) * 0.5) calc(var(--s) * 0.9) calc(var(--s) * -0.4) rgb(var(--shade) / 0.4);
+  color: #0b2f7a;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+.kGameHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--s) * 1.3);
+  margin-inline: calc(var(--s) * -0.45);
+  padding: calc(var(--s) * 0.22) calc(var(--s) * 0.45);
+  border-radius: calc(var(--s) * 0.4) calc(var(--s) * 0.4) 0 0;
+  background: linear-gradient(100deg, #0a3f98, #0d5cc4);
+  color: #fff;
+}
+
+.kGameHead span {
+  display: grid;
+  gap: 0.15em;
+}
+
+.kGameHead b {
+  font-size: calc(var(--s) * 0.44);
+  font-weight: var(--weight-extrabold);
+}
+
+.kGameHead small {
+  font-size: max(0.68rem, calc(var(--s) * 0.22));
+  font-weight: var(--weight-semibold);
+  opacity: 0.9;
+}
+
+/* The game's cup, when the word is solved. */
+.kGameHead img {
+  width: auto;
+  height: calc(var(--s) * 0.95);
+  margin-block: calc(var(--s) * -0.1);
+}
+
+/* "6 intento ta sobra" and the tries' pills; or, solved, "Resolvé den 2 intento". */
+.kGameStatus {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 1.3em;
+  margin: 0;
+  font-size: max(0.78rem, calc(var(--s) * 0.27));
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.kGameDone {
+  margin-inline: auto;
+}
+
+/* A row of five tiles; the game's sign for how each letter did under it. */
+.kGameRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.kGameRow .tile {
+  align-content: center;
+  aspect-ratio: 1 / 1.14;
+  gap: calc(var(--s) * 0.04);
+}
+
+.kGameRow .tile small {
+  font-family: var(--font-body);
+  font-size: calc(var(--s) * 0.22);
+  font-weight: var(--weight-bold);
+  opacity: 0.7;
+}
+
+/* Not in the word: the game's grey. */
+.tileMiss {
+  background: linear-gradient(#eceef2, #dcdfe6);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(20 30 50 / 0.16),
+    inset 0 0 0 calc(var(--s) * 0.035) #cdd2dc;
+  color: #1d2a44;
+}
+
+/* The word, written in: its tiles still white, in the game's field (a blue line round the row,
+   and another round that). (Plain colours here, not the tile's gradient, so that the change to
+   blue can wait for the tile's turn.) */
+.kGameWord {
+  position: relative;
+  margin-block: calc(var(--s) * 0.12);
+}
+
+.kGameWord::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * -0.16);
+  border: calc(var(--s) * 0.04) solid #1a4fb0;
+  border-radius: calc(var(--s) * 0.3);
+  outline: calc(var(--s) * 0.03) solid #1a4fb0;
+  outline-offset: calc(var(--s) * 0.04);
+  transition: opacity 300ms ease;
+}
+
+.kGameWord .tile {
+  background: #fff;
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(10 60 140 / 0.1),
+    inset 0 0 0 calc(var(--s) * 0.035) #c5dcf5;
+}
+
+.kGameWord .tile small {
+  opacity: 0;
+}
+
+/* Solved: the field goes; each tile turns over in its turn (`--i`), and is the game's light
+   blue, with its tick, from the middle of its turn. */
+.kGameSolved .kGameWord::before {
+  opacity: 0;
+}
+
+.kGameSolved .kGameWord .tile {
+  background: #9ad6f6;
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(10 60 140 / 0.2),
+    inset 0 0 0 calc(var(--s) * 0.035) #5fb1e8,
+    0 calc(var(--s) * 0.16) calc(var(--s) * 0.22) calc(var(--s) * -0.1) rgb(var(--shade) / 0.55);
+}
+
+.kGameSolved .kGameWord .tile small {
+  opacity: 0.7;
+}
+
+/* The game's yellow button ("Purba", then "Mira klasifikashon"). */
+.kGameButton {
+  padding: calc(var(--s) * 0.27) 0.5em;
+  border: 0;
+  border-radius: calc(var(--s) * 0.24);
+  background: linear-gradient(#ffe36b, #fcc419);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(120 80 0 / 0.25),
+    inset 0 0 0 1px rgb(120 80 0 / 0.2);
+  color: #0b2f7a;
+  font: inherit;
+  font-size: max(0.95rem, calc(var(--s) * 0.34));
+  font-weight: var(--weight-extrabold);
+  cursor: pointer;
+  transition: filter 200ms ease, translate 120ms ease;
+}
+
+.kGameButton i {
+  font-family: var(--font-body);
+  font-style: normal;
+}
+
+.kGameButton:hover {
+  filter: brightness(1.06);
+}
+
+.kGameButton:active {
+  translate: 0 1px;
+}
+
+.kGameButton:focus-visible,
+.kStep:focus-visible {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 3px;
+}
+
+/* Back to the start: the game's light button. */
+.kGameButtonLight {
+  background: linear-gradient(#f4f9ff, #deecfb);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.07) 0 rgb(10 60 140 / 0.12),
+    inset 0 0 0 1px #a9d0f7;
+}
+
+/* Under the board: the stops' names, the game's yellow under the one in front. */
+.kSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.3em;
+}
+
+.kStep {
+  position: relative;
+  padding: 0.35em 0;
+  border: 0;
+  background: none;
+  color: #7d8ea6;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 0.78rem + 0.2vw, 1rem);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: color 250ms ease;
+}
+
+.kStep:hover,
+.kStepOn {
+  color: #0b2a5e;
+}
+
+.kStep::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.2em;
+  border-radius: 99px;
+  background: #ffd23c;
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 350ms var(--ease-out-expo, ease-out);
+}
+
+.kStepOn::after {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kGameSolved .kGameWord .tile {
+    animation: kTurn 420ms ease-in-out calc(var(--i) * 110ms) both;
+    transition:
+      background-color 0s linear calc(var(--i) * 110ms + 210ms),
+      box-shadow 0s linear calc(var(--i) * 110ms + 210ms);
+  }
+
+  .kGameSolved .kGameWord .tile small {
+    transition: opacity 0s linear calc(var(--i) * 110ms + 210ms);
+  }
+
+  .kGameSolved .kGameHead img {
+    animation: popIn 500ms cubic-bezier(0.3, 1.5, 0.45, 1) 600ms both;
+  }
+}
+
+@keyframes kTurn {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1 0.04; }
+}
+
+/* ---------- 04: Kòrdle's results card (the kit's ResultsVisual) ---------- */
+
+/* A white card, a little turned, like the result the game shows. The box is a size container,
+   so everything on the card follows its width (`cqi`); `--s` is a tile's width. */
+.kStats {
+  position: relative;
+  container-type: inline-size;
+  rotate: -3deg;
+}
+
+/* The game's goat behind the card, its head looking over the card's top edge (no more of it:
+   the section above covers what is higher). */
+.kStatsMascot {
+  position: absolute;
+  z-index: -1;
+  left: 30cqi;
+  bottom: calc(100% - 20cqi);
+  width: 25cqi;
+  height: auto;
+}
+
+.kStatsCard {
+  --s: 9.9cqi;
+  --shade: 6 60 110;
+
+  position: relative;
+  padding: 7.5cqi 8cqi 8cqi;
+  border-radius: 7cqi;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(6 70 60 / 0.06),
+    0 30px 50px -24px rgb(4 60 50 / 0.55);
+}
+
+.kStatsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #1a5fd0;
+  font-family: var(--font-display);
+  font-size: 8.5cqi;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.kStatsHead img {
+  width: 1.7em;
+  height: auto;
+  margin-block: -0.3em;
+}
+
+/* The tries, 1 to 7, side by side: a bar over each number's tile. */
+.kStatsBars {
+  display: grid;
+  grid-template-columns: repeat(7, var(--s));
+  justify-content: space-between;
+  margin-top: 3cqi;
+}
+
+.kStat {
+  display: grid;
+  grid-template-rows: 36cqi auto;
+  justify-items: center;
+  gap: calc(var(--s) * 0.26);
+}
+
+.kBar {
+  align-self: end;
+  width: calc(var(--s) * 0.72);
+  height: calc(var(--share) * 100%);
+  border-radius: calc(var(--s) * 0.2) calc(var(--s) * 0.2) calc(var(--s) * 0.08) calc(var(--s) * 0.08);
+  background: linear-gradient(#a9dcf8, #7cc6f1);
+  box-shadow: inset 0 calc(var(--s) * -0.06) 0 rgb(10 60 140 / 0.16);
+  transform-origin: 50% 100%;
+}
+
+.kStatTop .kBar {
+  background: linear-gradient(#ffe27a, #ffd23c);
+  box-shadow: inset 0 calc(var(--s) * -0.06) 0 rgb(120 80 0 / 0.2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed="false"] .kStats {
+    opacity: 0;
+  }
+
+  [data-revealed="true"] .kStats {
+    animation: kStatsIn 700ms cubic-bezier(0.22, 1.2, 0.36, 1) 150ms both;
+  }
+
+  [data-revealed="false"] .kBar {
+    scale: 1 0;
+  }
+
+  [data-revealed="true"] .kBar {
+    animation: kBarGrow 700ms cubic-bezier(0.3, 1.3, 0.5, 1) calc(650ms + var(--i) * 90ms) both;
+  }
+}
+
+@keyframes kStatsIn {
+  from { opacity: 0; translate: 0 40px; rotate: -8deg; }
+  to { opacity: 1; translate: 0 0; rotate: -3deg; }
+}
+
+@keyframes kBarGrow {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+
+/* ---------- A sign's board (its sizes follow the sign's width, `--sign-w`) ---------- */
+
+.board {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.75);
+}
+
+/* Beside the call to action: the game's iguana. */
+.kWave {
+  display: block;
+  /* As high as the page's box for it; no width there for a percentage to follow. */
+  width: auto;
+  max-width: none;
+  height: 100%;
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.3));
+}
+
+/* Week Knallers' printed piece: the supermarket's real flyer, the whole page of it (over the
+   page's own padding for a printed piece, `--fw` wide). */
+.wFlyer {
+  display: block;
+  width: calc(100% + var(--fw) * 0.07);
+  max-width: none;
+  height: auto;
+  margin: calc(var(--fw) * -0.035);
+  border-radius: 6px;
+}
+
+/* Kòrdle's printed piece (sizes in em: the page's sheet sets the font size from its width). */
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85em;
+  padding: 0.3em 0.3em 0.7em;
+  color: #0b2f7a;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+/* The board's head, the game's dark blue, with its logo. */
+.playHead {
+  display: flex;
+  align-items: center;
+  padding: 0.7em 0.9em;
+  border-radius: 4px;
+  background: linear-gradient(100deg, #0a3f98, #0d5cc4);
+}
+
+.playHead img {
+  width: auto;
+  height: 2.7em;
+  margin-block: -0.35em;
+}
+
+/* "6 intento ta sobra" and a pill for each try, the spent one pale. */
+.playLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-inline: 0.7em;
+  font-size: 0.95em;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.playPills {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25em;
+}
+
+.playPills i {
+  height: 0.5em;
+  border-radius: 99px;
+  background: linear-gradient(#3b97f2, #1668dc);
+}
+
+.playPills .playSpent {
+  background: #dbe8f7;
+}
+
+/* The guess: a tile for each letter, the game's sign for how it did under it. */
+.playRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4em;
+  padding-inline: 0.7em;
+}
+
+.playRow span {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.5em 0 0.35em;
+  border-radius: 0.5em;
+}
+
+.playRow b {
+  font-size: 1.55em;
+  font-weight: var(--weight-extrabold);
+}
+
+.playRow small {
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.8em;
+  font-weight: var(--weight-bold);
+  opacity: 0.75;
+}
+
+.hit { background: linear-gradient(#c5e8fb, #9dd5f5); box-shadow: inset 0 -0.2em 0 rgb(10 60 140 / 0.22); }
+.near { background: linear-gradient(#ffe69a, #f9d477); box-shadow: inset 0 -0.2em 0 rgb(120 80 0 / 0.22); }
+.miss { background: linear-gradient(#eceef2, #dcdfe6); box-shadow: inset 0 -0.2em 0 rgb(20 30 50 / 0.16); color: #1d2a44; }
+
+/* The next word, typed in: the game's field, a blue line round it and another round that. */
+.playInput {
+  margin: 0.15em 0.85em 0;
+  padding: 0.75em 0 0.75em 0.32em;
+  border: 0.13em solid #1a4fb0;
+  border-radius: 0.7em;
+  outline: 0.1em solid #1a4fb0;
+  outline-offset: 0.12em;
+  background: #fff;
+  font-size: 1.2em;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.32em;
+  text-align: center;
+}
+
+/* The game's yellow button. */
+.playButton {
+  margin-inline: 0.6em;
+  padding: 0.7em 0;
+  border-radius: 0.7em;
+  background: linear-gradient(#ffe36b, #fcc419);
+  box-shadow: inset 0 -0.2em 0 rgb(120 80 0 / 0.25), inset 0 0 0 0.06em rgb(120 80 0 / 0.18);
+  font-size: 1.15em;
+  font-weight: var(--weight-extrabold);
+  text-align: center;
+}
+
+.playButton span {
+  font-family: var(--font-body, sans-serif);
+}
+
+/* ---------- Summer Pick'n Win ---------- */
+
+/*
+ * The first screen's picture (the owner's mock-up, 2026-12-26; summerPickNWin.tsx): the beach,
+ * cut from the mock-up without its copy, its phone and its fade to white: left of the parasol
+ * the sky, the sea and the sand run on, rebuilt (summer-beach.webp, 1672 x 941). It covers
+ * the first screen from its right edge, so the parasol and the cooler always show (the page's
+ * backdrop box is a size container: cqw, cqh). Over it a wash of white on the left, under the
+ * copy; and the game's recording in a phone, tilted, floating over the sand. The phone stands
+ * where the mock-up has it in the picture (53.8% across), but never over the copy (the title is
+ * `--title-size` high and about 5.15 of that wide) and never off the screen. It rises in once
+ * the banner is seen (`data-on`), then floats; reduced motion: still, the recording's first frame.
+ */
+.sBeach {
+  --beach: max(100cqw, 100cqh * 1.7768);
+  --beach-height: calc(var(--beach) / 1.7768);
+  --phone-width: min(var(--beach) * 0.19, (100cqh - 11rem) * 0.52, 24cqw);
+
+  position: absolute;
+  inset: 0;
+}
+
+.sBeachArt {
+  position: absolute;
+  /* Cut off at the top sooner than at the foot: the things on the sand stay whole. */
+  top: calc((100cqh - var(--beach-height)) * 0.8);
+  right: 0;
+  width: var(--beach);
+  max-width: none;
+  height: auto;
+}
+
+.sBeachWash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #fff calc(var(--edge) + 8cqw),
+    rgb(255 255 255 / 0.55) calc(var(--edge) + 22cqw),
+    rgb(255 255 255 / 0) calc(var(--edge) + 36cqw)
+  );
+}
+
+.sBeachPhone {
+  position: absolute;
+  top: calc(50% + 1.5rem);
+  left: min(
+    max(100cqw - var(--beach) * 0.462, var(--edge) + var(--title-size, 7rem) * 5.15 + var(--phone-width) * 0.5 + 1.5rem),
+    100cqw - var(--phone-width) * 0.5 - 1.5rem
+  );
+  width: var(--phone-width);
+  translate: -50% -50%;
+}
+
+.sBeachTilt {
+  transform: perspective(90cqw) rotateY(-10deg) rotateX(4deg) rotate(5deg);
+}
+
+/* On a beach: the phone's own shadow is the sea's blue, not a room's dark. */
+.sBeachPhone .sBeachScreen {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 calc(var(--phone-width) * 0.06) calc(var(--phone-width) * 0.12) calc(var(--phone-width) * -0.05) rgb(10 40 90 / 0.5);
+}
+
+/* Its shadow on the sand, under it. */
+.sBeachShadow {
+  position: absolute;
+  top: 101%;
+  left: 2%;
+  width: 104%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(96 62 30 / 0.45), rgb(96 62 30 / 0));
+  filter: blur(calc(var(--phone-width) * 0.03));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sBeachTilt {
+    opacity: 0;
+    translate: 0 8%;
+    transition:
+      opacity 700ms ease 450ms,
+      translate 1000ms var(--ease-out-expo, ease-out) 450ms;
+  }
+
+  .sBeachShadow {
+    opacity: 0;
+    transition: opacity 900ms ease 700ms;
+    animation: sShade 6s ease-in-out infinite alternate;
+  }
+
+  [data-on="true"] .sBeachTilt {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  [data-on="true"] .sBeachShadow {
+    opacity: 1;
+  }
+
+  .sBeachFloat {
+    animation: sFloat 6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sFloat {
+  from { translate: 0 -1.5%; }
+  to { translate: 0 1.5%; }
+}
+
+/* Higher up, the phone's shadow is smaller. */
+@keyframes sShade {
+  from { scale: 0.9; }
+  to { scale: 1; }
+}
+
+/* Stacked: the copy on white, and the beach at the first screen's foot, a little higher than
+   the room under the copy (`--backdrop-room`), fading up into the white. The picture is moved
+   out to the right, so that the phone stands on open sand beside the cooler. */
+@media (max-width: 1023px) {
+  .sBeach {
+    --beach: max(122cqw, (var(--backdrop-room, 60vw) + 4rem) * 1.7768);
+    --phone-width: min(38cqw, 13.5rem);
+  }
+
+  .sBeachArt {
+    top: auto;
+    right: -22cqw;
+    bottom: 0;
+  }
+
+  .sBeachWash {
+    background: linear-gradient(
+      180deg,
+      #fff calc(100% - var(--beach-height) + 0.25rem),
+      rgb(255 255 255 / 0) calc(100% - var(--beach-height) + 4.5rem)
+    );
+  }
+
+  .sBeachPhone {
+    top: auto;
+    bottom: calc(var(--backdrop-room, 60vw) * 0.5 + 1.25rem);
+    left: 34%;
+    translate: -50% 50%;
+  }
+}
+
+/* The card for the final draw, as in the game (sizes in em): on 01's sand. */
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  overflow: hidden;
+  border-radius: 0.7em;
+  box-shadow:
+    inset 0 0 0 1px rgb(29 11 46 / 0.1),
+    0 0.5em 0.9em -0.4em rgb(29 11 46 / 0.4);
+}
+
+.ticketMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.9em 0.8em 0.8em 1em;
+  border-right: 0.14em dashed rgb(29 11 46 / 0.3);
+  background: #fff;
+}
+
+.ticketMain small {
+  color: #1380c4;
+  font-size: 0.75em;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ticketMain b {
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  font-weight: var(--weight-extrabold);
+  line-height: 1.12;
+}
+
+/* A barcode along the ticket's foot. */
+.ticketCode {
+  height: 1.3em;
+  margin-top: 0.2em;
+  background: repeating-linear-gradient(90deg, #1d0b2e 0 0.12em, transparent 0.12em 0.3em, #1d0b2e 0.3em 0.36em, transparent 0.36em 0.62em, #1d0b2e 0.62em 0.86em, transparent 0.86em 1em);
+}
+
+.ticketStub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0.6em 0.4em;
+  background: #2aa7c9;
+  color: #fff;
+  text-align: center;
+}
+
+.ticketStub b {
+  font-family: var(--font-display);
+  font-size: 2.9em;
+  font-weight: var(--weight-extrabold);
+  line-height: 0.9;
+}
+
+.ticketStub small {
+  font-size: 0.62em;
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+}
+
+/*
+ * 01's scene (the owner's mock-up of 2026-12-26 as a reference; summerPickNWin.tsx): the beach's
+ * sand from above (summer-sand.webp, 1833 x 826: the mock-up's sand without its things, rebuilt
+ * from its own grain; its top is the first screen's sand, turning into it, so the beach runs on
+ * from the first screen as one picture) and our own things lying on it. The section is the scene's box (a size
+ * container); the stage has the picture's proportions, covers the box from its right edge and is
+ * a container itself: everything on it is placed in percent and sized in hundredths of its
+ * width (cqw). The sun stands top right: every thing's shadow falls down and to the left. On
+ * the left a wash of white, under the copy; the top fades in over the first screen's sand (as
+ * far as the section runs up into it, `--opp-lap`). The things settle one after another when
+ * the chapter is seen (`data-revealed`); reduced motion: there, still.
+ */
+.sSand {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--opp-lap, 0px));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--opp-lap, 0px));
+}
+
+.sSandStage {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: max(100cqw, 100cqh * 2.2191);
+  aspect-ratio: 1833 / 826;
+  translate: 0 -50%;
+  container-type: inline-size;
+}
+
+.sSandArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sSandWash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #fff calc(var(--edge) + 10cqw),
+    rgb(255 255 255 / 0.62) calc(var(--edge) + 25cqw),
+    rgb(255 255 255 / 0) calc(var(--edge) + 41cqw)
+  );
+}
+
+/* A thing on the sand: its place, its turn (`--r`) and its shadow. */
+.sOn {
+  position: absolute;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(-0.45cqw 0.6cqw 0.45cqw rgb(104 62 18 / 0.5));
+}
+
+.sOn svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sFlops {
+  --r: -24deg;
+
+  top: 13%;
+  left: 51.5%;
+  width: 11.5cqw;
+}
+
+.sStar {
+  --r: 14deg;
+
+  top: 15%;
+  left: 68.5%;
+  width: 6.4cqw;
+}
+
+.sShellA {
+  --r: -18deg;
+
+  top: 82%;
+  left: 47%;
+  width: 3.4cqw;
+}
+
+.sShellB {
+  --r: 28deg;
+
+  top: 66%;
+  left: 95%;
+  width: 3cqw;
+}
+
+/* The ticket out of a basket: the game's yellow, scalloped ends, a printed line inside. */
+.sLot {
+  --r: -9deg;
+
+  top: 45%;
+  left: 50%;
+  width: 20cqw;
+}
+
+.sLotFace {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5cqw;
+  padding: 2.1cqw 1cqw 2.3cqw;
+  border-radius: 0.5cqw;
+  background: linear-gradient(165deg, #ffe45e, #ffc928 55%, #f2ad0c);
+  color: #3b0f5c;
+  font-family: var(--font-display);
+  line-height: 1;
+  -webkit-mask-image: radial-gradient(circle 0.62cqw at 0 50%, transparent 96%, #000), radial-gradient(circle 0.62cqw at 100% 50%, transparent 96%, #000);
+  -webkit-mask-size: 51% 1.9cqw;
+  -webkit-mask-position: 0 0, 100% 0;
+  -webkit-mask-repeat: repeat-y;
+  mask-image: radial-gradient(circle 0.62cqw at 0 50%, transparent 96%, #000), radial-gradient(circle 0.62cqw at 100% 50%, transparent 96%, #000);
+  mask-size: 51% 1.9cqw;
+  mask-position: 0 0, 100% 0;
+  mask-repeat: repeat-y;
+}
+
+.sLotFace::after {
+  content: "";
+  position: absolute;
+  inset: 0.7cqw 1.3cqw;
+  border: 0.12cqw solid rgb(59 15 92 / 0.28);
+  border-radius: 0.3cqw;
+}
+
+.sLotFace b {
+  font-size: 4.4cqw;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
+}
+
+.sLotFace small {
+  font-size: 1.7cqw;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sPass {
+  --r: 5deg;
+
+  top: 62%;
+  left: 60.5%;
+  width: 21cqw;
+  color: #1d0b2e;
+  font-size: 1.02cqw;
+  line-height: 1.25;
+}
+
+/* The game on a phone lying on the sand: its win, a still from the recording. */
+.sSandPhone {
+  --r: 12deg;
+
+  top: 12.5%;
+  left: 80%;
+  width: 11.2cqw;
+  padding: 0.38cqw;
+  border-radius: 1.75cqw;
+  background: linear-gradient(160deg, #26262a, #0b0b0d 60%);
+}
+
+.sSandPhone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.4cqw;
+}
+
+/* The sun on its glass. */
+.sSandPhone::after {
+  content: "";
+  position: absolute;
+  inset: 0.38cqw;
+  border-radius: 1.4cqw;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 34%);
+  pointer-events: none;
+}
+
+/* The receipt: its foot torn off the roll, a code to scan. */
+.sReceipt {
+  --r: 9deg;
+
+  top: 60%;
+  left: 81.5%;
+  width: 9.4cqw;
+}
+
+.sReceiptPaper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.34cqw;
+  padding: 0.9cqw 0.8cqw 1.3cqw;
+  background: linear-gradient(100deg, #fff, #f4efe6 62%, #fffdf8);
+  color: #2a1a3a;
+  font-size: 0.6cqw;
+  line-height: 1.2;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 94% 100%, 88% 96%, 81% 100%, 75% 96%, 69% 100%, 63% 96%, 56% 100%, 50% 96%, 44% 100%, 38% 96%, 31% 100%, 25% 96%, 19% 100%, 13% 96%, 6% 100%, 0 96%);
+}
+
+.sReceiptPaper b {
+  color: #5a1a86;
+  font-family: var(--font-display);
+  font-size: 0.86cqw;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.01em;
+}
+
+.sReceiptPaper small {
+  margin-top: -0.3cqw;
+  color: #5a1a86;
+  font-size: 0.5cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sReceiptPaper p {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding-top: 0.34cqw;
+  border-top: 0.07cqw dashed rgb(42 26 58 / 0.35);
+}
+
+.sReceiptPaper svg {
+  width: 46%;
+  margin-top: 0.3cqw;
+  fill: #1d0b2e;
+}
+
+.sReceiptPaper em {
+  font-style: normal;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sOn {
+    opacity: 0;
+    translate: 0 -1.6cqw;
+    scale: 1.06;
+    transition:
+      opacity 420ms ease calc(200ms + var(--i, 0) * 90ms),
+      translate 620ms var(--ease-out-expo, ease-out) calc(200ms + var(--i, 0) * 90ms),
+      scale 620ms var(--ease-out-expo, ease-out) calc(200ms + var(--i, 0) * 90ms);
+  }
+
+  [data-revealed="true"] .sOn {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Narrower: the copy takes more of the width; the things keep to the right of it. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .sFlops { left: 56%; }
+  .sLot { left: 55%; width: 17cqw; }
+  .sPass { left: 62.5%; width: 18cqw; font-size: 0.84cqw; }
+  .sShellA { left: 56%; top: 86%; }
+}
+
+/* Stacked: the sand is a picture of its own under the copy; no wash, its top fades in. */
+@media (max-width: 899px) {
+  .sSand {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 3rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 3rem);
+  }
+
+  .sSandStage {
+    right: -4cqw;
+  }
+
+  .sSandWash {
+    display: none;
+  }
+}
+
+/*
+ * 03's control (the owner's mock-up of 2026-12-26 and their notes): the game in small. A
+ * question and "Shuffle"; three of the store's baskets, each a button, each under a cloth with a
+ * question mark and a slow glow round it: the picked one's cloth is whisked off, it lifts and a
+ * ticket with its prize comes out, between the basket's picture and a second copy of its front
+ * (cut off above the rim), so the ticket stands inside it; then the game's three steps, the
+ * current one in the game's purple. Sizes follow the control's width (cqi). While shuffling
+ * (`data-shuffling`) each basket slides to the place the script gives it (`--shift`: places to
+ * the right), and of the two changing places one passes over and one under (`data-hop`; the
+ * digit only restarts the move). Reduced motion: no moves.
+ */
+.sPlay {
+  --play-ink: #2a0a45;
+  --play-purple: #8a12b3;
+
+  display: grid;
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  width: min(100%, 35rem);
+  margin-top: var(--space-4);
+  color: var(--play-ink);
+  container-type: inline-size;
+}
+
+.sPlayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.sPlayTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 4.9cqi, 1.75rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.sShuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-right: -0.5em;
+  padding: 0.35em 0.6em;
+  border: 0;
+  border-radius: 0.7em;
+  background: none;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.4cqi, 1.1875rem);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 150ms) ease;
+}
+
+.sShuffle svg {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+.sShuffle:hover {
+  background-color: rgb(138 18 179 / 0.09);
+}
+
+.sShuffle:focus-visible,
+.sBasket:focus-visible,
+.sSteps button:focus-visible {
+  outline: 2px solid var(--play-purple);
+  outline-offset: 3px;
+}
+
+.sBaskets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4cqi;
+  /* Room over the baskets for the ticket. */
+  padding: 7.5cqi 0 2.5cqi;
+}
+
+.sBasket {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+  translate: calc(var(--shift, 0) * (100% + 4cqi)) 0;
+}
+
+.sBasket[aria-disabled="true"] {
+  cursor: default;
+}
+
+.sShuffle[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Something is in there: a slow glow round a covered basket. */
+.sBasketGlow {
+  position: absolute;
+  inset: -34% -9% -16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 201 40 / 0.55), rgb(138 18 179 / 0.2) 58%, rgb(138 18 179 / 0));
+  filter: blur(1.4cqi);
+  opacity: 0.75;
+}
+
+[data-open="true"] .sBasketGlow {
+  opacity: 0;
+}
+
+/* The cloth: over the basket's top, its hem above the store's name. */
+.sWrap {
+  position: absolute;
+  top: -20%;
+  left: -3%;
+  width: 106%;
+  height: auto;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0.5cqi 0.7cqi rgb(42 10 69 / 0.4));
+  fill: #ffd53d;
+}
+
+.sWrap text {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: var(--weight-extrabold);
+}
+
+[data-open="true"] .sWrap {
+  opacity: 0;
+  translate: 12% -70%;
+  rotate: 14deg;
+  scale: 0.9;
+}
+
+.sBasketLift {
+  position: relative;
+  display: block;
+}
+
+.sBasket img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sBasketFront {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(41% 0 0 0);
+}
+
+/* The basket's shadow on the ground. */
+.sBasketShade {
+  position: absolute;
+  right: 8%;
+  bottom: -12%;
+  left: 8%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(74 20 110 / 0.3), rgb(74 20 110 / 0));
+}
+
+.sTicket {
+  position: absolute;
+  top: -36%;
+  left: 18%;
+  display: grid;
+  place-items: center;
+  width: 64%;
+  aspect-ratio: 1.72;
+  border-radius: 0.9cqi;
+  background: linear-gradient(165deg, #ffe45e, #ffc928 55%, #f2ad0c);
+  box-shadow: inset 0 0 0 0.35cqi rgb(255 255 255 / 0.4);
+  color: #3b0f5c;
+  font-family: var(--font-display);
+  font-size: 6.4cqi;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  rotate: -7deg;
+  opacity: 0;
+  translate: 0 62%;
+  -webkit-mask-image: radial-gradient(circle 1.1cqi at 0 50%, transparent 96%, #000), radial-gradient(circle 1.1cqi at 100% 50%, transparent 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle 1.1cqi at 0 50%, transparent 96%, #000), radial-gradient(circle 1.1cqi at 100% 50%, transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+/* A star on each side of the number. */
+.sTicket b::before,
+.sTicket b::after {
+  content: "\2605";
+  margin-inline: 0.28em;
+  font-size: 0.5em;
+  vertical-align: 0.3em;
+}
+
+[data-open="true"] .sTicket {
+  opacity: 1;
+  translate: 0 0;
+}
+
+[data-open="true"] .sBasketLift {
+  translate: 0 -9%;
+}
+
+[data-open="true"] .sBasketShade {
+  scale: 0.86;
+  opacity: 0.75;
+}
+
+/* While the baskets move no hover lifts them. */
+[data-shuffling="true"] .sBasket {
+  pointer-events: none;
+}
+
+.sSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.9375rem, 3.2cqi, 1.125rem);
+}
+
+.sSteps li {
+  display: flex;
+  align-items: center;
+}
+
+.sSteps li + li::before {
+  content: "\2192";
+  margin-inline: clamp(0.4em, 2.6cqi, 1em);
+  color: #7b8186;
+}
+
+.sSteps button {
+  padding: 0.4em 0.3em;
+  border: 0;
+  border-radius: 0.5em;
+  background: none;
+  color: #565c61;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--duration-fast, 150ms) ease;
+}
+
+.sSteps button:hover {
+  color: var(--play-ink);
+}
+
+.sSteps button[aria-current] {
+  color: var(--play-purple);
+  font-weight: var(--weight-bold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sBasketLift,
+  .sBasketShade {
+    transition:
+      translate 480ms cubic-bezier(0.3, 1.45, 0.5, 1),
+      scale 480ms ease,
+      opacity 480ms ease;
+  }
+
+  .sTicket {
+    transition:
+      translate 560ms cubic-bezier(0.3, 1.5, 0.5, 1) 120ms,
+      opacity 200ms ease 120ms;
+  }
+
+  .sBasket:hover:not([data-open="true"]) .sBasketLift {
+    translate: 0 -3%;
+  }
+
+  .sWrap {
+    transition:
+      translate 460ms cubic-bezier(0.3, 0, 0.2, 1),
+      rotate 460ms ease,
+      scale 460ms ease,
+      opacity 300ms ease 80ms;
+  }
+
+  .sBasketGlow {
+    transition: opacity 400ms ease;
+    animation: sGlow 2.8s ease-in-out infinite alternate;
+  }
+
+  .sBasket:nth-child(2) .sBasketGlow { animation-delay: -0.9s; }
+  .sBasket:nth-child(3) .sBasketGlow { animation-delay: -1.8s; }
+
+  .sWrap path:nth-of-type(n + 4) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sTwinkle 2.2s ease-in-out infinite alternate;
+  }
+
+  .sWrap path:nth-of-type(5) { animation-delay: -0.6s; }
+  .sWrap path:nth-of-type(6) { animation-delay: -1.2s; }
+  .sWrap path:nth-of-type(7) { animation-delay: -1.7s; }
+
+  /* The shuffle: each basket slides to its new place; the one in front goes over, the other
+     under. */
+  [data-shuffling="true"] .sBasket {
+    transition: translate 380ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  [data-hop^="over"] { z-index: 2; }
+  [data-hop="over0"] .sBasketLift { animation: sOverA 380ms ease-in-out; }
+  [data-hop="over1"] .sBasketLift { animation: sOverB 380ms ease-in-out; }
+  [data-hop="under0"] .sBasketLift { animation: sUnderA 380ms ease-in-out; }
+  [data-hop="under1"] .sBasketLift { animation: sUnderB 380ms ease-in-out; }
+}
+
+@keyframes sGlow {
+  from { opacity: 0.4; scale: 0.92; }
+  to { opacity: 0.9; scale: 1.04; }
+}
+
+@keyframes sTwinkle {
+  from { opacity: 0.35; scale: 0.7; }
+  to { opacity: 1; scale: 1.1; }
+}
+
+/* Two of each, alike: a change of name starts the move again for the next swap. */
+@keyframes sOverA { 50% { translate: 0 -26%; scale: 1.07; } }
+@keyframes sOverB { 50% { translate: 0 -26%; scale: 1.07; } }
+@keyframes sUnderA { 50% { translate: 0 15%; scale: 0.92; } }
+@keyframes sUnderB { 50% { translate: 0 15%; scale: 0.92; } }
+
+/* ---------- Batakaso Prediction ---------- */
+
+/*
+ * The first screen's picture (the owner's mock-up), in layers (batakasoPrediction.tsx), so that
+ * it can move. The stage has the picture's proportions and covers the first screen, centred (the
+ * page's backdrop box is a size container: cqw, cqh). It is a container itself: everything in it
+ * is sized in hundredths of the picture's width (cqw). The ball's centre is at 66.406% 46.933%
+ * of the picture, its radius 14.2% of the picture's width. `--fog` is the fog tile (set inline).
+ * It all comes up once the banner is seen (`data-on`), the ball last; reduced motion: the
+ * picture, still.
+ */
+.bStage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * 1.7758);
+  aspect-ratio: 1671 / 941;
+  translate: -50% -50%;
+  container-type: inline-size;
+}
+
+/* The hands on the pitch; and the light on their edges and on the pitch's lines, as a layer of
+   its own over it, which swells and fades with the ball's glow. */
+.bArt,
+.bRim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bRim {
+  opacity: 0.25;
+}
+
+/* The ball's glow on the air round it. */
+.bAura {
+  position: absolute;
+  top: 46.933%;
+  left: 66.406%;
+  width: 46cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(93 249 192 / 0.34) 0 60%, rgb(93 249 192 / 0.14) 76%, transparent 100%);
+  opacity: 0.55;
+}
+
+/* The ball (a cut-out with its near glow, 507px square in the 1671px picture). */
+.bOrb {
+  position: absolute;
+  top: 19.979%;
+  left: 51.227%;
+  width: 30.341%;
+  aspect-ratio: 1;
+}
+
+.bOrbArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mist inside the glass: two layers of the fog tile, one drifting across, one turning; a little
+   thinner in the middle, where the scoreboard is. */
+.bFog {
+  position: absolute;
+  inset: 4.4%;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0.62;
+  -webkit-mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.66) 0, #000 66%, rgb(0 0 0 / 0.9) 88%, transparent 100%);
+  mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.66) 0, #000 66%, rgb(0 0 0 / 0.9) 88%, transparent 100%);
+}
+
+.bFog::before,
+.bFog::after {
+  content: "";
+  position: absolute;
+  background: var(--fog) 0 0 / var(--tile) var(--tile) repeat;
+  filter: blur(0.25cqw);
+}
+
+.bFog::before {
+  --tile: 30cqw;
+
+  top: -10%;
+  left: 0;
+  width: calc(100% + var(--tile));
+  height: 120%;
+}
+
+.bFog::after {
+  --tile: 22cqw;
+
+  inset: -25%;
+  opacity: 0.7;
+}
+
+/* Smoke rising through the glass, over the mist: two layers of the smoke tile (`--smoke`, wisps),
+   a finer one and a wider one, at their own pace; it thins toward the glass's top. */
+.bSmoke {
+  position: absolute;
+  inset: 4.4%;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0.85;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0 78%, transparent 100%), linear-gradient(to top, #000 0 40%, rgb(0 0 0 / 0.6) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(closest-side, #000 0 78%, transparent 100%), linear-gradient(to top, #000 0 40%, rgb(0 0 0 / 0.6) 100%);
+  mask-composite: intersect;
+}
+
+.bSmoke::before,
+.bSmoke::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: calc(100% + var(--tile));
+  background: var(--smoke) 0 0 / var(--tile) var(--tile) repeat;
+}
+
+/* The finer one twice over, the second shifted, so the wisps are closer together. */
+.bSmoke::before {
+  --tile: 21cqw;
+
+  left: -8%;
+  width: 116%;
+  background:
+    var(--smoke) 0 0 / var(--tile) var(--tile) repeat,
+    var(--smoke) 43% 57% / var(--tile) var(--tile) repeat;
+}
+
+.bSmoke::after {
+  --tile: 33cqw;
+
+  left: -30%;
+  width: 160%;
+  background-position: 46% 0;
+  opacity: 0.9;
+}
+
+/* A glimmer on the score to predict. */
+.bAsk {
+  position: absolute;
+  top: 48.1%;
+  left: 51.5%;
+  width: 26%;
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(214 255 236 / 0.5), rgb(93 249 192 / 0.16) 55%, transparent 100%);
+  opacity: 0;
+}
+
+/* A light that runs round the glass's rim. */
+.bGlint {
+  position: absolute;
+  inset: 3.2%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgb(255 255 255 / 0.8) 84%, rgb(190 255 230 / 0.2) 92%, transparent 97%);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 93%, #000 96% 99%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 0 93%, #000 96% 99%, transparent 100%);
+  opacity: 0;
+}
+
+/* Mist drifting past the hands: behind the ball above it, in front of it below. */
+.bMist {
+  position: absolute;
+  overflow: hidden;
+}
+
+.bMist::before {
+  --tile: 44cqw;
+
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + var(--tile));
+  height: 100%;
+  background: var(--fog) 0 0 / var(--tile) var(--tile) repeat;
+  filter: blur(0.5cqw);
+}
+
+.bMistHigh {
+  top: 2%;
+  left: 50%;
+  width: 50%;
+  height: 42%;
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 55%, #000 0, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 55%, #000 0, transparent 100%);
+}
+
+.bMistLow {
+  top: 54%;
+  left: 40%;
+  width: 60%;
+  height: 46%;
+  opacity: 0.26;
+  -webkit-mask-image: radial-gradient(42% 40% at 45% 40%, #000 0, rgb(0 0 0 / 0.55) 50%, transparent 100%);
+  mask-image: radial-gradient(42% 40% at 45% 40%, #000 0, rgb(0 0 0 / 0.55) 50%, transparent 100%);
+}
+
+/* A spark: a point of light that rises and goes out (`--x`, `--y`, `--s`, `--dx`, `--t`, `--d`). */
+.bSpark {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(var(--s) * 1.3cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 22%, rgb(93 249 192 / 0.85) 45%, transparent 100%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Before the entrance: dark. Then the pitch and the hands come up, and the ball appears
+     between them, out of a blur of light; after that it hovers. */
+  [data-on="false"] :is(.bStage, .bOrb) {
+    opacity: 0;
+  }
+
+  [data-on="true"] .bStage {
+    animation: bFade 1200ms ease-out 100ms both;
+  }
+
+  [data-on="true"] .bOrb {
+    animation:
+      bOrbIn 1400ms cubic-bezier(0.2, 0.9, 0.3, 1) 600ms both,
+      bFloat 7s ease-in-out 2000ms infinite;
+  }
+
+  .bRim {
+    animation: bGlow 5.2s ease-in-out infinite;
+  }
+
+  .bAura {
+    animation: bAura 5.2s ease-in-out infinite;
+  }
+
+  .bAsk {
+    animation: bAsk 5.2s ease-in-out infinite;
+  }
+
+  .bFog {
+    animation: bFogBreath 11s ease-in-out infinite;
+  }
+
+  .bFog::before {
+    animation: bDrift 22s linear infinite;
+  }
+
+  .bFog::after {
+    animation: bTurn 40s linear infinite reverse;
+  }
+
+  .bSmoke {
+    animation: bSmokeBreath 13s ease-in-out infinite;
+  }
+
+  .bSmoke::before {
+    animation: bRise 15s linear infinite;
+  }
+
+  .bSmoke::after {
+    animation: bRise 24s linear infinite;
+  }
+
+  .bGlint {
+    animation: bGlint 9s cubic-bezier(0.45, 0, 0.3, 1) 2.5s infinite;
+  }
+
+  .bMist::before {
+    animation: bDrift 38s linear infinite;
+  }
+
+  .bMistHigh::before {
+    animation-duration: 54s;
+    animation-direction: reverse;
+  }
+
+  .bSpark {
+    animation: bSpark var(--t) ease-in-out var(--d) infinite;
+  }
+}
+
+@keyframes bFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bOrbIn {
+  from { opacity: 0; translate: 0 1.6cqw; scale: 0.94; filter: blur(0.6cqw) brightness(1.7); }
+  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0) brightness(1); }
+}
+
+@keyframes bFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.55cqw; }
+}
+
+@keyframes bGlow {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes bAura {
+  0%, 100% { opacity: 0.35; scale: 0.97; }
+  50% { opacity: 1; scale: 1.06; }
+}
+
+@keyframes bAsk {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes bFogBreath {
+  0%, 100% { opacity: 0.4; }
+  45%, 60% { opacity: 0.9; }
+}
+
+@keyframes bSmokeBreath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* One tile up: the smoke rises without a seam. */
+@keyframes bRise {
+  to { translate: 0 calc(var(--tile) * -1); }
+}
+
+/* One tile further: the drift repeats without a seam. */
+@keyframes bDrift {
+  to { translate: calc(var(--tile) * -1) 0; }
+}
+
+@keyframes bTurn {
+  to { rotate: 1turn; }
+}
+
+@keyframes bGlint {
+  0% { opacity: 0; rotate: -40deg; }
+  12%, 55% { opacity: 1; }
+  70%, 100% { opacity: 0; rotate: 320deg; }
+}
+
+@keyframes bSpark {
+  0% { opacity: 0; translate: 0 0; scale: 0.3; }
+  25% { opacity: 1; scale: 1; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1cqw) -3.4cqw; scale: 0.4; }
+}
+
+/* Stacked (the copy above the picture): the picture twice the screen's width, its ball in the
+   screen's middle, its foot on the first screen's foot; its top fades in behind the copy. */
+@media (max-width: 1023px) {
+  .bStage {
+    --w: min(200cqw, 94rem);
+
+    top: auto;
+    bottom: 0;
+    left: calc(50cqw - var(--w) * 0.66406);
+    width: var(--w);
+    translate: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 9%);
+  }
+}
+
+/* A team's flag, round (its size: `width`, or 1em). */
+.bFlag {
+  display: block;
+  flex: none;
+  width: 1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+/*
+ * 01's scene, the chapter's whole picture (the owner's mock-up): the players' tunnel. Its box is
+ * the chapter from about a quarter of the way across to the screen's right edge (a size
+ * container); the stage in it has the picture's proportions (1354 by 780), is fixed to the
+ * right and covers the box, and is a container itself, so the card on the wall is sized and
+ * placed in hundredths of the picture's width and stays on its wall at every width. The picture
+ * fades out toward the text and toward the first screen above it.
+ */
+.bTunnel {
+  position: absolute;
+  inset: 0 0 0 24%;
+  overflow: hidden;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.45) 12%, #000 27%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.5) 7%, #000 16%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.45) 12%, #000 27%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.5) 7%, #000 16%);
+  mask-composite: intersect;
+}
+
+.bTunnelStage {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: max(100cqw, 100cqh * 1.7359);
+  aspect-ratio: 1354 / 780;
+  translate: 0 -50%;
+  container-type: inline-size;
+}
+
+.bTunnelArt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The floodlights' glow at the tunnel's mouth (it swells and fades). */
+.bTunnelLight {
+  position: absolute;
+  top: 49.5%;
+  left: 64.2%;
+  width: 36%;
+  aspect-ratio: 1.6;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(226 242 255 / 0.55), rgb(200 232 255 / 0.18) 50%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/*
+ * The tunnel's right wall, in the picture's own space, for the screen that hangs on it. Measured
+ * in the picture (1354 by 780): its lines (the wall's lamps, the foot of the walls) run to a
+ * vanishing point at 791, 495, so that is where the eye is (`perspective-origin`). The wall is a
+ * plane at a right angle to the picture, 524 to the right of the eye (38.7 hundredths of the
+ * picture's width): the screen is turned a quarter round an upright axis, moved out to the wall
+ * and back along it. Its near edge lies in the picture's own plane, from 189 to 592 down (so it
+ * is 29.76 high) at the picture's 1315; it is 1.6 times as wide as high, like the gallery's
+ * screens, and the eye's distance (31.6) puts its far edge at the picture's 1000. This box is
+ * as large as the stage, so 1cqw is a hundredth of the picture's width.
+ */
+.bWall {
+  position: absolute;
+  inset: 0;
+  perspective: 31.6cqw;
+  perspective-origin: 58.42% 63.46%;
+}
+
+.bWallScreen,
+.bWallWash {
+  position: absolute;
+  top: 0;
+  left: 58.42%;
+  width: 47.62cqw;
+  height: 29.76cqw;
+  transform-origin: 0 0;
+  transform: translate3d(38.7cqw, 13.96cqw, -47.62cqw) rotateY(-90deg);
+}
+
+/* Its own corner radius and shadow follow the screen's size here, not the gallery's. */
+.bWallScreen {
+  border-radius: 1cqw;
+  box-shadow: 0 1.6cqw 3cqw rgb(0 0 0 / 0.55);
+}
+
+/* The screen's light on the wall round it: in the wall's plane, like the screen, and larger than
+   it about its middle. */
+.bWallWash {
+  background: radial-gradient(closest-side, rgb(93 249 192 / 0.5), rgb(93 249 192 / 0.2) 55%, transparent);
+  transform: translate3d(38.7cqw, 13.96cqw, -47.62cqw) rotateY(-90deg) translate(-22.5%, -40%) scale(1.45, 1.8);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bTunnelLight {
+    animation: bTunnelLight 6s ease-in-out infinite;
+  }
+
+  /* The screen comes on when the chapter is seen. */
+  [data-revealed="false"] :is(.bWallScreen, .bWallWash) {
+    opacity: 0;
+  }
+
+  [data-revealed="true"] .bWallScreen {
+    animation: bScreenOn 900ms steps(1, end) 500ms both;
+  }
+
+  [data-revealed="true"] .bWallWash {
+    animation: bWashOn 1400ms ease-out 700ms both;
+  }
+}
+
+@keyframes bTunnelLight {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.55; }
+}
+
+/* A screen switching on: a flicker, then steady. */
+@keyframes bScreenOn {
+  0% { opacity: 0; }
+  12% { opacity: 0.7; }
+  22% { opacity: 0.15; }
+  36% { opacity: 0.9; }
+  48% { opacity: 0.5; }
+  60%, 100% { opacity: 1; }
+}
+
+@keyframes bWashOn {
+  from { opacity: 0; }
+  to { opacity: 0.5; }
+}
+
+/* Stacked: the picture is a band under the text, the whole width. */
+@media (max-width: 899px) {
+  .bTunnel {
+    inset: 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.5) 8%, #000 20%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.5) 8%, #000 20%);
+  }
+}
+
+/*
+ * 03's control: the game to try, in three views (batakasoPrediction.tsx). They lie in one grid
+ * cell, so the place is as high as the highest; the one in front shows, the others are hidden
+ * (and inert). It is a container: the match row is sized in hundredths of its width (cqi), so
+ * it fits a phone too. Its greens are the theme's (`--demo-accent`) and the game's.
+ */
+.bPlay {
+  --play-green: #0b7d55;
+  --play-line: #e1e5e3;
+  --play-through: #e3f8ec;
+
+  display: grid;
+  width: min(100%, 34.5rem);
+  margin-top: var(--space-3);
+  color: #23282b;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.86rem + 0.36vw, 1.1875rem);
+  line-height: 1.3;
+  container-type: inline-size;
+}
+
+.bView {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.5rem;
+  transition: opacity 260ms ease, translate 420ms var(--ease-out-expo, ease-out), visibility 0s linear 260ms;
+}
+
+.bView[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 140ms, 140ms, 0s;
+}
+
+/* A view's title takes the focus when the view comes (for the keyboard and screen readers). */
+.bView h3 {
+  outline: none;
+}
+
+.bView h3:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 6px;
+}
+
+/* The first view: predict the score (in the middle of the place, which the higher views set). */
+.bPredict {
+  align-items: center;
+  justify-content: center;
+}
+
+.bPlayTitle {
+  color: #101214;
+  font-family: var(--font-display);
+  font-size: 1.5em;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.bMatch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  align-self: stretch;
+  margin-top: 1.1em;
+}
+
+.bMatch > i {
+  align-self: flex-start;
+  margin-top: 5.2cqi;
+  color: #101214;
+  font-family: var(--font-display);
+  font-size: 5.5cqi;
+  font-style: normal;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.bTeam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
+  width: 19cqi;
+  color: #101214;
+  font-family: var(--font-display);
+  font-size: max(0.8rem, 3.3cqi);
+  font-weight: var(--weight-bold);
+}
+
+.bTeam .bFlag {
+  width: 18cqi;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 0.5cqi 1.6cqi rgb(6 40 28 / 0.16);
+}
+
+/* A score field: the number, and one more / one fewer on its right. */
+.bGoals {
+  display: flex;
+  align-items: stretch;
+  width: 22.4cqi;
+  height: 16.2cqi;
+  margin-top: 0.9cqi;
+  border: 2px solid #a5e0c9;
+  border-radius: 1.6cqi;
+  background: #fff;
+  box-shadow: 0 0.6cqi 1.8cqi rgb(6 40 28 / 0.07);
+}
+
+.bGoalsValue {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-left: 2cqi;
+  color: #101214;
+  font-family: var(--font-display);
+  font-size: 11.6cqi;
+  font-weight: var(--weight-extrabold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.bGoalsKeys {
+  display: flex;
+  flex-direction: column;
+  width: 7.4cqi;
+  padding-block: 1.6cqi;
+}
+
+.bGoalsKeys button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 1cqi;
+  background: none;
+  cursor: pointer;
+}
+
+.bGoalsKeys svg {
+  width: 3.1cqi;
+  fill: none;
+  stroke: var(--play-green);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 150ms ease;
+}
+
+.bGoalsKeys button:hover svg {
+  translate: 0 -1px;
+}
+
+.bGoalsKeys button:last-child:hover svg {
+  translate: 0 1px;
+}
+
+.bGoalsKeys button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.bGoalsKeys button[aria-disabled="true"] svg {
+  stroke: #c5cbc8;
+  translate: none;
+}
+
+.bGoalsKeys button:focus-visible,
+.bConfirm:focus-visible,
+.bLink:focus-visible {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 2px;
+}
+
+.bConfirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 1.25em;
+  padding: 0.85em 1.75em;
+  border: 0;
+  border-radius: 0.55em;
+  background: #0b6e4b;
+  box-shadow: 0 0.7em 1.4em -0.7em rgb(11 110 75 / 0.8);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.1em;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition: background-color 180ms ease, translate 180ms ease;
+}
+
+.bConfirm:hover {
+  background: #095c3e;
+  translate: 0 -1px;
+}
+
+.bConfirm svg {
+  width: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 180ms ease;
+}
+
+.bConfirm:hover svg {
+  translate: 3px 0;
+}
+
+/* The second view: the prediction confirmed, and the leaderboard. */
+.bDone {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: #2c3134;
+  font-family: var(--font-display);
+  font-size: 1.4em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.bDone svg {
+  flex: none;
+  width: 1.55em;
+  padding: 0.3em;
+  border-radius: 50%;
+  background: #dcf6e7;
+  fill: none;
+  stroke: #12a35a;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bResult {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 0.75em;
+  margin-top: 0.9em;
+  padding-left: 0.4em;
+  color: #4b5155;
+  font-size: 1.02em;
+}
+
+.bResult .bFlag {
+  width: 1.95em;
+}
+
+.bResult b {
+  color: #101214;
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: var(--weight-extrabold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bResult em {
+  margin-left: 0.9em;
+  color: var(--play-green);
+  font-style: normal;
+  font-weight: var(--weight-medium);
+}
+
+.bListHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 1.5em;
+  padding-right: 0.6em;
+}
+
+.bListHead p {
+  color: #3d4347;
+  font-size: 1.2em;
+  font-weight: var(--weight-medium);
+}
+
+.bLink {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--play-green);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.bLink:hover {
+  color: #06563a;
+}
+
+.bRanks {
+  margin: 0.55em 0 0;
+  padding: 0;
+  border-top: 1px solid var(--play-line);
+  list-style: none;
+}
+
+.bRanks li {
+  display: grid;
+  grid-template-columns: 2.4em 2.9em minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.5em 0.9em 0.5em 1.1em;
+  border-bottom: 1px solid var(--play-line);
+  font-size: 1.05em;
+}
+
+.bRanks i {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eceeed;
+  color: #3d4347;
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: var(--weight-bold);
+}
+
+.bRanks .bYou {
+  border-bottom-color: transparent;
+  border-radius: 0.5em;
+  background: var(--play-through);
+  color: var(--play-green);
+  font-weight: var(--weight-medium);
+}
+
+.bRanks .bYou i {
+  background: #cdeedb;
+  color: var(--play-green);
+}
+
+.bLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 2em;
+  margin-top: 0.95em;
+}
+
+/* The third view: the group's standings. */
+.bGroupTitle {
+  color: #2c3134;
+  font-family: var(--font-display);
+  font-size: 1.4em;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.bGroupNote {
+  margin-top: 0.15em;
+  color: #3d4347;
+}
+
+.bGroup {
+  width: 100%;
+  margin-top: 0.7em;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 1.05em;
+}
+
+.bGroup th,
+.bGroup td {
+  padding: 0.44em 0.9em;
+  border-bottom: 1px solid var(--play-line);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.bGroup thead th {
+  padding-left: 0.1em;
+  color: #3d4347;
+  font-size: 0.95em;
+  font-weight: var(--weight-medium);
+}
+
+.bGroup :is(th, td):nth-child(n + 2) {
+  width: 6.5em;
+  text-align: center;
+}
+
+.bGroup :is(th, td):last-child {
+  width: 5em;
+}
+
+.bGroup tbody .bFlag {
+  display: inline-block;
+  width: 1.75em;
+  margin-right: 1.05em;
+  vertical-align: middle;
+}
+
+.bGroup .bThrough :is(th, td) {
+  background: var(--play-through);
+}
+
+.bGroup .bThrough > :first-child {
+  border-radius: 0.5em 0 0 0.5em;
+}
+
+.bGroup .bThrough > :last-child {
+  border-radius: 0 0.5em 0.5em 0;
+  color: var(--play-green);
+  font-weight: var(--weight-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bView {
+    translate: none;
+    transition: none;
+  }
+}
+
+/* ---------- The sketches (DrawnSketch.tsx) ---------- */
+
+.sketchInk {
+  overflow: visible;
+}
+
+/* A pencil line. `pathLength` is 1, so one dash is the whole line. The gap is longer than the
+   line and the undrawn offset a little past it, so no browser leaves the round cap of an empty
+   dash as a dot where the line will start. */
+.ink {
+  fill: none;
+  stroke: #37342f;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.2;
+  opacity: 0.9;
+}
+
+.inkBold {
+  stroke-width: 3.4;
+}
+
+.ink.pen {
+  stroke: var(--pen);
+}
+
+.ink.pen2 {
+  stroke: var(--pen-2);
+}
+
+.word {
+  fill: #37342f;
+  font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-weight: 700;
+}
+
+.penWord {
+  fill: var(--pen);
+}
+
+.pen2Word {
+  fill: var(--pen-2);
+}
+
+/* A square coloured in. */
+.fill {
+  opacity: 0.6;
+}
+
+.penFill {
+  fill: var(--pen);
+}
+
+.pen2Fill {
+  fill: var(--pen-2);
+}
+
+.greyFill {
+  fill: #9a968e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-drawn="false"] .ink {
+    stroke-dashoffset: 1.05;
+  }
+
+  [data-drawn="false"] :is(.word, .fill) {
+    opacity: 0;
+  }
+
+  [data-drawn="true"] .ink {
+    animation: inkDraw var(--ms, 400ms) ease-in-out var(--at, 0ms) backwards;
+  }
+
+  [data-drawn="true"] :is(.word, .fill) {
+    animation: inkIn 260ms ease-out var(--at, 0ms) backwards;
+  }
+}
+
+@keyframes inkDraw {
+  from { stroke-dashoffset: 1.05; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes inkIn {
+  from { opacity: 0; }
+}
+
+@media print {
+  .sketchInk {
+    display: none;
+  }
+}

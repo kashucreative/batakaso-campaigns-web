@@ -1,0 +1,19 @@
+/* Host of the lazy WebGL canvas. Unseen until the scene is told to play. */
+.host {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Burst: shown at once (the logos start tiny, the motion is the entrance). */
+.shown {
+  opacity: 1;
+}
+
+/* Hand-off: the page's own logos fade in on top (linearly, see .row in Hero.module.css)
+   while this layer fades out. The curve keeps the two together at a constant brightness:
+   the layer must stay almost fully visible until the logos above it are nearly opaque. */
+.leaving {
+  transition: opacity var(--hero-handoff, 300ms) cubic-bezier(0.35, 0.1, 0.8, 0.3);
+}

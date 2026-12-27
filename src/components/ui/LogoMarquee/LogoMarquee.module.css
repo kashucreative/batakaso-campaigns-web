@@ -1,0 +1,87 @@
+.root {
+  --marquee-gap: clamp(2.5rem, 6vw, 6rem);
+  --logo-scale: 1;
+
+  display: flex;
+  gap: var(--marquee-gap);
+  overflow: hidden;
+  /* Logos dissolve into the background at both ends */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Each group is at least as wide as the banner, so two of them always cover it. */
+.group {
+  display: flex;
+  flex: none;
+  gap: var(--marquee-gap);
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee var(--marquee-duration) linear infinite;
+}
+
+.paused .group {
+  animation-play-state: paused;
+}
+
+.item {
+  flex: none;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: calc(var(--logo-height) * var(--logo-scale));
+  opacity: 0.7;
+  transition: opacity var(--duration-base) ease-out;
+  user-select: none;
+}
+
+/* One group plus one gap brings the second group exactly where the first started. */
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap)));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover .group {
+    animation-play-state: paused;
+  }
+
+  .item:hover .logo {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .root {
+    --logo-scale: 0.72;
+  }
+}
+
+/* No rolling: a single centred row that wraps */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --marquee-gap: clamp(2rem, 4vw, 4rem);
+
+    mask-image: none;
+  }
+
+  .group {
+    flex-wrap: wrap;
+    row-gap: var(--space-8);
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    animation: none;
+  }
+
+  .group[aria-hidden='true'] {
+    display: none;
+  }
+}

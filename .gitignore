@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment files (keep templates)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.local
+
+# Netlify CLI state (site ID)
+.netlify/
+
+# The owner's source material in public/ (original recordings, PDFs, logo files). The site does
+# not load these: it uses the web encodes in src/assets. Kept on disk, out of the repository,
+# so a build from Git does not publish them.
+public/*.pdf
+public/*.mp4
+public/logo's/

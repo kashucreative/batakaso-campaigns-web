@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  Netlify Forms detection only (never linked or shown). Netlify finds forms in the deployed HTML at
+  build time; the site's real form is rendered by React, so this hidden copy registers it. The
+  booking popup posts to this file (src/lib/booking.ts). Keep the form name and the field names
+  in step with BOOKING_FORM_NAME, BOOKING_FIELDS and BOOKING_HONEYPOT there. No scripts here.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Batakaso booking form</title>
+  </head>
+  <body>
+    <form name="booking" data-netlify="true" netlify-honeypot="bk_lure" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <textarea name="message"></textarea>
+      <input type="text" name="bk_lure" />
+    </form>
+  </body>
+</html>
