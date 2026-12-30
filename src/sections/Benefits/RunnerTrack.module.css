@@ -58,6 +58,22 @@
   stroke-linecap: round;
 }
 
+/* Before the run (it may wait in view for the board to finish, see `hold`): nothing to see yet,
+   neither the runner nor the switched-off words (owner, 2026-12-28). They appear as the run
+   starts. */
+.live,
+.words,
+.lines {
+  transition: opacity 300ms ease;
+}
+
+.waiting .live,
+.waiting .words,
+.waiting .lines {
+  opacity: 0;
+  transition: none;
+}
+
 /* In print, the runner at the finish (whatever the live one was doing). */
 .printOnly {
   display: none;

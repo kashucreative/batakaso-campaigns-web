@@ -12,6 +12,11 @@ export interface UseEntryReplayOptions {
   disabled?: boolean;
   /** Bottom share of the viewport that does not count yet for starting. Default 0.15. */
   startLine?: number;
+  /**
+   * Not yet: while true it stays `waiting` wherever the element is (something else has to end
+   * first). Once released it starts by the usual rules, at once if the element is in view.
+   */
+  hold?: boolean;
 }
 
 /**
@@ -27,14 +32,14 @@ export interface UseEntryReplayOptions {
  */
 export function useEntryReplay(
   ref: RefObject<Element | null>,
-  { disabled = false, startLine = 0.15 }: UseEntryReplayOptions = {},
+  { disabled = false, startLine = 0.15, hold = false }: UseEntryReplayOptions = {},
 ): [EntryState, () => void] {
   const [state, setState] = useState<EntryState>('waiting');
 
   // Start: from above plays, from below (its top already above the viewport) is just done.
   useEffect(() => {
     const element = ref.current;
-    if (disabled || state !== 'waiting' || !element) return;
+    if (disabled || hold || state !== 'waiting' || !element) return;
 
     const start = (top: number) => setState(top < 0 ? 'done' : 'playing');
     const check = () => {
@@ -63,7 +68,7 @@ export function useEntryReplay(
       window.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, [ref, disabled, state, startLine]);
+  }, [ref, disabled, hold, state, startLine]);
 
   // Reset: once the element is wholly below the viewport again (the visitor scrolled back up).
   useEffect(() => {

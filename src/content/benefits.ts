@@ -129,8 +129,25 @@ export function withoutBlankEnds(track: readonly TrackStep[]): readonly TrackSte
  */
 export const benefitsAccentWords: readonly string[] = ['goal', 'measure'];
 
+/**
+ * Phones: the sentence in big lines that the runner comes down, instead of the one row (see
+ * buildStairsGeometry in RunnerTrack.tsx). Lines that each run on at least 1.8em past the one
+ * above start flush left and he runs along them; otherwise their ends step down to the right
+ * like stairs. The same words as the track, in order; punctuation is free. He ends standing on
+ * the last character. (Owner, 2026-12-28: these two lines.)
+ */
+export const benefitsPhoneLines: readonly string[] = ['Every game we make', 'serves a goal you can measure.'];
+
 /** The track's words as one sentence, for assistive technology. */
 export const benefitsSentence = benefitsTrack
   .map((step) => step.text)
   .filter((text): text is string => Boolean(text))
   .join(' ');
+
+// The phone lines must spell the track's sentence (letters and digits only).
+{
+  const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (bare(benefitsPhoneLines.join(' ')) !== bare(benefitsSentence)) {
+    throw new Error('benefitsPhoneLines: the lines do not spell the same words as benefitsTrack');
+  }
+}

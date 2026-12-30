@@ -45,10 +45,10 @@
      and the one above), and how far the one above peeks out. */
   --title-top: max(4.75rem, 10cqh);
   --title-size: min(13.5cqw, 8cqh);
-  /* On a short screen the header and the title take more of the height: the stack starts lower
-     there, so the card that peeks out above stays clear of the title. (The lean of the stack
-     already brings that card some 4cqh down.) */
-  --top: max(23cqh, calc(var(--title-top) + var(--title-size) + var(--peek) - 4cqh));
+  /* The stack starts low enough for the card that peeks out above to stay well clear of the
+     title (owner, 2026-12-28: more breathing room): its top is `--peek` above `--top`, and the
+     lean of the stack brings it some 4cqh down, so this leaves about 3.5cqh under the title. */
+  --top: max(23cqh, calc(var(--title-top) + var(--title-size) + var(--peek) - 0.5cqh));
   --gap: 1cqh;
   --below: 0.18;
   --above: 0.24;
@@ -448,13 +448,14 @@
   font-size: max(0.9375rem, 5cqw);
   font-weight: var(--weight-bold);
   line-height: 1;
-  color: var(--color-accent-ink);
+  /* Black with the accent green for the words (owner, 2026-12-28), on every card's colours. */
+  color: var(--color-accent);
   white-space: nowrap;
-  background: var(--color-accent);
+  background: #080808;
   border-radius: var(--radius-pill);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.25) inset,
-    0 10px 30px -8px rgb(0 0 0 / 0.55);
+    0 0 0 1px rgb(var(--color-accent-rgb) / 0.35) inset,
+    0 10px 30px -8px rgb(0 0 0 / 0.6);
   translate: -50% 0;
 }
 
@@ -602,8 +603,8 @@
   opacity: 0;
 }
 
-/* A short screen: the hint lies over the lowest banner, so it gets a dark pill to stand on. */
-@container (max-height: 600px) {
+/* A shorter screen: the hint lies over the lowest banner, so it gets a dark pill to stand on. */
+@container (max-height: 720px) {
   .hint {
     right: auto;
     left: 50%;

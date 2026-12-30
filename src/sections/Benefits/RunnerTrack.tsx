@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   benefitsAccentWords,
+  benefitsPhoneLines,
   benefitsSentence,
   benefitsTrack,
   withoutBlankEnds,
@@ -19,13 +20,15 @@ import { useEntryReplay } from '../../hooks/useEntryReplay';
  * or runs along their tops, and finishes past the flag on the right, where small line-art
  * fireworks go off. Each word starts switched off (a dark neon tube) and lights up as the runner
  * reaches it. One row, edge to edge of the page container, the words as big as that allows; on
- * phones the blank lines at either end are left out (see COMPACT_BELOW). The layout is only ever
+ * phones (see COMPACT_BELOW) the sentence is a few big lines instead (benefitsPhoneLines), which
+ * the runner comes down (buildStairsGeometry). The row's layout is only ever
  * asked for one row; the code for several rows (splitRows, the leaps between rows in buildRun,
  * the per-row offsets) is kept but unused.
  *
  * Everything is laid out once per width (and again when a font load completes); each frame only
  * writes SVG attributes and classes (no React state). It plays each time the track is scrolled
- * into from above (see useEntryReplay) and pauses while off screen; if it leaves through the
+ * into from above (see useEntryReplay), but not before `hold` is released (the section's board
+ * and pillars have finished), and pauses while off screen; if it leaves through the
  * top while running, it is finished. Reduced motion (`still`) and print: all words lit, the
  * runner standing at the finish, no fireworks. The drawing is hidden from assistive technology,
  * which reads the sentence once, whole.
@@ -41,9 +44,10 @@ const TUNED_FIGURE = 1.5;
 /** The words are as big as one row allows, up to this (px). */
 const MAX_FONT = 52;
 /**
- * Below this viewport width (px), phones: the blank lines at either end are left out (the
- * runner starts hanging under the first words and finishes on top of the full stop), and the
- * runner is capped to the words' size. There is no smallest word size: the row always fits.
+ * Below this viewport width (px), phones: the big lines (buildStairsGeometry). The row's own
+ * phone layout is kept as its fallback: the blank lines at either end are left out (the runner
+ * starts hanging under the first words and finishes on top of the full stop), and the runner
+ * is capped to the words' size. There is no smallest word size: the row always fits.
  */
 const COMPACT_BELOW = 600;
 /** Phones: the hanging runner is at most this many cap heights tall. */
@@ -128,6 +132,35 @@ const BURSTS = [
 ] as const;
 const BURST_TIME = 1.25;
 const RAYS = 10;
+
+// Phones: the big lines (see buildStairsGeometry). Sizes in em of the word size.
+/**
+ * Stepped: how much further right each line ends than the one above (the step he lands and
+ * runs on). Run-on: how much longer than the one above each line must be for that arrangement.
+ */
+const STAIRS_TREAD = 1.8;
+/** How much lower each line is than the one above. */
+const STAIRS_RISE = 1.75;
+/** Where he lands on the next line, past the end of the line above (share of the tread). */
+const STAIRS_LAND = 0.42;
+/** Clear of the right edge (px): half the runner, who ends standing on the last character. */
+const STAIRS_EDGE = 9;
+/** How far a hop down a step arcs up first (px at the tuned size). */
+const STAIRS_HOP = 11;
+/** When he arrives at the full stop (s): shorter than the row, the way is shorter. */
+const STAIRS_ARRIVE_AT = 4.6;
+/** A line's words light up this far apart (s), the last one as he lands on the line. */
+const STAIRS_STAGGER = 0.13;
+/**
+ * The staircase's fireworks, each right of a line's end: which line, how far along the free
+ * room from that end to the right edge (0-1), its height from that line's baseline (in rises,
+ * up is negative) and its radius (px at the tuned size). Delays and colours as BURSTS.
+ */
+const STAIRS_BURSTS = [
+  { row: 0, along: 0.52, dy: -0.2, radius: 40 },
+  { row: 1, along: 0.64, dy: 0.2, radius: 31 },
+  { row: 0, along: 0.88, dy: -1.0, radius: 25 },
+] as const;
 
 interface Step {
   move: TrackMove;
@@ -770,6 +803,191 @@ function buildGeometry(width: number, compact: boolean, fullTrack: readonly Trac
   };
 }
 
+/**
+ * Phones: the sentence in a few big lines (`benefitsPhoneLines`) that the runner comes down,
+ * instead of one row that is too small to read there (owner, 2026-12-28). Two arrangements,
+ * chosen from the lines' lengths:
+ * - run-on (each line at least a tread longer than the one above): the lines start flush left.
+ *   He runs along a line, drops off its end onto the next one and runs on along it, so the way
+ *   stays left to right;
+ * - stepped (otherwise): each line ends a tread further right than the one above, so the lines'
+ *   ends are stairs: a hop onto each next line and a few strides along its overhang.
+ * Either way he ends on the last character (the full stop), with the fireworks above. Words he
+ * runs past light up as he reaches them; words left of where he lands on a line light up in
+ * turn as he lands. Same figure, words and fireworks as the row; the result is a `Geometry`
+ * like the row's.
+ */
+function buildStairsGeometry(width: number, lines: readonly string[]): Geometry | null {
+  const texts = lines.map((line) => line.trim()).filter(Boolean);
+  if (texts.length < 2 || width <= 0) return null;
+  const last = texts.length - 1;
+  const boxes = texts.map((text) => measureText(text, BASE_FONT));
+  const ems = boxes.map((box) => box.width / BASE_FONT);
+  const runOn = ems.every((length, row) => row === 0 || length >= ems[row - 1]! + STAIRS_TREAD);
+
+  // The words as big as the arrangement allows. Room at the right edge for the runner standing
+  // on the last character.
+  const right = width - STAIRS_EDGE;
+  let fontSize = MAX_FONT;
+  ems.forEach((length, row) => {
+    fontSize = Math.min(fontSize, right / (length + (runOn ? 0 : (last - row) * STAIRS_TREAD)));
+  });
+  const scale = fontSize / BASE_FONT;
+  const figure = RUNNER_SCALE * Math.sqrt(scale);
+  const u = figure / TUNED_FIGURE;
+  const xHeight = measureText('x', BASE_FONT).ascent * scale;
+  const tread = STAIRS_TREAD * fontSize;
+  const rise = STAIRS_RISE * fontSize;
+
+  const rows = boxes.map((box, row) => {
+    const x1 = runOn ? box.width * scale : right - (last - row) * tread;
+    const y = row * rise;
+    return {
+      text: texts[row]!,
+      x0: x1 - box.width * scale,
+      x1,
+      y,
+      top: y - xHeight + 2 * u,
+      head: y - box.ascent * scale,
+      under: y + box.descent * scale + u,
+    };
+  });
+
+  // The last character (the full stop): he runs to it and hops down onto it.
+  const lastBox = measureText(texts[last]!.slice(-1), BASE_FONT);
+  const stop = { start: lastBox.width * scale, middle: (lastBox.width / 2) * scale, top: lastBox.ascent * scale };
+
+  const build = (speed: number) => {
+    const phases: Phase[] = [];
+    /** Where and when he lands on each line (px, s). */
+    const landed: { x: number; at: number }[] = [{ x: rows[0]!.x0, at: 0 }];
+    let t = 0;
+    const push = (phase: Omit<Phase, 't0' | 't1' | 'row' | 'up' | 'toHang'>, duration: number) => {
+      phases.push({ ...phase, row: 0, up: false, toHang: false, t0: t, t1: t + duration });
+      t += duration;
+    };
+    const airTime = (dx: number) => Math.max(0.36, (Math.abs(dx) / speed) * 1.1 + 0.1);
+    let x = rows[0]!.x0 + TOP_IN * u;
+    let finish = { x, y: rows[0]!.top };
+    rows.forEach((row, index) => {
+      const final = index === last;
+      const landFeet = row.y - stop.top;
+      const hopDown = final && landFeet - row.top > u;
+      const end = Math.max(x, final ? row.x1 - (hopDown ? stop.start : stop.middle) : row.x1 - TOP_OUT * u);
+      push({ mode: 'run', group: index, x0: x, x1: end, y0: row.top, y1: row.top, lift: 0, ease: 'linear' }, (end - x) / speed);
+      if (!final) {
+        // Down a line: off the end of this one, onto the next one just past it.
+        const next = rows[index + 1]!;
+        const land = row.x1 + STAIRS_LAND * tread;
+        push(
+          { mode: 'air', group: null, x0: end, x1: land, y0: row.top, y1: next.top, lift: STAIRS_HOP * u, ease: 'in' },
+          airTime(land - end),
+        );
+        landed[index + 1] = { x: land, at: t };
+        x = land;
+        return;
+      }
+      finish = { x: end, y: row.top };
+      if (hopDown) {
+        const land = Math.max(end, row.x1 - stop.middle);
+        push(
+          { mode: 'air', group: null, x0: end, x1: land, y0: row.top, y1: landFeet, lift: 5 * u, ease: 'linear' },
+          airTime(land - end),
+        );
+        finish = { x: land, y: landFeet };
+      }
+    });
+    return { phases, landed, arrive: t, finish };
+  };
+  // Pace: he arrives at about the same time on every width.
+  let speed = 120;
+  let run = build(speed);
+  for (let pass = 0; pass < 2; pass += 1) {
+    speed = Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed * (run.arrive / STAIRS_ARRIVE_AT)));
+    run = build(speed);
+  }
+
+  // Fireworks. Stepped: in the empty corner above the stairs, right of the upper lines' ends.
+  // Run-on: over the finish, as on the row (the lines above are shorter, so it is clear there).
+  const bursts: Burst[] = runOn
+    ? BURSTS.map((burst) => {
+        const radius = burst.radius * u;
+        const reach = radius * 1.3 + 3;
+        return {
+          x: Math.min(width - reach, Math.max(reach, run.finish.x + burst.dx * u)),
+          y: rows[last]!.head + burst.dy * u,
+          radius,
+          at: run.arrive + burst.delay,
+          colours: burst.colours,
+        };
+      })
+    : STAIRS_BURSTS.map((burst, index) => {
+        const row = rows[Math.min(burst.row, last - 1)]!;
+        const radius = Math.min(burst.radius * u, (right - row.x1) * 0.42);
+        const reach = radius * 1.3 + 3;
+        const centre = row.x1 + (right - row.x1) * burst.along;
+        return {
+          x: Math.min(right - reach, Math.max(row.x1 + reach, centre)),
+          y: row.y + burst.dy * rise,
+          radius,
+          at: run.arrive + BURSTS[index % BURSTS.length]!.delay,
+          colours: BURSTS[index % BURSTS.length]!.colours,
+        };
+      });
+
+  // What the drawing takes up: the words, the runner on the first line, the fireworks.
+  const contentTop = Math.min(rows[0]!.head - 1, rows[0]!.top - FIGURE_TOP * figure);
+  const top = Math.min(contentTop, ...bursts.map((burst) => burst.y - burst.radius * 1.3 - 3 * u));
+  const bottom = rows[last]!.under + 3 * u;
+  const offset = MARGIN * u - top;
+
+  const words: Word[] = [];
+  rows.forEach((row, index) => {
+    const phase = run.phases.find((candidate) => candidate.group === index)!;
+    const landing = run.landed[index]!;
+    const parts = row.text.split(/\s+/).filter(Boolean);
+    let cursor = 0;
+    const placed = parts.map((text) => {
+      const at = row.text.indexOf(text, cursor);
+      cursor = at + text.length;
+      const x = row.x0 + measureText(row.text.slice(0, at), BASE_FONT).width * scale;
+      return { text, x, trigger: x + Math.min(6 * u, measureText(text, BASE_FONT).width * scale * 0.3) };
+    });
+    // Words left of where he lands on the line: in turn, the last of them as he lands.
+    const behind = index === 0 ? 0 : placed.filter((word) => word.trigger <= landing.x).length;
+    placed.forEach((word, order) => {
+      let litAt: number;
+      if (order < behind) {
+        litAt = Math.max(0, landing.at - (behind - 1 - order) * STAIRS_STAGGER);
+      } else {
+        // The others: each as he reaches it.
+        const span = phase.x1 - phase.x0;
+        const progress = span > 0 ? Math.min(1, Math.max(0, (word.trigger - phase.x0) / span)) : 0;
+        litAt = phase.t0 + progress * (phase.t1 - phase.t0);
+      }
+      words.push({ text: word.text, x: word.x, y: row.y + offset, litAt });
+    });
+  });
+
+  const lastBurst = bursts.reduce<Burst | undefined>((latest, burst) => (!latest || burst.at > latest.at ? burst : latest), undefined);
+  return {
+    width,
+    height: Math.ceil(offset + bottom + MARGIN * u),
+    headroom: Math.max(0, contentTop - top),
+    figure,
+    unit: u,
+    fontSize,
+    lines: [],
+    words,
+    bursts: bursts.map((burst) => ({ ...burst, y: burst.y + offset })),
+    phases: run.phases.map((phase) => ({ ...phase, y0: phase.y0 + offset, y1: phase.y1 + offset })),
+    arrive: run.arrive,
+    total: Math.max(run.arrive + CHEER_TIME, lastBurst ? lastBurst.at + BURST_TIME : 0),
+    finish: { x: run.finish.x, y: run.finish.y + offset, hang: false },
+    flag: null,
+  };
+}
+
 /** Limb angles in radians from straight down, positive = forward (to the right). */
 interface Pose {
   legs: [thigh: number, shin: number][];
@@ -969,7 +1187,8 @@ function drawBurst(group: SVGGElement, burst: Burst, progress: number) {
 function paint(refs: Refs, geometry: Geometry, t: number, lit: boolean[]) {
   drawFigure(refs, shapeAt(geometry, t));
   geometry.words.forEach((word, index) => {
-    const on = t >= word.litAt;
+    // Nothing is lit before the run starts (it may wait a while, see `hold`).
+    const on = t > 0 && t >= word.litAt;
     if (lit[index] === on) return;
     lit[index] = on;
     refs.words[index]?.classList.toggle(styles.on ?? 'on', on);
@@ -1019,6 +1238,8 @@ export interface RunnerTrackProps {
   className?: string;
   /** Never animate (reduced motion): all words lit, the runner standing at the finish. */
   still?: boolean;
+  /** Not yet: the run waits (dark, the runner at the start) while this is true. */
+  hold?: boolean;
 }
 
 /** Whether a drawn word lights up in the accent colour (see `benefitsAccentWords`). */
@@ -1027,17 +1248,22 @@ function isAccentWord(text: string): boolean {
   return benefitsAccentWords.includes(bare);
 }
 
-export function RunnerTrack({ className, still = false }: RunnerTrackProps) {
+export function RunnerTrack({ className, still = false, hold = false }: RunnerTrackProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ width: 0, compact: false });
   // The words are measured in the display font: `fontLoads` changing triggers a re-measure.
   const fontLoads = useFontLoads(`${WORD_WEIGHT} 1em ${WORD_FONT}`);
   const geometry = useMemo(
-    () => (layout.width > 0 ? buildGeometry(layout.width, layout.compact, benefitsTrack) : null),
+    () => {
+      if (layout.width <= 0) return null;
+      // Phones: the big lines; the row if there are fewer than two of them.
+      const stairs = layout.compact ? buildStairsGeometry(layout.width, benefitsPhoneLines) : null;
+      return stairs ?? buildGeometry(layout.width, layout.compact, benefitsTrack);
+    },
     [layout, fontLoads],
   );
   const finalShape = useMemo(() => geometry && shapeAt(geometry, geometry.total), [geometry]);
-  const [entry, finish] = useEntryReplay(wrapRef, { disabled: still, startLine: 0.2 });
+  const [entry, finish] = useEntryReplay(wrapRef, { disabled: still, startLine: 0.2, hold });
   const inView = useInView(wrapRef);
   const elapsed = useRef(0);
   const refs = useRef<Refs>({ figure: null, head: null, torso: null, legs: [], arms: [], words: [], bursts: [] });
@@ -1107,7 +1333,7 @@ export function RunnerTrack({ className, still = false }: RunnerTrackProps) {
       <p className="visually-hidden">{benefitsSentence}</p>
       {geometry && finalShape && (
         <svg
-          className={cx(styles.svg, entry === 'playing' && styles.playing)}
+          className={cx(styles.svg, entry === 'playing' && styles.playing, entry === 'waiting' && styles.waiting)}
           width={geometry.width}
           height={geometry.height}
           viewBox={`0 0 ${geometry.width} ${geometry.height}`}

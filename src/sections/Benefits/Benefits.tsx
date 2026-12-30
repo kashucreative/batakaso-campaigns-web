@@ -294,7 +294,9 @@ export function Benefits() {
 
       {/* In its own container, so its ends line up with the next section's content edges. */}
       <Container className={styles.track}>
-        <RunnerTrack still={stillForGood} />
+        {/* The run waits for the board's entrance to end (the last pillar's text has landed),
+            and then starts only with the track in view (owner, 2026-12-28). */}
+        <RunnerTrack still={stillForGood} hold={entry !== 'done'} />
       </Container>
 
       {/* The travelling lights: two nested layers per copy, x and y eased differently, so
