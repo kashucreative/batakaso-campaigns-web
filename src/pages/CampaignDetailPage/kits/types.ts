@@ -32,8 +32,11 @@ export interface CampaignKit {
    * for it under the copy.
    */
   Backdrop?: ComponentType;
-  /** The banner's fact stickers. `false`: left out (the campaign's copy says them). Default: true. */
-  facts?: boolean;
+  /**
+   * The banner's fact stickers. `false`: left out (the campaign's copy says them). `'line'`: no
+   * stickers; the three facts in one line under the banner's copy. Default: true.
+   */
+  facts?: boolean | 'line';
   /** The banner's title as the campaign's own logo (optional), instead of its name in text. */
   logo?: { src: string; width: number; height: number };
   /**
@@ -79,12 +82,24 @@ export interface CampaignKit {
    * must be usable with the keyboard (buttons).
    */
   GameplayControl?: ComponentType<GameplayControlProps>;
+  /** 03 (optional): something of the campaign's under the chapter's copy (the game's steps, say). */
+  GameplayAside?: ComponentType;
+  /**
+   * 03 (optional): the campaign's own picture of the game, to play with, in place of the three
+   * screens on their ring. With it `stops` can be empty: then there is no slider either.
+   */
+  GameplayStage?: ComponentType;
   /** 04: the icon before the chapter's number. */
   ResultsIcon: ComponentType<{ className?: string }>;
   /** 04: the campaign's name on the printed receipt, on two lines (not needed with `ResultsVisual`). */
   paperBrand?: readonly [string, string];
   /** 04 (optional): the campaign's own picture of results, instead of the receipt printer. */
   ResultsVisual?: ComponentType;
+  /**
+   * 04 (optional). `plain`: no picture at all; the heading on the left, the copy on the right, a
+   * rule, then the figures.
+   */
+  results?: 'plain';
   /** The call to action (optional): something of the campaign's standing beside it. */
   CtaVisual?: ComponentType;
 }

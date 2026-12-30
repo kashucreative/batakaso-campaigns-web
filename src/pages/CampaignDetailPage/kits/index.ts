@@ -1,4 +1,5 @@
 import { batakasoPredictionKit } from './batakasoPrediction';
+import { freshMarketKit } from './freshMarket';
 import { kordleKit } from './kordle';
 import { summerPickNWinKit } from './summerPickNWin';
 import type { CampaignKit } from './types';
@@ -12,6 +13,7 @@ const KITS: Readonly<Record<string, CampaignKit>> = {
   'week-knallers': weekKnallersKit,
   'summer-pick-n-win': summerPickNWinKit,
   'batakaso-prediction': batakasoPredictionKit,
+  'fresh-market': freshMarketKit,
 };
 
 /**

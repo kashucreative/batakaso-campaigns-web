@@ -36,18 +36,124 @@
   aspect-ratio: 620 / 315;
 }
 
+/* The drawing takes no touches itself (the page scrolls under a finger on it): only the bar's
+   band (a tap) and the knob's handle (a drag) do. */
 .arc {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   height: auto;
   overflow: visible;
-  touch-action: none;
-  cursor: grab;
+  pointer-events: none;
 }
 
-.arc:active {
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 64;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* The handle over the knob: a comfortable target for a finger, and the only place where a touch
+   is not the page's to scroll. Until the slider is first used a ring pulses out of it. */
+.handle {
+  position: absolute;
+  z-index: 1;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  translate: -50% -50%;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.handle:active {
   cursor: grabbing;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: 2px solid var(--demo-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .handle:not([data-used])::after {
+    animation: beckon 1.9s ease-out infinite;
+  }
+}
+
+@keyframes beckon {
+  0% {
+    opacity: 0.75;
+    scale: 0.9;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+
+/* The instruction, in the clear middle under the arc: dark words that stand out on the white,
+   the arrows in the bar's own colour, swaying a little from side to side (owner, 2026-12-28). */
+.hint {
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  margin: 0;
+  color: #17141c;
+  font-family: var(--font-display);
+  font-size: clamp(0.8125rem, 0.65rem + 0.4vw, 0.9375rem);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hint {
+    animation: sway 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    translate: calc(-50% - 5px) 0;
+  }
+
+  50% {
+    translate: calc(-50% + 5px) 0;
+  }
+}
+
+.hint svg {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  color: var(--demo-fill-1, var(--demo-accent));
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hint svg path {
+  fill: none;
 }
 
 /* The bar as in the Week Knallers game: a pale tube, the fill, each with a light stripe on top. */
@@ -170,6 +276,12 @@
   transform-style: preserve-3d;
 }
 
+/* A campaign's own picture of the game (its kit's `GameplayStage`), in the phones' place. */
+.stage {
+  grid-area: phones;
+  min-width: 0;
+}
+
 /* A phone frame: a dark bezel, the island, rounded corners, a shadow. Its place on the ring
    (transform, light) comes from the slider's knob (GameplayDemo.tsx). */
 .phone {
@@ -286,15 +398,40 @@
 
 /* ---------- Stacked ---------- */
 
+/* One column, the phones first (owner, 2026-12-28): the title and the intro, the phones, then
+   the control and "Watch gameplay" under them, so a finger on the control does not cover the
+   screens it changes. The copy's children are laid out with the phones (`display: contents`);
+   whatever follows the intro comes after the phones. */
 @media (max-width: 1023px) {
   .demo {
     --pw: clamp(10rem, 34vw, 15rem);
 
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "copy"
-      "phones";
+    display: flex;
+    flex-direction: column;
+    /* As in the copy column: its children keep their own widths, at the left. */
+    align-items: flex-start;
+    gap: var(--space-5);
   }
+
+  .copy {
+    display: contents;
+  }
+
+  .phones,
+  .stage {
+    order: 1;
+    align-self: stretch;
+    margin-block: var(--space-4) var(--space-2);
+  }
+
+  .intro ~ * {
+    order: 2;
+  }
+
+  .slider {
+    margin-top: 0;
+  }
+
 }
 
 @media (max-width: 1023px) {
@@ -306,5 +443,12 @@
 @media (prefers-reduced-motion: reduce) {
   .tick {
     transition: none;
+  }
+}
+
+@media print {
+  .hint,
+  .handle {
+    display: none;
   }
 }

@@ -11,6 +11,7 @@ const THEMES: Readonly<Record<string, string | undefined>> = {
   'week-knallers': styles.weekKnallers,
   'summer-pick-n-win': styles.summer,
   'batakaso-prediction': styles.batakaso,
+  'fresh-market': styles.freshMarket,
 };
 
 /**

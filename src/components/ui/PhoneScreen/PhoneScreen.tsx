@@ -4,7 +4,10 @@ import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
 import { cx } from '../../../lib/cx';
 import styles from './PhoneScreen.module.css';
 
-/** A screen recording of the work: silent H.264 MP4 plus a still of an early frame. */
+/**
+ * A screen recording of the work: silent H.264 MP4 plus a still of an early frame. A game with
+ * no recording yet has an empty `src`: its still is shown wherever the recording would play.
+ */
 export interface ScreenClip {
   src: string;
   poster: string;
@@ -47,7 +50,7 @@ export function PhoneScreen({ clip, className, hold = false }: PhoneScreenProps)
 
   return (
     <div className={cx(styles.phone, className)} style={style} aria-hidden="true">
-      {reducedMotion ? (
+      {reducedMotion || !clip.src ? (
         <img className={styles.screen} src={clip.poster} width={clip.width} height={clip.height} alt="" loading="lazy" decoding="async" />
       ) : (
         <video

@@ -1,0 +1,742 @@
+/*
+ * 24 Days of Christmas (Fresh Market): what its kit draws (freshMarket.tsx). Its colours are in
+ * its theme (src/components/campaigns/themes).
+ */
+
+/* ---------- A phone ---------- */
+
+/* A silver frame, `--fp` wide; the screen is a container, so what it shows is sized in cqw. */
+.phone {
+  position: relative;
+  flex: none;
+  width: var(--fp);
+  aspect-ratio: 9 / 19.5;
+  padding: calc(var(--fp) * 0.032);
+  border-radius: calc(var(--fp) * 0.15);
+  background: linear-gradient(140deg, #f2f2f4 0%, #9c9ca4 22%, #dcdce0 48%, #7f7f88 76%, #c9c9cf 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    inset 0 0 0 calc(var(--fp) * 0.012) #1a1a1e,
+    0 calc(var(--fp) * 0.16) calc(var(--fp) * 0.22) calc(var(--fp) * -0.1) rgb(0 0 0 / 0.65);
+}
+
+.island {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fp) * 0.058);
+  left: 50%;
+  width: 30%;
+  height: calc(var(--fp) * 0.075);
+  border-radius: 99px;
+  background: #08080a;
+  translate: -50% 0;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--fp) * 0.12);
+  background: #0a5a39 url("../../../assets/fresh-market/green.webp") 50% 50% / cover no-repeat;
+  container-type: inline-size;
+}
+
+.still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- The calendar on a phone's screen ---------- */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 19cqw 4.5cqw 5cqw;
+  color: #fff;
+}
+
+.calendarMark {
+  width: 36cqw;
+  height: auto;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 2.2cqw;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-top: 5cqw;
+}
+
+/* A day: a cream card with a gold edge, its number in the corner; a wrapped gift, or the prize
+   once it is opened. */
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3.2cqw;
+  background: linear-gradient(#fdf3da, #f3deae);
+  box-shadow:
+    inset 0 0 0 0.6cqw #e2b64a,
+    0 1cqw 2cqw rgb(0 0 0 / 0.25);
+  color: #17512f;
+  font: inherit;
+}
+
+button.day {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 160ms ease,
+    box-shadow 160ms ease;
+}
+
+button.day:hover {
+  scale: 1.06;
+}
+
+button.day:focus-visible {
+  outline: 0.8cqw solid #fff;
+  outline-offset: 0.6cqw;
+}
+
+.day[data-current] {
+  box-shadow:
+    inset 0 0 0 0.9cqw #d6222a,
+    0 0 0 0.9cqw rgb(255 255 255 / 0.9),
+    0 1cqw 3cqw rgb(0 0 0 / 0.35);
+}
+
+.dayNumber {
+  position: absolute;
+  z-index: 1;
+  top: 1.2cqw;
+  left: 1.8cqw;
+  font-family: var(--font-display);
+  font-size: 4.6cqw;
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+}
+
+.day[data-open] .dayNumber {
+  top: 0;
+  left: 0;
+  padding: 1cqw 1.6cqw 1.2cqw;
+  border-radius: 0 0 2.4cqw;
+  background: #fdf3da;
+}
+
+.dayGift {
+  width: 74%;
+  height: auto;
+  margin-top: 16%;
+  filter: drop-shadow(0 0.8cqw 0.8cqw rgb(60 20 0 / 0.3));
+}
+
+.dayPrize {
+  position: absolute;
+  inset: 0.6cqw;
+  width: calc(100% - 1.2cqw);
+  height: calc(100% - 1.2cqw);
+  border-radius: 2.7cqw;
+  object-fit: cover;
+}
+
+/* Opened: a green tick in the corner. */
+.dayCheck {
+  position: absolute;
+  right: 1cqw;
+  bottom: 1cqw;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  border-radius: 50%;
+  background: #0f8a4a
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' d='M3 6.3l2.1 2.1L9 4.2'/%3E%3C/svg%3E")
+    50% / 100% no-repeat;
+  box-shadow: 0 0 0 0.5cqw #fff;
+}
+
+.next {
+  margin: 4cqw 0 0;
+  padding: 2.2cqw 5cqw;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.32);
+  box-shadow: inset 0 0 0 0.5cqw rgb(226 182 74 / 0.8);
+  font-family: var(--font-display);
+  font-size: 4.6cqw;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.next b {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-extrabold);
+  color: #ffd866;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A gift just opened: its prize pops in. */
+  button.day[data-open] .dayPrize {
+    animation: prizeIn 420ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+}
+
+@keyframes prizeIn {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* ---------- The first screen ---------- */
+
+.hero {
+  position: absolute;
+  inset: 0;
+}
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The artwork's gold light, lifted off its green: in three corners, swaying slowly and
+   brightening as it does, each from its own corner. */
+.gold {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+
+.goldTopLeft {
+  top: 0;
+  left: 0;
+  width: min(33cqw, 30rem);
+  transform-origin: 0 0;
+}
+
+.goldRight {
+  top: 7cqh;
+  right: 0;
+  width: min(19cqw, 18rem);
+  transform-origin: 100% 20%;
+}
+
+.goldBottomLeft {
+  bottom: 0;
+  left: 0;
+  width: min(36cqw, 33rem);
+  transform-origin: 0 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gold {
+    animation: goldSway 7s ease-in-out infinite alternate;
+  }
+
+  .goldRight {
+    animation-duration: 8.5s;
+    animation-delay: -3s;
+  }
+
+  .goldBottomLeft {
+    animation-duration: 9.5s;
+    animation-delay: -5s;
+  }
+}
+
+@keyframes goldSway {
+  from {
+    transform: rotate(-2.2deg) scale(0.97);
+    filter: brightness(0.9);
+  }
+
+  to {
+    transform: rotate(2.4deg) scale(1.05);
+    filter: brightness(1.3);
+  }
+}
+
+/* The floor the phones stand on: the green going dark. */
+.heroFloor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 30cqh;
+  background: linear-gradient(to bottom, rgb(2 18 12 / 0), rgb(2 18 12 / 0.72));
+}
+
+/* The game on two phones between two gifts, in the room beside the copy. */
+.shot {
+  --fp: clamp(11rem, 15.5cqw, 18rem);
+
+  position: absolute;
+  top: 53%;
+  right: max(1.5cqw, 0.75rem);
+  left: 50cqw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  translate: 0 -50%;
+}
+
+.shotPhoneA {
+  z-index: 1;
+  rotate: -5deg;
+}
+
+.shotPhoneB {
+  margin-left: calc(var(--fp) * 0.03);
+  rotate: 4deg;
+  translate: 0 3%;
+}
+
+.shotGift {
+  position: absolute;
+  bottom: calc(var(--fp) * -0.14);
+  width: calc(var(--fp) * 0.86);
+  height: auto;
+  filter: drop-shadow(0 calc(var(--fp) * 0.06) calc(var(--fp) * 0.07) rgb(0 0 0 / 0.5));
+}
+
+.shotGiftLeft {
+  z-index: 2;
+  left: calc(50% - var(--fp) * 1.72);
+}
+
+.shotGiftRight {
+  right: calc(50% - var(--fp) * 1.52);
+  width: calc(var(--fp) * 0.62);
+  scale: -1 1;
+}
+
+/* The entrance (the page marks the backdrop `data-on` once the banner is seen): the phones rise,
+   the gifts drop in beside them; then the phones float. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-on="false"] .shotPhone,
+  [data-on="false"] .shotGift {
+    opacity: 0;
+  }
+
+  [data-on="true"] .shotPhone {
+    animation:
+      shotRise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms backwards,
+      shotFloat 6s ease-in-out 1300ms infinite alternate;
+  }
+
+  [data-on="true"] .shotPhoneB {
+    animation-delay: 520ms, 2200ms;
+    animation-duration: 900ms, 7s;
+  }
+
+  [data-on="true"] .shotGift {
+    animation: giftDrop 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 1000ms backwards;
+  }
+
+  [data-on="true"] .shotGiftRight {
+    animation-delay: 1150ms;
+  }
+}
+
+@keyframes shotRise {
+  from {
+    opacity: 0;
+    transform: translateY(14%);
+  }
+}
+
+@keyframes shotFloat {
+  to {
+    transform: translateY(-1.6%);
+  }
+}
+
+@keyframes giftDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-22%);
+  }
+}
+
+/* Stacked: the phones under the copy, in the room the theme leaves (`--backdrop-room`). */
+@media (max-width: 1023px) {
+  .shot {
+    --fp: min(34cqw, 13rem);
+
+    top: auto;
+    right: 0;
+    bottom: clamp(2.75rem, 8cqw, 5rem);
+    left: 0;
+    translate: none;
+  }
+
+  .goldTopLeft {
+    width: min(52cqw, 22rem);
+  }
+
+  .goldRight {
+    width: min(30cqw, 13rem);
+  }
+
+  .goldBottomLeft {
+    width: min(56cqw, 24rem);
+  }
+
+  .heroFloor {
+    height: 18cqh;
+  }
+}
+
+/* ---------- 01: the tree of prizes ---------- */
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sceneGold {
+  top: 0;
+  right: calc(var(--edge) * -1);
+  width: min(42%, 17rem);
+  transform-origin: 100% 20%;
+  animation-delay: -2s;
+}
+
+/* The tree, as high as its room, with its lights. */
+.treeBox {
+  position: absolute;
+  top: 3%;
+  bottom: 2%;
+  left: 50%;
+  aspect-ratio: 900 / 1416;
+  max-width: 100%;
+  translate: -50% 0;
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1.5rem 2rem rgb(0 0 0 / 0.45));
+}
+
+.twinkle {
+  position: absolute;
+  width: clamp(0.5rem, 1.1vw, 0.95rem);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, #fff 0 12%, rgb(255 236 170 / 0.9) 20%, transparent 62%),
+    conic-gradient(from 0deg, transparent 0 43deg, rgb(255 236 170 / 0.9) 45deg, transparent 47deg 133deg, rgb(255 236 170 / 0.9) 135deg, transparent 137deg 223deg, rgb(255 236 170 / 0.9) 225deg, transparent 227deg 313deg, rgb(255 236 170 / 0.9) 315deg, transparent 317deg);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    animation: twinkle 2.8s ease-in-out var(--delay, 0s) infinite;
+  }
+
+  /* Seen: the tree grows in from its foot. */
+  [data-revealed="false"] .treeBox {
+    opacity: 0;
+  }
+
+  [data-revealed="true"] .treeBox {
+    animation: treeIn 900ms cubic-bezier(0.2, 0.9, 0.3, 1) 200ms backwards;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.5;
+  }
+}
+
+@keyframes treeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.92);
+  }
+}
+
+/* ---------- 02: a gift and a day's card ---------- */
+
+.idea {
+  display: grid;
+  place-items: center;
+}
+
+.ideaBox {
+  position: relative;
+  width: min(100%, 44rem);
+  aspect-ratio: 1 / 0.84;
+}
+
+.ideaCard {
+  position: absolute;
+  top: 1%;
+  right: 9%;
+  width: 55%;
+  height: auto;
+  border-radius: 2.5%;
+  box-shadow: 0 2rem 3rem -1.4rem rgb(0 40 20 / 0.55);
+  rotate: 3deg;
+}
+
+.ideaGift {
+  position: absolute;
+  bottom: 0;
+  left: 3%;
+  width: 55%;
+  height: auto;
+  filter: drop-shadow(0 1.4rem 1.2rem rgb(60 0 0 / 0.3));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed="false"] .ideaCard,
+  [data-revealed="false"] .ideaGift {
+    opacity: 0;
+  }
+
+  [data-revealed="true"] .ideaCard {
+    animation: ideaCardIn 800ms cubic-bezier(0.2, 0.9, 0.3, 1) 250ms backwards;
+  }
+
+  [data-revealed="true"] .ideaGift {
+    animation: giftDrop 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 600ms backwards;
+  }
+}
+
+@keyframes ideaCardIn {
+  from {
+    opacity: 0;
+    rotate: -6deg;
+    translate: 0 8%;
+  }
+}
+
+/* ---------- 03: the steps ---------- */
+
+.steps {
+  display: flex;
+  align-items: flex-start;
+  width: min(100%, 34rem);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6em;
+  min-width: 0;
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.5rem);
+  font-weight: var(--weight-bold);
+}
+
+.steps svg {
+  width: 2.6em;
+  height: 2.6em;
+  color: var(--demo-accent);
+}
+
+/* An arrow to the next step, between the pictures. */
+.steps li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 0.75em;
+  right: 12%;
+  color: var(--demo-accent);
+  font-weight: var(--weight-regular, 400);
+}
+
+/* ---------- 03: the calendar to open ---------- */
+
+.stage {
+  --fp: clamp(13rem, 17.5vw, 17rem);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.stageRow {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* The day's card, beside the phone (clear of its days, which are tapped): the blank one, and on
+   it the opened day's, which swings open like the door it shows. */
+.card {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--fp) * 1.16);
+  aspect-ratio: 4 / 5;
+  margin-left: calc(var(--fp) * 0.07);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--fp) * 0.04);
+  background: none;
+  box-shadow: 0 calc(var(--fp) * 0.14) calc(var(--fp) * 0.2) calc(var(--fp) * -0.09) rgb(0 40 20 / 0.6);
+  font: inherit;
+  rotate: 4deg;
+  cursor: pointer;
+  perspective: 60rem;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--demo-accent);
+  outline-offset: 4px;
+}
+
+.cardBlank,
+.cardFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.cardHint {
+  position: absolute;
+  inset: 34% 22% auto 31%;
+  color: #17512f;
+  font-family: var(--font-display);
+  font-size: calc(var(--fp) * 0.085);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.stageHint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4em 1em;
+  margin: 0;
+  color: #17141c;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-bold);
+}
+
+.again {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--demo-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.again:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cardFace {
+    transform-origin: 0 50%;
+    animation: doorOpen 620ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+}
+
+@keyframes doorOpen {
+  from {
+    opacity: 0;
+    transform: rotateY(-80deg);
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+/* One column (below 1024px the chapter is stacked): the same pair, sized by the screen. */
+@media (max-width: 1023px) {
+  .stage {
+    --fp: clamp(13rem, 33vw, 17rem);
+  }
+}
+
+/* A narrow screen: the phone alone, big enough to tap its days; the opened day's card lies over
+   it until it is tapped away. */
+@media (max-width: 639px) {
+  .stage {
+    --fp: min(72vw, 17.5rem);
+  }
+
+  .card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(84vw, 21rem);
+    margin: 0;
+    rotate: 2deg;
+    translate: -50% -50%;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 40 20 / 0.7);
+  }
+
+  /* The phone steps back while a card lies over it. */
+  .stagePhone {
+    transition: filter 200ms ease;
+  }
+
+  .stage[data-open] .stagePhone {
+    filter: brightness(0.55);
+  }
+
+  .stage:not([data-open]) .card {
+    display: none;
+  }
+}
+
+@media print {
+  .sparkles {
+    display: none;
+  }
+}

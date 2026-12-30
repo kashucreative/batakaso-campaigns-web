@@ -392,3 +392,76 @@
     --first-screen: radial-gradient(95% 42% at 50% 70%, #00170d 0%, #000d07 50%, #000 100%);
   }
 }
+
+/* 24 Days of Christmas (Fresh Market): the campaign's own deep green and gold, with its red.
+   Its first screen is that green, lighter in the middle and dark at the edges, with the kit's
+   gold light and sparkles on it (its `Backdrop`); 01 stays on the same green, so the two read as
+   one. Further down: green ticks and marks on white, the brand's mint for the chapter tags. */
+.freshMarket {
+  --hero-glow: 16 120 74;
+  --hero-top: #06301f;
+  --hero-mid: #04241a;
+  --first-screen: radial-gradient(64% 70% at 46% 44%, #0d6d45 0%, #08502f 38%, #053622 68%, #032417 100%);
+  --first-screen-foot: linear-gradient(to bottom, rgb(3 33 22 / 0), #032116);
+  /* Stacked: room under the copy for the two phones (kits/freshMarket.module.css: `--fp`). */
+  --backdrop-room: calc(min(34cqw, 13rem) * 2.3 + 3.5rem);
+  --title-measure: 6em;
+  /* 01 starts in the first screen's foot colour, so there is no edge between the two. */
+  --opp-bg: linear-gradient(to bottom, #032116 0%, rgb(3 33 22 / 0) 30%), radial-gradient(70% 90% at 72% 55%, #0a5a39 0%, #064028 45%, #032116 100%), #032116;
+  --opp-ink: #fff;
+  --opp-ink-soft: rgb(255 255 255 / 0.9);
+  --opp-lap: 0px;
+  --opp-height: clamp(34rem, 50vw, 58rem);
+  --opp-tuck: clamp(28px, 3vw, 44px);
+  --board: #0a5a39;
+  --board-texture: none;
+  --bulb: #fff6d6;
+  --bulb-glow: #f6c544;
+  --bulb-off: #3a2c0c;
+  --tag-band: #b3151c;
+  --tag-band-ink: #fff;
+  --tag: #f6c544;
+  --tag-ink: #06281c;
+  --tag-text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+  --tag-radius: 8px;
+  --ring-1: #ffe9a3;
+  --ring-2: #f6c544;
+  --ring-3: #d99a1a;
+  --ring-4: #ffd866;
+  --ring-edge: #8a5a06;
+  --ring-shine: #fff5cf;
+  --ring-off: #8a5a06;
+  --ring-bulb: #fff6d6;
+  --ring-bulb-halo: #fff3c4;
+  --ring-bulb-glow: rgb(255 214 90 / 0.9);
+  --floor-1: 30 170 104;
+  --floor-2: 10 96 60;
+  --shade: 2 16 10;
+  --shade-deep: 2 18 12;
+  --opp-light: 246 197 68;
+  --fold-1: #f6c544;
+  --fold-2: #c98f12;
+  --tile: #fff;
+  --tile-edge: #cfe6d8;
+  --tile-ink: #0b6e3f;
+  --tile-hit: #d6222a;
+  --tile-hit-ink: #fff;
+  --pen: #0f8a4a;
+  --pen-2: #d6222a;
+  --on-light: #0f8a4a;
+  --pill: #5df9c0;
+  --pill-ink: #06281c;
+  --check: #f6c544;
+  --demo-track: #cfe6d8;
+  --demo-tick: #c5ddcf;
+  --demo-tick-stop: #7fbf9c;
+  --demo-tick-on: #d6222a;
+  --demo-fill-1: #d6222a;
+  --demo-fill-2: #f6c544;
+  --demo-fill-shine: rgb(255 240 190 / 0.85);
+  --demo-accent: #0f8a4a;
+  --demo-screen: #0a5a39;
+  --demo-shade: 4 44 26;
+  --paper-brand: #0f8a4a;
+  --paper-brand-size: 11cqi;
+}

@@ -371,6 +371,38 @@
   line-height: var(--leading-snug);
 }
 
+/* The hook's closing line (the campaign's `intro.note`), in the campaign's accent. */
+.hookNote {
+  color: var(--check, #fff);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.75rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+/* The facts in one line under the copy (the kit's `facts: 'line'`), a dot between them. */
+.factRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0;
+  margin: var(--space-4) 0 0;
+  color: rgb(255 255 255 / 0.92);
+  /* Small enough on a narrow screen for the three to stay on one line. */
+  font-size: min(var(--text-body), 3.5vw);
+  font-weight: var(--weight-medium, 500);
+  white-space: nowrap;
+}
+
+.factRow dd {
+  display: inline;
+  margin: 0;
+}
+
+.factRow div + div::before {
+  content: "\2022";
+  margin-inline: 0.75em;
+}
+
 .points {
   display: flex;
   flex-direction: column;
@@ -1811,6 +1843,38 @@
   min-width: 0;
 }
 
+/* No picture (the kit's `results: 'plain'`; the owner's mock-up for 24 Days of Christmas): the
+   heading and the copy alone, over a rule; side by side, the heading on the left and the copy
+   on the right, on the heading's foot. */
+.plainResults .resultsTop {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plainResults .resultsFigures {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+@media (min-width: 900px) {
+  .plainResults .resultsTop {
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+    border-bottom: 2px solid #0a0a0a;
+  }
+
+  .plainResults .resultsText {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  .plainResults .resultsIntro {
+    justify-self: end;
+    max-width: 42rem;
+    margin-top: 0;
+    padding-bottom: 0.35em;
+  }
+}
+
 /* Side by side: the printer on the left, turned to face the copy on the right (the picture
    mirrored); its paper's print is turned back, so it still reads. */
 @media (min-width: 900px) {
@@ -2122,7 +2186,8 @@
 
 .cases {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* As many across as there are other campaigns (`--cases`, the page's: four at most). */
+  grid-template-columns: repeat(var(--cases, 3), minmax(0, 1fr));
   gap: var(--space-8) clamp(1.5rem, 3vw, 3rem);
   margin: clamp(2.5rem, 5vw, 4rem) 0 0;
   padding: 0;
@@ -2138,8 +2203,8 @@
   text-align: center;
 }
 
-/* Staggered: the middle one lower. */
-.case:nth-child(3n + 2) {
+/* Staggered: every second one lower. */
+.case:nth-child(even) {
   translate: 0 var(--stagger);
 }
 

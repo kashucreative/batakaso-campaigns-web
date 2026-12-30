@@ -4,6 +4,8 @@ import batakasoPredict from '../assets/batakaso/batakaso-predict.webp';
 import batakasoPoster from '../assets/batakaso/batakaso-preview-poster.webp';
 import kordleHandelskade from '../assets/campaigns/kordle-handelskade.webp';
 import kordleLogo from '../assets/campaigns/kordle-logo.webp';
+import freshMarketLogo from '../assets/fresh-market/logo.webp';
+import freshMarketStart from '../assets/fresh-market/start-screen.webp';
 import vanDenTweelLogo from '../assets/logos/van-den-tweel.webp';
 import kordleColours from '../assets/use-cases/kordle-colours.webp';
 import kordleGuess from '../assets/use-cases/kordle-guess.webp';
@@ -83,13 +85,14 @@ export interface Campaign {
    * optional sentence and a few short points (each must fit one line). Or, for a banner that
    * shows the facts under its title (the kit's `factIcons`), one sentence of two lines at most
    * (`phrase`). Or a headline: the campaign's name stands small over it, then a short text and
-   * a closing line (`note`). Or the game's steps in a row, each under its picture (the kit's
+   * a closing line (`note`). The hook can end in a closing line too (`note`, in the campaign's
+   * accent), and can do without points. Or the game's steps in a row, each under its picture (the kit's
    * `stepIcons`, in the same order; a line break in a step is kept: two lines at most), then
    * one sentence (`steps`). Without it the banner shows
    * `summary`.
    */
   intro?:
-    | { hook: string; text?: string; points: readonly string[] }
+    | { hook: string; text?: string; points: readonly string[]; note?: string }
     | { steps: readonly string[]; text: string }
     | { phrase: string }
     | { headline: string; text: string; note?: string };
@@ -131,6 +134,8 @@ export interface Campaign {
     /** The chapter's copy on the campaign's page: what the client follows in its client portal. */
     portal?: string;
     metrics: readonly CampaignMetric[];
+    /** The note under the figures, instead of the page's own (that they are illustrative). */
+    note?: string;
     /** Optional client quote. TODO(owner): a real quote, with permission. */
     quote?: { text: string; author: string };
   };
@@ -159,6 +164,13 @@ const batakasoClip: ScreenClip = {
   width: batakasoShowcase.screen.width,
   height: batakasoShowcase.screen.height,
 };
+
+/**
+ * 24 Days of Christmas has no recording yet: its start screen as a still, put together from the
+ * campaign's own artwork (the background, the two logos, the shopper). TODO(owner): a recording
+ * of the game, to play here and under "Watch gameplay".
+ */
+const freshMarketClip: ScreenClip = { src: '', poster: freshMarketStart, width: 720, height: 1280 };
 
 /** Shown with every set of results until the figures are real. */
 export const PLACEHOLDER_NOTE = 'Figures to be replaced with the real results.';
@@ -405,6 +417,60 @@ export const campaigns: readonly Campaign[] = [
         { value: '48', label: 'Predictions per player' },
         { value: '72%', label: 'Played to the final' },
       ],
+    },
+  },
+  {
+    // Fresh Market's Christmas campaign (owner, 2026-12-30). Its copy is the owner's case study
+    // (Fresh_Market_Case_Study.pdf), word for word, unless a line says otherwise.
+    slug: 'fresh-market',
+    title: '24 Days of Christmas',
+    client: 'Fresh Market',
+    category: 'Advent calendar',
+    // The campaign's green, with its gold.
+    colours: { from: '#0f7a4c', to: '#04301f', accent: '#f6c544', ink: 'light' },
+    // The campaign's own logo on the screen.
+    tileLogo: { src: freshMarketLogo, width: 900, height: 571 },
+    clip: freshMarketClip,
+    summary: 'We turned Fresh Market’s Christmas promotion into an interactive advent calendar that rewards everyday shopping.',
+    intro: {
+      hook: '24 days. 24 surprises.',
+      text: 'We turned Fresh Market’s Christmas promotion into an interactive advent calendar that rewards everyday shopping.',
+      points: [],
+      note: 'Discover. Shop. Enter. Win.',
+    },
+    facts: { client: 'Fresh Market', gameType: 'Advent calendar', channel: 'Website & app', liveSince: 'To be confirmed' },
+    opportunity: [
+      'Christmas is one of the busiest retail periods of the year. We saw an opportunity to turn Fresh Market’s seasonal promotion into an experience customers could return to every day.',
+      'By connecting digital rewards with in-store shopping, the campaign was designed to encourage repeat visits and strengthen customer loyalty.',
+    ],
+    context: {
+      needs: ['More reasons to visit the store', 'Stronger customer loyalty', 'More visibility for retail partners'],
+      concept:
+        'Turn the Christmas countdown into a daily reward experience. A new prize or exclusive offer is revealed every day, building anticipation towards a spectacular grand prize.',
+    },
+    gameplay: {
+      intro:
+        'Every midnight, a new gift unlocks. Shoppers who spend XCG 50 or more receive a raffle entry through the app. Every entry also counts towards the XCG 2,000 TUI grand prize.',
+      // The four steps' names are the case study's; their lines are a draft (not shown on the
+      // page at present). TODO(owner): review copy.
+      steps: [
+        { title: 'Discover', text: 'A new gift unlocks every midnight.' },
+        { title: 'Shop', text: 'Spend XCG 50 or more in store.' },
+        { title: 'Enter', text: 'Receive a raffle entry through the app.' },
+        { title: 'Win', text: 'The day’s prize, and a chance at the grand prize.' },
+      ],
+      media: [],
+    },
+    results: {
+      intro: 'One campaign connecting digital engagement, in-store purchases, loyalty rewards and partner promotions throughout the Christmas season.',
+      // The campaign's own figures, not measurements (the case study says so, and names its
+      // source, "campaign briefing v3.0", which is left out here as in the owner's mock-up).
+      metrics: [
+        { value: '24', label: 'Daily activations' },
+        { value: '50', label: 'XCG entry threshold' },
+        { value: '2,000', label: 'XCG grand prize' },
+      ],
+      note: 'Campaign figures, not measured performance statistics.',
     },
   },
 ];

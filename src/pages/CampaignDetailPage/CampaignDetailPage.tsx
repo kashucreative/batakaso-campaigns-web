@@ -324,17 +324,31 @@ function Detail({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
               <>
                 <p className={styles.hook}>{intro.hook}</p>
                 {intro.text && <p className={styles.introText}>{intro.text}</p>}
-                <ul className={styles.points} role="list">
-                  {intro.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
+                {intro.points.length > 0 && (
+                  <ul className={styles.points} role="list">
+                    {intro.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+                {intro.note && <p className={styles.hookNote}>{intro.note}</p>}
               </>
+            )}
+            {/* The facts in one line under the copy (a kit with `facts: 'line'`). */}
+            {kit.facts === 'line' && (
+              <dl className={styles.factRow}>
+                {facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt className="visually-hidden">{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
 
           {/* The facts on stickers, top right (owner); under the copy when stacked. */}
-          {!factIcons && kit.facts !== false && (
+          {!factIcons && kit.facts !== false && kit.facts !== 'line' && (
             <dl className={styles.facts}>
               {facts.map((fact) => (
                 <div key={fact.label} className={styles.fact}>
@@ -392,6 +406,8 @@ function Detail({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
           title={campaign.title}
           wide={wide}
           Control={kit.GameplayControl}
+          Aside={kit.GameplayAside}
+          Stage={kit.GameplayStage}
           screens={kit.stops.flatMap((stop) => {
             const still = campaign.gameplay.stills?.find((item) => item.caption === stop.still);
             if (!still && import.meta.env.DEV) {
@@ -420,7 +436,7 @@ function Detail({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
               All campaigns <span aria-hidden="true">→</span>
             </a>
           </div>
-          <ul className={styles.cases} role="list">
+          <ul className={styles.cases} role="list" style={{ '--cases': Math.min(4, others.length) } as CSSProperties}>
             {others.map((other) => (
               <li key={other.slug} className={styles.case}>
                 <CampaignTile campaign={other} variant="flat" className={styles.caseTile} />
@@ -665,8 +681,9 @@ const COUNT_MS = 1500;
  * printer (from the owner's mockup) on the left that prints the campaign's results, paper feeding
  * out of its slot in jerks, as the section is seen; on the right the chapter's number after the
  * campaign's icon (its kit's: a barcode scanner for the supermarket), "Results.", the copy; then
- * the three figures, counting up, between upright rules; the note that they are illustrative and
- * a link to the client portal.
+ * the three figures, counting up, between upright rules; the note that they are illustrative (or
+ * the campaign's own note) and a link to the client portal. A kit with `results: 'plain'` shows
+ * no picture: the heading on the left, the copy on the right, a rule under them.
  */
 function Results({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
   const ref = useRef<HTMLElement>(null);
@@ -677,7 +694,7 @@ function Results({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
     <section
       ref={ref}
       id={chapter.id}
-      className={cx(styles.results, revealed && styles.revealed)}
+      className={cx(styles.results, kit.results === 'plain' && styles.plainResults, revealed && styles.revealed)}
       data-revealed={revealed}
       aria-labelledby={`${chapter.id}-title`}
     >
@@ -699,7 +716,7 @@ function Results({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
           </h2>
           <p className={styles.resultsIntro}>{campaign.results.portal ?? campaign.results.intro}</p>
         </div>
-        {kit.ResultsVisual ? (
+        {kit.results === 'plain' ? null : kit.ResultsVisual ? (
           <div className={styles.resultsVisual} aria-hidden="true">
             <kit.ResultsVisual />
           </div>
@@ -721,7 +738,7 @@ function Results({ campaign, kit }: { campaign: Campaign; kit: CampaignKit }) {
       </dl>
 
       <div className={styles.resultsFoot}>
-        <p>{RESULTS_NOTE}</p>
+        <p>{campaign.results.note ?? RESULTS_NOTE}</p>
         <span className={styles.resultsLine} aria-hidden="true" />
         <a className={styles.resultsLink} href="/#client-portal">
           Explore the client portal
